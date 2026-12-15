@@ -107,6 +107,7 @@
     main.innerHTML = '<div class="page sd"><div class="page-head"><div><h1 class="page-title display">System design</h1>' +
       '<p class="page-lede">Learn the building blocks, then a fixed way to run a 45-minute round, then practise on full case studies. Every diagram is clickable: each box says why it is there, what it costs and what breaks first.</p></div>' +
       '<div class="btn-row"><a class="btn" href="' + BASE + '/framework">' + OR.icon('clock', 'icon-sm') + 'The 45-minute framework</a><a class="btn" href="' + BASE + '/calculator">' + OR.icon('target', 'icon-sm') + 'Estimation calculator</a></div></div>' +
+      '<div data-development-flow></div>' +
       (F.length ? '<section class="sd-sec" aria-labelledby="sd-h-fund"><div class="sd-sec-head"><h2 class="sd-h" id="sd-h-fund">Fundamentals</h2><p class="faint num">' + done + ' of ' + pages + ' read</p></div>' +
         '<p class="sd-sec-lede">The vocabulary every design answer is built from. Each page has a diagram, a short quiz and flashcards.</p>' + fund + '</section>' : '') +
       '<section class="sd-sec" aria-labelledby="sd-h-tools"><div class="sd-sec-head"><h2 class="sd-h" id="sd-h-tools">Method and numbers</h2></div><ol class="sd-list">' +
@@ -118,6 +119,7 @@
       (SD.lld.length ? '<section class="sd-sec" aria-labelledby="sd-h-lld"><div class="sd-sec-head"><h2 class="sd-h" id="sd-h-lld">Low-level design</h2></div>' +
         '<p class="sd-sec-lede">Object-oriented design problems: classes, relationships, the decisions behind them, and code.</p>' + itemRows(SD.lld, 'lld') + '</section>' : '') +
       '</div>';
+    if (SD.mountDevelopmentFlow) SD.mountDevelopmentFlow(OR.$('[data-development-flow]', main));
     void est;
   }
 

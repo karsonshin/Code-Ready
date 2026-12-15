@@ -1,6 +1,6 @@
 """Engine and lesson check: drives the real app from file:// and asserts the core learning flows,
 including the resume stack, project walkthroughs, concept map, categorized tech feed and refresh-safe
-Daily Signal, with no console errors and no horizontal scroll at phone width.
+Daily Signal, end-to-end system design simulator, with no console errors and no horizontal scroll at phone width.
 
 A complete test topic (every schema section) is injected before the app loads; it never ships. A second
 pass runs without it against the real lessons in data/topics/.
@@ -189,6 +189,8 @@ def functional(pg):
     ok(track_order.index("CS fundamentals") < track_order.index("Data engineering") < track_order.index("Data science"), "CS fundamentals: core track appears before data specializations")
     track_links = pg.locator('.csf-card[href^="#/cs/"]').evaluate_all("els => els.map(el => el.getAttribute('href'))")
     ok(track_links.index("#/cs/ai-foundations") < track_links.index("#/cs/ai-engineering") < track_links.index("#/cs/data-engineering"), "AI foundations: concepts precede the applied AI and data tracks")
+    core_tracks = ["software-engineering", "programming-languages", "web-platform", "cybersecurity", "cryptography", "blockchain", "distributed-systems"]
+    ok(all(track_links.index("#/cs/" + track) < track_links.index("#/cs/data-engineering") for track in core_tracks), "CS fundamentals: new core courses appear before data specializations")
     go(pg, "#/cs/ai-foundations", ".tp-body")
     ai_text = pg.inner_text(".tp-body")
     ok(all(term in ai_text.lower() for term in ["backpropagation", "neural network", "lambda calculus", "next-token", "retrieval-augmented"]), "AI foundations: lesson covers core model, training, language and application concepts")
@@ -218,6 +220,11 @@ def functional(pg):
     go(pg, "#/concept-map", "[data-map-svg]")
     expected_nodes = pg.evaluate("OR.curriculum.length + OR.cs.length + OR.certs.length + OR.skills.length + OR.gened.length + OR.resumeStack.projects.length")
     ok(pg.locator("[data-map-key]").count() == expected_nodes and pg.locator(".map-edge").count() > 0, "concept map: all learning nodes and their links render")
+    added_tracks = ["software-engineering", "programming-languages", "web-platform", "cybersecurity", "cryptography", "blockchain", "distributed-systems"]
+    ok(pg.evaluate("(ids) => ids.every(id => OR.cs.some(track => track.id === id))", added_tracks), "concept map: new software, web, security, cryptography and distributed-systems tracks are registered")
+    ok(pg.locator('[data-map-key="cs:software-engineering"]').count() == 1 and
+       "Software engineering and testing" in pg.locator('[data-map-key="cs:software-engineering"]').evaluate("el => el.getAttribute('aria-label')"),
+       "concept map: new CS courses appear as connected learning nodes")
     pg.locator("[data-map-key]").first.click()
     ok(pg.locator("[data-map-detail] a").count() == 1, "concept map: selecting a node exposes its lesson link")
     before = pg.get_attribute("[data-map-world]", "transform")
@@ -225,6 +232,34 @@ def functional(pg):
     ok(pg.get_attribute("[data-map-world]", "transform") != before, "concept map: zoom control changes scale")
     pg.select_option("[data-map-group]", label="CS fundamentals")
     ok(pg.locator("[data-map-key]").count() == pg.evaluate("OR.cs.length"), "concept map: area filter updates the graph")
+
+    # Interactive end-to-end software development and request simulator.
+    go(pg, "#/system-design", "[data-flow-svg]")
+    ok(pg.locator("[data-flow-node]").count() == pg.evaluate("OR.sd.developmentFlow.nodes.length"), "system design flow: every configured stage renders")
+    pg.locator('[data-flow-node="cache"]').click()
+    pg.select_option('[data-flow-choice="cache"]', "redis")
+    pg.select_option("[data-flow-profile]", "media")
+    pg.click("[data-flow-run]")
+    ok("Media upload" in pg.inner_text("[data-flow-result]") and
+       pg.locator('[data-flow-node="object-storage"].is-active').count() == 1 and
+       pg.locator('[data-flow-edge="runtime>object-storage"].is-active').count() == 1,
+       "system design flow: media profile highlights storage and explains the simulated stack")
+    pg.select_option("[data-flow-scenario]", "queue-backlog")
+    pg.click("[data-flow-run]")
+    ok(pg.locator('[data-flow-node="queue"].is-active').count() == 1 and
+       pg.locator('[data-flow-node="worker"].is-active').count() == 1 and "queue age" in pg.inner_text("[data-flow-result]"),
+       "system design flow: queue scenario traces queue, worker and backlog guidance")
+    node = pg.locator('[data-flow-node="runtime"]')
+    before = node.get_attribute("transform")
+    box = node.bounding_box()
+    pg.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    pg.mouse.down(); pg.mouse.move(box["x"] + box["width"] / 2 + 56, box["y"] + box["height"] / 2 + 24, steps=4); pg.mouse.up()
+    after = pg.locator('[data-flow-node="runtime"]').get_attribute("transform")
+    ok(after != before, "system design flow: pointer drag repositions a stage and its links")
+    pg.click("[data-flow-reset]")
+    original = pg.evaluate("OR.sd.developmentFlow.nodes.find(n => n.id === 'runtime')")
+    ok(pg.locator('[data-flow-node="runtime"]').get_attribute("transform") == f"translate({original['x']} {original['y']})",
+       "system design flow: reset restores the default map layout")
 
     # Daily Signal only draws from questions already checked or flashcards already shown.
     go(pg, "#/daily", "[data-daily-start]")
@@ -285,7 +320,7 @@ def detective(pg):
 SHOTS = [("problems", "#/problems", "#pb-rows tr"), ("problem", "#/problem/3", ".ladder"), ("topic", "#/topic/sliding-window", ".tp-body"),
          ("topic-empty", "#/topic/two-pointers", ".tp"), ("cards", "#/flashcards/sliding-window", "#fc-stage > *"), ("review", "#/review", ".page"),
          ("playground", "#/playground", ".cpanel"), ("tech", "#/tech", "#tn-feed"), ("concept-map", "#/concept-map", "[data-map-svg]"),
-         ("skills", "#/skills", "[data-skill-list]"), ("projects", "#/projects", ".portfolio-project-card")]
+         ("system-design", "#/system-design", "[data-flow-svg]"), ("skills", "#/skills", "[data-skill-list]"), ("projects", "#/projects", ".portfolio-project-card")]
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROME if os.path.isfile(CHROME) else None)

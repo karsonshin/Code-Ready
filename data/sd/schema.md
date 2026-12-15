@@ -112,6 +112,25 @@ Code strings support the usual notes: end a line with `#> note` (Python) or `//>
 - `OR.sd.framework = { intro, steps: [{ id, name, minutes, goal, do: [inline], say: [inline], avoid: [inline] }], closing?: md }` (data/sd/framework.js).
 - `OR.sd.numbers.push({ group, note?: inline, col?: 'column heading', rows: [{ name, value, approx?: true, note? }] })` (data/sd/numbers.js). Mark every rounded rule of thumb `approx: true`.
 
+## Interactive development flow
+
+`OR.sd.developmentFlow` (data/sd/development-flow.js) configures the educational, draggable application lifecycle and request-path simulator mounted at the top of `#/system-design`. It does not provision infrastructure or call provider APIs.
+
+```js
+{
+  title,
+  nodes: [{
+    id, x, y, stage, title, why,
+    choices: [{ id, label, definition, goodFor, tradeoffs: [inline] }]
+  }],
+  edges: [{ from, to, label, type: 'delivery|request|async|control|observe|feedback|alternative' }],
+  profiles: [{ id, label, description }],
+  scenarios: [{ id, label, path: [nodeIds], note }]
+}
+```
+
+Node and choice ids must be stable and unique. Every edge endpoint must name a node. Use short visible choice labels with specific definitions and meaningful trade-offs. Scenarios highlight a path through existing edges and explain what a learner should notice; optional alternatives may show alternate ingress or data paths. The UI supports pointer dragging and keyboard arrow-key repositioning, selection by Enter/Space, stage-specific choices, and restoring the original layout. Update `tools/check_engine.py` when adding or changing interactive behavior.
+
 ## Diagram spec: `OR.diagram(host, spec)`
 
 ```js
