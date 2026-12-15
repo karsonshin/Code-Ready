@@ -11,6 +11,7 @@
       (c.view === 'cs' && c.params.id && c.params.id !== 'sql' && c.params.id !== 'quick') ||
       (c.view === 'certs' && c.params.id && c.params.mode !== 'practice') ||
       (c.view === 'skills' && c.params.id) ||
+      (c.view === 'projects' && c.params.id) ||
       (c.view === 'learn' && c.params.id) ||
       (c.view === 'gened' && c.params.id) || c.view === 'patterns';
   }

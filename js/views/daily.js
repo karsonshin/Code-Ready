@@ -1,7 +1,7 @@
 /* Offer Ready: Daily Signal, a repeatable five-question learning check-in. */
 (function () {
   'use strict';
-  var OR = window.OR, esc = OR.esc, TYPES = ['lesson', 'quick', 'card', 'gened', 'lesson'];
+  var OR = window.OR, esc = OR.esc, ROUND_SIZE = 5;
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function isObj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
   function dailyState() { var d = OR.store.get().drafts.daily5; return isObj(d) ? d : {}; }
@@ -22,52 +22,55 @@
   }
   function quizRows(list, prefix, label) {
     var out = [];
+    var st = OR.store.get(), seen = st.drafts.quizSeen || {};
     (list || []).forEach(function (item) {
-      (item.quiz || []).forEach(function (q, i) {
-        if (!validQuestion(q)) return;
-        out.push({ id: prefix + ':' + item.id + ':' + i, type: 'lesson', source: label, q: q.q, code: q.code, lang: q.lang, choices: q.choices.slice(), answer: q.answer, explain: q.explain || '', owner: item.title });
+      (item.quiz || item.questions || []).forEach(function (q, i) {
+        var id = prefix + ':' + item.id + ':' + i, saved = seen[id];
+        if (!validQuestion(q) || !((st.quizzes[prefix + ':' + item.id] || {}).checked || {})[i]) return;
+        if (saved && saved !== OR.questionFingerprint(q)) return;
+        out.push({ id: id, type: 'lesson', source: label, q: q.q, code: q.code, lang: q.lang, choices: q.choices.slice(), answer: q.answer, explain: q.explain || '', owner: item.title });
       });
     });
     return out;
   }
   function pool() {
-    var lesson = quizRows(OR.topics, 'topic', 'DSA lesson').concat(quizRows(OR.cs, 'cs', 'CS lesson'));
-    var quick = [], cards = [], gened = [];
+    var st = OR.store.get(), ql = st.drafts.ql || {}, seenQuick = ql.seenQuestions || {}, doneQuick = ql.done || {};
+    var rows = quizRows(OR.topics, 'topic', 'DSA lesson')
+      .concat(quizRows(OR.cs, 'cs', 'CS fundamentals'))
+      .concat(quizRows(OR.certs, 'cert', 'Certification'))
+      .concat(quizRows(OR.skills, 'skill', 'My stack'))
+      .concat(quizRows(OR.gened, 'gened', 'General Education'));
     if (OR.quickLearn) OR.quickLearn.bites().forEach(function (b) {
       (b.cards || []).forEach(function (c, i) {
-        if (c.t === 'check' && validQuestion(c)) quick.push({ id: 'quick:' + b.id + ':' + i, type: 'quick', source: 'Quick Learn', q: c.q, code: c.code, lang: c.lang, choices: c.choices.slice(), answer: c.answer, explain: c.explain || '', owner: b.title });
+        var id = 'quick:' + b.id + ':' + i;
+        if (c.t !== 'check' || !validQuestion(c)) return;
+        var savedFingerprint = seenQuick[id], fingerprint = OR.questionFingerprint(c);
+        if (savedFingerprint ? savedFingerprint !== fingerprint : !doneQuick[b.id]) return;
+        rows.push({ id: id, type: 'quick', source: 'Quick Learn', q: c.q, code: c.code, lang: c.lang, choices: c.choices.slice(), answer: c.answer, explain: c.explain || '', owner: b.title });
       });
     });
-    (OR.gened || []).forEach(function (x) { (x.questions || []).forEach(function (q, i) {
-      if (validQuestion(q)) gened.push({ id: 'gened:' + x.id + ':' + i, type: 'gened', source: 'General Education', q: q.q, choices: q.choices.slice(), answer: q.answer, explain: q.explain || '', owner: x.title });
-    }); });
-    (OR.flashcards || []).forEach(function (c) { if (c && typeof c.front === 'string' && c.front && typeof c.back === 'string' && c.back) cards.push(c); });
-    return { lesson: lesson, quick: quick, card: cards, gened: gened };
+    var shown = st.drafts['fc:shown'] || {};
+    var seenCards = (OR.allCards ? OR.allCards() : OR.flashcards || []).filter(function (c) {
+      return c && typeof c.front === 'string' && c.front && typeof c.back === 'string' && c.back &&
+        (shown[c.id] || (st.cards[c.id] || {}).seen > 0);
+    });
+    seenCards.forEach(function (c) {
+      var distractors = seenCards.filter(function (x) { return x.id !== c.id && x.back !== c.back; }).slice(0, 3);
+      if (!distractors.length) return;
+      var choices = [{ text: c.back, right: true }].concat(distractors.map(function (x) { return { text: x.back, right: false }; }));
+      choices.sort(function (a, b) { return hash(c.id + ':' + a.text) - hash(c.id + ':' + b.text); });
+      rows.push({ id: 'card:' + c.id, type: 'card', source: 'Flashcards', q: c.front, choices: choices.map(function (x) { return x.text; }), answer: choices.map(function (x) { return x.right; }).indexOf(true), explain: c.back, owner: c.deckName || c.deck || 'Flashcard review' });
+    });
+    var unique = {}, out = [];
+    rows.forEach(function (q) { if (!unique[q.id]) { unique[q.id] = true; out.push(q); } });
+    return out;
   }
   function round(day) {
-    var pools = pool(), out = [];
-    TYPES.forEach(function (type, i) {
-      var source = pools[type];
-      if (!source || !source.length) throw new Error('The daily challenge is missing its ' + type + ' question pool.');
-      if (type !== 'card') {
-        source = source.slice().sort(function (a, b) { return compareText(a.id, b.id); });
-        var used = out.filter(function (q) { return q.type === type; }).map(function (q) { return q.id; });
-        var available = source.filter(function (q) { return used.indexOf(q.id) < 0; });
-        if (available.length) source = available;
-        out.push(source[hash(day + ':' + type + ':' + i) % source.length]);
-        return;
-      }
-      var list = source.slice().sort(function (a, b) { return compareText(String(a.id), String(b.id)); });
-      var card = list[hash(day + ':flashcard') % list.length];
-      var distractors = list.filter(function (x) { return x !== card && x.back !== card.back; }).sort(function (a, b) {
-        return hash(day + ':' + card.id + ':' + a.id) - hash(day + ':' + card.id + ':' + b.id);
-      }).slice(0, 3);
-      if (!distractors.length) throw new Error('The daily challenge needs at least two distinct flashcard answers.');
-      var choices = [{ text: card.back, right: true }].concat(distractors.map(function (x) { return { text: x.back, right: false }; }));
-      choices.sort(function (a, b) { return hash(day + ':choice:' + card.id + ':' + a.text) - hash(day + ':choice:' + card.id + ':' + b.text); });
-      out.push({ id: 'card:' + card.id, type: 'card', source: 'Flashcards', q: card.front, choices: choices.map(function (x) { return x.text; }), answer: choices.map(function (x) { return x.right; }).indexOf(true), explain: card.back, owner: card.deck || 'Flashcard review' });
-    });
-    return out;
+    var eligible = pool();
+    if (eligible.length < ROUND_SIZE) throw new Error('Only ' + eligible.length + ' previously seen questions are ready. Study or review at least ' + ROUND_SIZE + ' questions first.');
+    return eligible.sort(function (a, b) {
+      return hash(day + ':' + a.id) - hash(day + ':' + b.id) || compareText(a.id, b.id);
+    }).slice(0, ROUND_SIZE);
   }
   function formatTime(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function questionSignature(questions) {
@@ -84,13 +87,15 @@
     return n;
   }
   function intro(main, day, error) {
-    var old = history()[day];
+    var old = history()[day], available = pool().length, canStart = available >= ROUND_SIZE;
     main.innerHTML = '<div class="page daily"><header class="page-head"><div><p class="eyebrow">One small check-in, every day</p><h1 class="page-title display">Daily Signal</h1>' +
-      '<p class="page-lede">Five short prompts from your lessons, Quick Learn, flashcards, and General Education. Follow the clue, choose the strongest answer, and see what you want to review.</p></div></header>' +
+      '<p class="page-lede">A five-question daily check-in drawn only from questions you have already encountered. Follow the clue, choose the strongest answer, and see what you want to review.</p></div></header>' +
       (error ? '<p class="banner" role="alert">' + OR.icon('warning') + '<span>' + esc(error) + '</span></p>' : '') +
-      '<section class="daily-start"><p class="daily-date">' + esc(OR.fmtDate(day, { weekday: 'long', month: 'long', day: 'numeric' })) + '</p><p><strong>Today’s streak: ' + streak() + '</strong> · Same five questions for everyone using this app version today.</p>' +
+      '<section class="daily-start"><p class="daily-date">' + esc(OR.fmtDate(day, { weekday: 'long', month: 'long', day: 'numeric' })) + '</p><p><strong>Today’s streak: ' + streak() + '</strong> · ' + available + ' previously seen questions available.</p>' +
+      '<p class="muted">Questions count after you check a lesson quiz, reach a Quick Learn check, or flip a flashcard. New material never appears here before you have seen it.</p>' +
       '<p class="muted">No account or server is involved. Finish the round and share its result code to compare scores with a classmate.</p>' +
-      '<button class="btn btn-primary btn-lg" type="button" data-daily-start>' + (old ? 'Play today again' : 'Start today’s check-in') + '</button>' +
+      '<button class="btn btn-primary btn-lg" type="button" data-daily-start' + (canStart ? '' : ' disabled') + '>' + (old ? 'Play today again' : 'Start today’s check-in') + '</button>' +
+      (!canStart ? '<p class="muted">Review at least ' + ROUND_SIZE + ' questions in Quick Learn, a lesson quiz, or flashcards to unlock today’s round.</p>' : '') +
       (old ? '<p class="muted">Your best today: ' + old.score + '/5 in ' + formatTime(old.seconds) + '.</p>' : '') + '</section>' +
       '<section class="daily-how"><h2 class="section-title">How scoring works</h2><p>One point for each correct answer. Your score comes first; time breaks ties. A wrong answer is a cue for review, not a judgment about your ability.</p></section></div>';
     var root = main.firstChild;
@@ -99,7 +104,16 @@
       var questions;
       try { questions = round(day); }
       catch (err) { OR.toast(err.message, { tone: 'error' }); return; }
-      save(function (d) { d.current = { date: day, signature: questionSignature(questions), picks: [], index: 0, startedAt: Date.now() }; });
+      save(function (d) {
+        d.current = {
+          date: day,
+          signature: questionSignature(questions),
+          questions: questions.map(function (q) { return Object.assign({}, q, { choices: q.choices.slice() }); }),
+          picks: [],
+          index: 0,
+          startedAt: Date.now()
+        };
+      });
       if (!OR.store.flush()) OR.toast('Your check-in could not be saved to browser storage. Your progress may be lost if you close this page.', { tone: 'error' });
       renderGame(main, day, questions);
     });
@@ -210,7 +224,11 @@
     render: function (main) {
       var day = OR.today(), current = dailyState().current;
       if (current && current.date === day) {
-        try { renderGame(main, day, round(day)); }
+        try {
+          var saved = current.questions;
+          if (!Array.isArray(saved) || saved.length !== ROUND_SIZE || !saved.every(validQuestion)) saved = round(day);
+          renderGame(main, day, saved);
+        }
         catch (e) { intro(main, day, e.message); }
       } else if (history()[day]) showResult(main, day, history()[day]);
       else intro(main, day);

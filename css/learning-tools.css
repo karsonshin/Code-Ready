@@ -56,6 +56,31 @@
 .concept-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-4); margin: var(--s-4) 0; padding: var(--s-3) var(--s-4); border-left: 3px solid var(--accent); background: var(--surface-2); }
 .concept-summary strong { font-family: var(--font-mono); font-stretch: var(--stretch-mono); font-size: var(--text-sm); }
 .concept-summary span { color: var(--ink-2); font-size: var(--text-sm); }
+.map-graph { margin: var(--s-5) 0 var(--s-4); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); }
+.map-graph-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-3); margin-bottom: var(--s-3); }
+.map-graph-head .muted { margin-top: var(--s-1); font-size: var(--text-sm); }
+.map-graph-controls { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.map-graph-viewport { overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-2); background-color: var(--bg); background-image: radial-gradient(var(--line-strong) 0.7px, transparent 0.7px); background-size: 18px 18px; touch-action: none; }
+.map-graph-viewport svg { width: 100%; height: 560px; max-width: none; cursor: grab; }
+.map-graph-viewport svg:active { cursor: grabbing; }
+.map-graph-edges { fill: none; stroke: var(--line-strong); stroke-width: 1.5; opacity: 0.5; }
+.map-edge { transition: opacity var(--dur-1) var(--ease-out), stroke var(--dur-1) var(--ease-out), stroke-width var(--dur-1) var(--ease-out); }
+.map-edge.is-related { stroke: var(--accent); stroke-width: 3; opacity: 1; }
+.map-edge.is-muted { opacity: 0.08; }
+.map-cluster-label { fill: var(--ink-3); font: 650 16px var(--font-ui); letter-spacing: 0.04em; }
+.map-graph-node { cursor: pointer; transition: opacity var(--dur-1) var(--ease-out); }
+.map-graph-node-bg { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; transition: fill var(--dur-1) var(--ease-out), stroke var(--dur-1) var(--ease-out); }
+.map-graph-node:hover .map-graph-node-bg, .map-graph-node:focus .map-graph-node-bg { stroke: var(--accent); stroke-width: 2.5; }
+.map-graph-node.is-done .map-graph-node-bg { stroke: var(--ok, var(--accent)); }
+.map-graph-node.is-selected .map-graph-node-bg { fill: var(--surface-2); stroke: var(--accent); stroke-width: 3; }
+.map-graph-node.is-muted { opacity: 0.2; }
+.map-graph-dot { fill: var(--line-strong); }
+.map-graph-node.is-done .map-graph-dot { fill: var(--ok, var(--accent)); }
+.map-graph-title { fill: var(--ink); font: 650 13px var(--font-ui); }
+.map-graph-kind { fill: var(--ink-3); font: 550 9px var(--font-ui); letter-spacing: 0.05em; }
+.map-graph-detail { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); min-height: 48px; padding-top: var(--s-3); color: var(--ink-2); font-size: var(--text-sm); }
+.map-graph-detail strong { color: var(--ink); }
+.map-graph-detail .btn { margin-left: auto; }
 .map-group { margin: var(--s-8) 0; }
 .map-group > .section-title { margin-bottom: var(--s-3); }
 .map-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--s-3); }
@@ -103,4 +128,6 @@
   .reader-panel { left: 0; right: auto; width: 100%; }
   .gened-context { grid-template-columns: 1fr; }
   .daily-start { padding: var(--s-4); }
+  .map-graph { padding: var(--s-2); }
+  .map-graph-viewport svg { height: 460px; }
 }
