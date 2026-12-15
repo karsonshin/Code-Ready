@@ -33,14 +33,16 @@
   function linksHTML(ids) {
     return ids.map(function (i) { var m = OR.topicMeta(i); return m ? '<a class="chip" href="#/topic/' + i + '">' + esc(m.title) + '</a>' : ''; }).join(' ');
   }
-  function nextHTML(id, meta) {
+  function nextHTML(id, meta, t) {
     var after = OR.curriculum.filter(function (t) { return (t.prereqs || []).indexOf(id) >= 0; }).map(function (t) { return t.id; });
     var done = (OR.store.get().topics[id] || {}).done;
+    var primer = t && t.primer || {}, model = primer.does || primer.what || meta.blurb;
     return '<div class="tp-next"><div><h3 class="sub-title">Learn first</h3><p>' + ((meta.prereqs || []).length ? linksHTML(meta.prereqs) : '<span class="muted">Nothing; this is a starting point.</span>') + '</p></div>' +
       '<div><h3 class="sub-title">Unlocks</h3><p>' + (after.length ? linksHTML(after) : '<span class="muted">Nothing directly; it feeds mixed practice.</span>') + '</p></div></div>' +
       '<div class="tp-complete">' + (done
         ? '<p>' + OR.icon('check', 'icon-sm') + 'Marked complete' + ((OR.store.get().topics[id] || {}).doneAt ? ' on ' + OR.fmtDate(OR.store.get().topics[id].doneAt) : '') + '.</p><button class="btn btn-sm btn-ghost" type="button" data-tp="undone">Mark not complete</button>'
-        : '<button class="btn btn-primary" type="button" data-tp="done">' + OR.icon('check', 'icon-sm') + 'Mark this topic complete</button><p class="faint">Do it once you can solve a new problem in this pattern without the template open.</p>') + '</div>';
+        : '<button class="btn btn-primary" type="button" data-tp="done">' + OR.icon('check', 'icon-sm') + 'Mark this topic complete</button><p class="faint">Do it once you can solve a new problem in this pattern without the template open.</p>') + '</div>' +
+      OR.learningTools.explainHTML('topic:' + id, model, meta.title, false);
   }
   function workedHTML(w, i) {
     var p = w.lc && OR.problem(w.lc), title = w.title || (p ? p.title : 'Problem ' + (i + 1));
@@ -109,7 +111,7 @@
     add('deeper', (t.deeper || []).length && '<ul class="deeper">' + t.deeper.filter(function (d) { return /^https?:\/\//.test(d.url); }).map(function (d) {
       return '<li><a href="' + esc(d.url) + '" target="_blank" rel="noopener noreferrer">' + esc(d.title) + OR.icon('external', 'icon-sm') + '</a>' + (d.time ? '<span class="faint">' + esc(d.time) + '</span>' : '') + (d.note ? '<p>' + OR.inline(d.note) + '</p>' : '') + '</li>';
     }).join('') + '</ul>');
-    add('next', nextHTML(id, meta));
+    add('next', nextHTML(id, meta, t));
     return out;
   }
 
@@ -139,6 +141,7 @@
           '<p class="tp-hook">' + OR.inline(t && t.hook ? t.hook : meta.blurb) + '</p></div>' +
           '<dl class="tp-meta"><div><dt>Phase</dt><dd><a href="#/topics">' + esc(phase.name) + '</a></dd></div><div><dt>Study time</dt><dd class="num">about ' + meta.hours + ' h</dd></div>' +
           '<div><dt>Interview frequency</dt><dd>' + roiHTML(meta.roi) + '</dd></div><div><dt>Mastery</dt><dd><span class="mbar" data-level="' + lv.id + '"><span style="width:' + Math.round(m.score * 100) + '%"></span></span> ' + lv.label + '</dd></div></dl></header>' +
+        '<div class="tp-reader">' + OR.learningTools.readingHTML() + '</div>' +
         glanceHTML(t) +
         (t ? '' : '<p class="banner">' + OR.icon('info') + '<span>The lesson for this topic isn’t written yet. Its practice problems and where it sits in the order are below.</span></p>') +
         '<div class="tp-layout">' +
@@ -149,6 +152,7 @@
             return '<section class="tp-sec" id="tp-' + s[0] + '" data-sec="' + s[0] + '" aria-labelledby="tp-h-' + s[0] + '"><h2 class="tp-h" id="tp-h-' + s[0] + '">' + label(s[0]) + '</h2>' + s[1] + '</section>';
           }).join('') + '</div></div></div>';
       var root = main.firstChild, cleanups = [];
+      cleanups.push(OR.learningTools.bind(root));
 
       if (t && (t.quiz || []).length) OR.quiz(OR.$('.tp-quiz', root), { key: 'topic:' + id, questions: t.quiz, topic: id });
       var vizHost = OR.$('.tp-viz', root);
@@ -160,6 +164,7 @@
       root.addEventListener('click', function (e) {
         var b = e.target.closest('[data-tp]'); if (!b) return;
         OR.plan.markTopicDone(id, b.dataset.tp === 'done');
+        if (!OR.store.flush()) OR.toast('Your completion is saved for this session, but browser storage could not save it. Export a backup before closing.', { tone: 'error' });
         if (b.dataset.tp === 'done') OR.toast(meta.title + ' marked complete.', { tone: 'ok' });
         OR.rerender();
       });
