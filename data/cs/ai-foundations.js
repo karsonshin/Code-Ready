@@ -5,7 +5,7 @@ OR.cs.push({
   order: 5.5,
   tag: "CS fundamentals",
   title: "AI foundations",
-  blurb: "Build a clear mental model of AI, machine learning, neural networks, backpropagation, training, evaluation, transformers and LLMs, then connect those ideas to the software systems people actually use.",
+  blurb: "Build a clear mental model of AI, machine learning, neural networks, backpropagation, training, evaluation, transformers and LLMs, with a worked bridge through vectors, probability, derivatives, and optimization.",
   minutes: 110,
   sections: [
     {
@@ -99,6 +99,110 @@ Analogy: a group project gets a final score, and the team wants to know which ea
 For a one-parameter example, let ` + "`prediction = w * x`" + ` and ` + "`loss = 0.5 * (prediction - target) ** 2`" + `. The chain rule gives the gradient with respect to ` + "`w`" + ` as ` + "`(prediction - target) * x`" + `. A multilayer network applies the same principle repeatedly to all its operations. **Backprop computes gradients; an optimizer uses those gradients to update parameters.** That distinction is important: Adam is an optimizer, not another name for backpropagation.
 
 Automatic-differentiation tools build a computation graph during the forward pass, then apply chain-rule rules to compute derivatives. This is why a tensor framework can differentiate a complex model without a programmer manually writing every derivative. Backprop can still face issues such as vanishing or exploding gradients, which influence activation choices, initialization, normalization and architecture. The concept connects calculus to the practical debugging of training: inspect gradient magnitudes when loss stalls, becomes unstable or parameters fail to learn.
+`
+    },
+    {
+      id: "vectors-and-shapes",
+      title: "Math bridge: features, vectors and shapes",
+      body: `
+A **scalar** is one number; a **vector** is an ordered list of numbers; a **matrix** is a rectangular grid; and a **tensor** generalizes arrays to more dimensions. A row of measurements for one training example can be represented as a vector. A batch of examples can be represented as a matrix whose rows are examples and whose columns are features.
+
+Shapes are part of the meaning. If one example has four features, its vector has four entries. A weight vector for a linear score must have a compatible length. A matrix multiplication is valid only when the inner dimensions match; otherwise the operation is undefined. Libraries report shape errors because a missing batch dimension or transposed axis often signals a real modeling mistake.
+
+For example, if the features are [hours studied, practice tests], the vector [3, 2] records three hours and two tests. The feature order must remain consistent between training and inference, or the same number can be interpreted as a different fact.
+
+Embeddings are vectors learned to represent tokens or other inputs. Similarity calculations compare them geometrically, but numbers do not have an intrinsic human meaning. This connects AI to linear algebra and data preprocessing: a model's output depends on how raw observations become ordered numeric features.
+`
+    },
+    {
+      id: "matrix-multiplication",
+      title: "Math bridge: weighted sums and matrix multiplication",
+      body: `
+A neural-network layer often computes a matrix multiplication followed by a bias and an activation. For one input vector, each output is a weighted sum. For a batch, matrix operations perform many weighted sums together, which lets GPUs process them efficiently.
+
+Take inputs [2, 3] and weights [0.5, -0.25]. Their dot product is 2 × 0.5 + 3 × -0.25 = 1 - 0.75 = 0.25. Adding bias 1 produces 1.25; applying ReLU leaves 1.25 because it is positive. If the result were -0.4, ReLU would return 0.
+
+For multiple neurons, each neuron has its own row of weights. Stacking those rows makes a weight matrix; multiplying the input by that matrix produces all neuron scores in one operation. The bias vector is added to the result. Input and output dimensions must line up with the matrix shape.
+
+This is the same arithmetic pattern as many graphics and scientific-computing operations. Understanding it makes neural-network code less mysterious: a layer is structured numerical computation, not a biological simulation. It also helps debug swapped axes, wrong feature counts, and unexpectedly large activations.
+`
+    },
+    {
+      id: "derivatives",
+      title: "Math bridge: derivatives as local sensitivity",
+      body: `
+A **derivative** measures how a function's output changes for a very small change in its input. On a graph, it is the slope at a point. If a cost function rises sharply as a parameter increases, its derivative there is large and positive; if it falls as the parameter increases, the derivative is negative.
+
+For the function f(w) = w², the derivative is 2w. At w = 3, the slope is 6: a small increase in w causes roughly six times that small change in f near that point. This is a local approximation, not a promise that the same slope holds far away.
+
+Machine learning needs derivatives because parameters are numerical values and the loss depends on them. A gradient is the collection of derivatives for all parameters. It tells an optimizer which direction locally increases the loss; moving in the opposite direction can reduce it.
+
+The derivative can be zero at a flat point, large at a steep point, or undefined at a corner for some functions. Deep networks use activation functions and optimization methods designed to work with these realities. The intuition links calculus to the practical question: which parameter changes would make the model's training objective better?
+`
+    },
+    {
+      id: "chain-rule",
+      title: "Math bridge: the chain rule",
+      body: `
+The **chain rule** finds how a composition of functions changes. If y depends on u and u depends on x, then the effect of x on y is the effect of x on u multiplied by the effect of u on y. In notation, dy/dx = (dy/du)(du/dx), when the derivatives exist.
+
+Imagine a production line: changing an early setting changes an intermediate measurement, which then changes the final output. To estimate the effect on the final result, trace the local effect through each stage. A neural network is a long composition of such stages, so the loss's sensitivity to an early weight depends on every calculation downstream.
+
+Backpropagation applies the chain rule efficiently across the computation graph. It reuses intermediate derivatives instead of recalculating every path from scratch. This is why gradients can be computed for networks with many layers and millions of parameters.
+
+The chain rule does not decide the right learning rate or update the weights. It computes derivatives; an optimizer uses them. Keeping the roles separate clarifies the training loop and helps diagnose failures: wrong derivatives, unstable activations, poor data scaling, and unsuitable optimizer settings are different problems.
+`
+    },
+    {
+      id: "probability-logits",
+      title: "Math bridge: logits and probabilities",
+      body: `
+A **probability** is a value from zero to one representing uncertainty under a model, and probabilities for mutually exclusive outcomes sum to one. A classifier often produces one raw score per class. These scores are called **logits**; they can be any real numbers and are not probabilities by themselves.
+
+The **softmax** function transforms a vector of logits into probabilities that sum to one. For example, logits [2, 1, 0] give the first class more probability than the others. Adding the same constant to every logit leaves the softmax result unchanged. Implementations commonly subtract the largest logit before exponentiation to improve numerical stability.
+
+These are model scores, not guaranteed calibrated beliefs. A prediction of 0.9 does not automatically mean that 90% of such predictions will be correct. Calibration must be measured on representative data. A decision threshold also changes behavior: lowering it may catch more positives while increasing false alarms.
+
+Probability helps describe uncertainty but does not remove uncertainty. Class imbalance, distribution shift, and label quality affect interpretation. This connects AI to the statistics track: ask how a score was evaluated, what population it represents, and what decision cost follows from a false positive or false negative.
+`
+    },
+    {
+      id: "cross-entropy",
+      title: "Math bridge: cross-entropy and model loss",
+      body: `
+For a classification task, **cross-entropy loss** penalizes the model when it assigns low probability to the correct class. If the correct answer has predicted probability p, the loss for that example is -log(p). A probability near one gives a small loss; a probability near zero gives a large loss.
+
+For example, if a model assigns 0.8 probability to the correct class, its loss is about -log(0.8), which is small. If it assigns 0.01, the loss is much larger. This encourages the model to raise the correct class's probability during training.
+
+The loss is averaged or otherwise aggregated across examples and may include additional terms such as a regularization penalty. Training minimizes the chosen objective, not every quality we care about. A model can have low average loss yet fail on a rare group or a high-impact edge case.
+
+Loss is different from a user-facing metric. Cross-entropy is useful for optimization; precision, recall, calibration, and task-specific evaluations help decide whether a deployed system works. Choose the loss based on the learning problem, and choose evaluation measures based on the real consequences of mistakes.
+`
+    },
+    {
+      id: "gradient-update",
+      title: "Math bridge: a worked gradient update",
+      body: `
+Gradient descent updates a parameter by subtracting learning rate times its gradient. Suppose a parameter is 2.0, its measured gradient is 0.5, and the learning rate is 0.1. The new value is 2.0 - 0.1 × 0.5 = 1.95. A positive gradient means increasing the parameter locally increases loss, so the update moves it down.
+
+If the gradient were -0.5, the update would be 2.0 - 0.1 × (-0.5) = 2.05. The sign matters. The learning rate controls the step size: too large can overshoot or make loss diverge; too small can make progress slow. The best setting depends on the model, data, and optimizer.
+
+An optimizer such as SGD or Adam may use momentum, running averages, or per-parameter scaling, so its update is more involved than this simple example. The underlying idea remains: use derivative information to choose a parameter change that tends to lower the training objective.
+
+Track training and validation curves, gradient magnitudes, and the scale of inputs. If loss becomes NaN or oscillates wildly, investigate numerical range and learning rate rather than blindly adding epochs. This worked calculation connects algebra to the parameter updates happening inside a training loop.
+`
+    },
+    {
+      id: "math-limitations",
+      title: "Math bridge: approximation, uncertainty and limits",
+      body: `
+The math in a model is an approximation to a task, and every estimate depends on data and assumptions. A gradient describes local change near the current parameters; it does not guarantee a globally best solution. Neural-network optimization is generally non-convex, and training can reach different outcomes from different initial conditions or data orders.
+
+Floating-point arithmetic has finite precision. Very large or very small intermediate values can overflow or underflow; subtracting nearly equal numbers can lose precision. Stable implementations use techniques such as normalized inputs, careful log-sum-exp calculations, and suitable numeric types. A model can fail because its mathematical formula is sound but its numerical implementation is unstable.
+
+Evaluation metrics are estimates from samples. A small test set can produce noisy results; a biased sample can produce confidently wrong conclusions. Report the task, data conditions, sample size, uncertainty, and important subgroups when making claims.
+
+Use the math to ask better questions, not to make a score look authoritative. A model's confidence is not a guarantee, and optimization only improves the objective it was given. For deeper study, the Google ML Crash Course includes refreshers on linear algebra, probability, and calculus alongside neural-network lessons.
 `
     },
     {
