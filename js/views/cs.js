@@ -38,40 +38,61 @@
         '<span class="csf-card-blurb">' + esc(s.blurb) + '</span><span class="csf-card-meta">' + n + '</span></span></a>';
     }));
     var nCards = tracks().reduce(function (n, t) { return n + (t.cards || []).length; }, 0);
-    main.innerHTML = '<div class="page csf"><div class="page-head"><div><h1 class="page-title display">CS fundamentals</h1><p class="page-lede">The operating systems, concurrency, networking and database basics that screening rounds probe. Each track is a short lesson, a mini-quiz and flashcards.</p></div>' +
+    // Group track cards by tag, data roles first (the owner is interviewing for data engineering).
+    var TAGS = ['Data engineering', 'Data science', 'CS fundamentals'], all = tracks(), groups = '';
+    TAGS.forEach(function (tag) {
+      var mine = []; all.forEach(function (t, i) { if ((t.tag || 'CS fundamentals') === tag) mine.push(cards[i]); });
+      if (tag === 'CS fundamentals') mine = mine.concat(cards.slice(all.length));
+      if (mine.length) groups += '<h2 class="section-title">' + esc(tag) + '</h2><div class="csf-grid-cards">' + mine.join('') + '</div>';
+    });
+    main.innerHTML = '<div class="page csf"><div class="page-head"><div><h1 class="page-title display">CS fundamentals</h1><p class="page-lede">Data engineering, data science and the computer science basics that screening rounds probe. Each track is a lesson, a mini-quiz and flashcards.</p></div>' +
       '<a class="btn" href="#/flashcards/cs">' + OR.icon('cards', 'icon-sm') + 'Study the ' + nCards + ' CS cards</a></div>' +
-      '<div class="csf-grid-cards">' + cards.join('') + '</div></div>';
+      groups + '</div>';
   }
 
   /* ---------- A lesson track ---------- */
   function codeHTML(sec) {
     return (sec.code || []).map(function (c) { return OR.codeBlock(c.code, { title: c.title }); }).join('');
   }
-  function renderTrack(main, t) {
-    var secs = t.sections, n = tracks().indexOf(t) + 1;
-    var toc = secs.map(function (s) { return '<li><a href="#/cs/' + t.id + '" data-sec="' + s.id + '">' + esc(s.title) + '</a></li>'; }).join('') +
-      '<li><a href="#/cs/' + t.id + '" data-sec="quiz">Mini-quiz</a></li><li><a href="#/cs/' + t.id + '" data-sec="cards">Flashcards</a></li>';
+  // Shared track page: used by CS tracks, certification guides (#/certs), skill pages (#/skills) and the patterns playbook.
+  // o: { href (this page), home: [label, href], n, deck: [deckId, deckLabel], quizKey, top (html before sections), extraToc: [[id,label]], extra (html sections after), meta: [[dt, ddHTML]] }
+  OR.renderTrack = function (main, t, o) {
+    var secs = t.sections, href = o.href;
+    // extraToc entries marked 'top' ([id, label, 'top']) sit before the sections, the rest after them.
+    function li(x) { return '<li><a href="' + href + '" data-sec="' + x[0] + '">' + esc(x[1]) + '</a></li>'; }
+    var ex = o.extraToc || [], toc = ex.filter(function (x) { return x[2] === 'top'; }).map(li).join('') + secs.map(function (s) { return li([s.id, s.title]); }).join('') +
+      ex.filter(function (x) { return x[2] !== 'top'; }).map(li).join('') +
+      '<li><a href="' + href + '" data-sec="quiz">Mini-quiz</a></li><li><a href="' + href + '" data-sec="cards">Flashcards</a></li>';
+    var meta = [['Track', '<a href="' + o.home[1] + '">' + esc(o.home[0]) + '</a>'], ['Reading time', '<span class="num">about ' + t.minutes + ' min</span>']].concat(o.meta || []);
     main.innerHTML = '<div class="page csf tp">' +
-      '<header class="tp-head"><span class="bib-tag tp-bib">' + String(n).padStart(2, '0') + '</span><div class="tp-headline"><h1 class="page-title display">' + esc(t.title) + '</h1><p class="tp-hook">' + OR.inline(t.blurb) + '</p></div>' +
-      '<dl class="tp-meta"><div><dt>Track</dt><dd><a href="#/cs">CS fundamentals</a></dd></div><div><dt>Reading time</dt><dd class="num">about ' + t.minutes + ' min</dd></div></dl></header>' +
-      '<div class="tp-layout"><nav class="tp-toc" aria-label="On this page"><ol>' + toc + '</ol></nav><div class="tp-body">' +
+      '<header class="tp-head"><span class="bib-tag tp-bib">' + String(o.n).padStart(2, '0') + '</span><div class="tp-headline"><h1 class="page-title display">' + esc(t.title) + '</h1><p class="tp-hook">' + OR.inline(t.blurb) + '</p></div>' +
+      '<dl class="tp-meta">' + meta.map(function (m) { return '<div><dt>' + esc(m[0]) + '</dt><dd>' + m[1] + '</dd></div>'; }).join('') + '</dl></header>' +
+      '<div class="tp-layout"><nav class="tp-toc" aria-label="On this page"><ol>' + toc + '</ol></nav><div class="tp-body">' + (o.top || '') +
       secs.map(function (s) {
         return '<section class="tp-sec" id="csf-' + s.id + '" aria-labelledby="csf-h-' + s.id + '"><h2 class="tp-h" id="csf-h-' + s.id + '">' + esc(s.title) + '</h2><div class="prose">' + OR.md(s.body) + '</div>' + codeHTML(s) + '</section>';
-      }).join('') +
+      }).join('') + (o.extra || '') +
       '<section class="tp-sec" id="csf-quiz" aria-labelledby="csf-h-quiz"><h2 class="tp-h" id="csf-h-quiz">Mini-quiz</h2><div class="tp-quiz"></div></section>' +
-      '<section class="tp-sec" id="csf-cards" aria-labelledby="csf-h-cards"><h2 class="tp-h" id="csf-h-cards">Flashcards</h2><p class="muted">' + OR.plural((t.cards || []).length, 'card') + ' join your spaced-repetition deck under “CS fundamentals”.</p><div class="tp-cards">' +
+      '<section class="tp-sec" id="csf-cards" aria-labelledby="csf-h-cards"><h2 class="tp-h" id="csf-h-cards">Flashcards</h2><p class="muted">' + OR.plural((t.cards || []).length, 'card') + ' join your spaced-repetition deck under “' + esc(o.deck[1]) + '”.</p><div class="tp-cards">' +
       (t.cards || []).map(function (c) { return '<details class="tp-card"><summary>' + OR.inline(c.front) + '</summary><div class="prose">' + OR.md(c.back) + '</div></details>'; }).join('') +
-      '</div><a class="btn" href="#/flashcards/cs">' + OR.icon('cards', 'icon-sm') + 'Study the CS deck</a>' +
+      '</div><a class="btn" href="#/flashcards/' + o.deck[0] + '">' + OR.icon('cards', 'icon-sm') + 'Study the ' + esc(o.deck[1]) + ' deck</a>' +
       (t.related ? ' <a class="btn" href="' + esc(t.related.href) + '">' + esc(t.related.label) + '</a>' : '') + '</section>' +
       '</div></div></div>';
     var root = main.firstChild;
-    OR.quiz(OR.$('.tp-quiz', root), { key: 'cs:' + t.id, questions: t.quiz });
+    OR.quiz(OR.$('.tp-quiz', root), { key: o.quizKey, questions: t.quiz });
     root.addEventListener('click', function (e) {
       var a = e.target.closest('.tp-toc a'); if (!a) return;
       e.preventDefault();
       var el = OR.$('#csf-' + a.dataset.sec, root);
       if (el) { el.scrollIntoView({ block: 'start', behavior: OR.reducedMotion() ? 'auto' : 'smooth' }); }
     });
+    return root;
+  };
+  // Cards of a list of tracks join the global flashcard deck `deck`.
+  OR.trackCards = function (list, deck) {
+    (list || []).forEach(function (t) { (t.cards || []).forEach(function (c) { OR.flashcards.push({ id: deck + ':' + t.id + ':' + c.id, deck: deck, front: c.front, back: c.back }); }); });
+  };
+  function renderTrack(main, t) {
+    OR.renderTrack(main, t, { href: '#/cs/' + t.id, home: ['CS fundamentals', '#/cs'], n: tracks().indexOf(t) + 1, deck: ['cs', 'CS fundamentals'], quizKey: 'cs:' + t.id });
   }
 
   /* ---------- SQL practice ---------- */

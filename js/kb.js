@@ -129,12 +129,23 @@
     });
   }
   function addCS() {
-    (OR.cs || []).forEach(function (t) {
-      (t.sections || []).forEach(function (sec) {
-        pieces(plain(sec.body), 1300).forEach(function (txt, i) {
-          add({ src: 'cs', group: 'cs:' + t.id, title: 'CS fundamentals: ' + t.title, label: sec.title + (i ? ' (cont.)' : ''), href: '#/cs/' + t.id, text: txt, boost: 1.0 });
+    // CS tracks, certification guides, skill pages and the patterns playbook share the track format.
+    [[OR.cs, 'cs', 'CS fundamentals: ', '#/cs/'], [OR.certs, 'cert', 'Certification: ', '#/certs/'], [OR.skills, 'skill', 'My stack: ', '#/skills/'], [OR.patterns, 'patterns', 'Patterns: ', '#/patterns']].forEach(function (src) {
+      (src[0] || []).forEach(function (t) {
+        var href = src[1] === 'patterns' ? src[3] : src[3] + t.id;
+        if (t.mine) pieces(plain(t.mine), 1300).forEach(function (txt, i) { add({ src: 'cs', group: src[1] + ':' + t.id, title: src[2] + t.title, label: 'On your resume' + (i ? ' (cont.)' : ''), href: href, text: txt, boost: 1.0 }); });
+        (t.sections || []).forEach(function (sec) {
+          pieces(plain(sec.body), 1300).forEach(function (txt, i) {
+            add({ src: 'cs', group: src[1] + ':' + t.id, title: src[2] + t.title, label: sec.title + (i ? ' (cont.)' : ''), href: href, text: txt, boost: 1.0 });
+          });
         });
+        (t.practice || []).forEach(function (q) { add({ src: 'cs', group: src[1] + ':' + t.id, title: src[2] + t.title, label: 'Practice question', href: href, text: plain(q.q) + ' Answer: ' + plain(q.choices[q.answer]) + '. ' + plain(q.explain), boost: 0.7 }); });
       });
+    });
+    // Authored Quick Learn bites: their learn cards are short, self-contained explanations.
+    (OR.bites || []).forEach(function (b) {
+      var txt = (b.cards || []).filter(function (c) { return c.t === 'learn'; }).map(function (c) { return c.title + '. ' + plain(c.body); }).join('\n\n');
+      pieces(txt, 1300).forEach(function (t, i) { add({ src: 'cs', group: 'bite:' + b.id, title: 'Quick Learn: ' + b.title, label: i ? 'part ' + (i + 1) : b.area, href: '#/learn/' + encodeURIComponent(b.id), text: t, boost: 0.95 }); });
     });
     (OR.flashcards || []).forEach(function (c) { add({ src: 'cs', group: 'deck:' + (c.deck || 'general'), title: 'Flashcard', label: c.deck || 'general', href: '#/flashcards/' + encodeURIComponent(c.deck || ''), text: plain(c.front) + ' ' + plain(c.back), boost: 0.9 }); });
   }
