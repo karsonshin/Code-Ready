@@ -6,7 +6,7 @@
   'use strict';
   var OR = window.OR, esc = OR.esc;
   var GRADES = [[1, 'Again'], [2, 'Hard'], [3, 'Good'], [4, 'Easy']];
-  var DECK_NAMES = { 'system-design': 'System design', behavioral: 'Behavioral', cs: 'CS fundamentals', career: 'Career' };
+  var DECK_NAMES = { 'system-design': 'System design', behavioral: 'Behavioral', cs: 'CS fundamentals', career: 'Career', certs: 'Certifications', skills: 'My stack', learn: 'Quick Learn', patterns: 'Patterns' };
 
   // Every card as { id, deck, deckName, front, back }.
   OR.allCards = function () {

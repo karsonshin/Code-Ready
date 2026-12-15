@@ -23,6 +23,19 @@
       '<p class="tn-link"><a href="' + esc(e.url) + '" target="_blank" rel="noopener noreferrer">Read the original at ' + esc(domain(e.url)) + OR.icon('external', 'icon-sm') + '</a></p></article>';
   }
 
+  /* Daily feed: data/tech/feed.js, refreshed every morning by a GitHub Action (tools/fetch_feed.py). Sources' own headlines and excerpts. */
+  function feedHTML() {
+    var f = OR.techFeed; if (!f || !(f.items || []).length) return '';
+    var areas = {}; f.items.forEach(function (x) { areas[x.a] = 1; });
+    return '<section class="section" aria-labelledby="tn-f"><h2 class="section-title" id="tn-f">Today’s feed <span class="faint num">' + f.items.length + ' posts, updated ' + esc(ago(Date.parse(f.at.replace('Z', ':00Z')))) + '</span></h2>' +
+      '<p class="muted">Fetched every morning from engineering blogs and tech news (' + f.feeds + ' sources). Headlines and excerpts are the sources’ own, not summaries; open one to read it, or turn one into a lesson by asking the tutor about a term you do not know.</p>' +
+      '<div class="al-cats" id="tn-fa" role="group" aria-label="Feed area"><button class="chip" type="button" data-fa="" aria-pressed="true">All</button>' + Object.keys(areas).sort().map(function (a) { return '<button class="chip" type="button" data-fa="' + esc(a) + '" aria-pressed="false">' + esc(a) + '</button>'; }).join('') + '</div>' +
+      '<ol class="tn-hn tn-feed" id="tn-feed">' + f.items.map(function (x) {
+        return '<li data-fa="' + esc(x.a) + '"><a href="' + esc(safeUrl(x.u, '#/tech')) + '" target="_blank" rel="noopener noreferrer">' + esc(x.t) + '</a> <span class="faint">' + esc(x.s) + ' · ' + esc(OR.fmtDate(x.d.slice(0, 10), { month: 'short', day: 'numeric' })) + '</span>' +
+          (x.x ? '<p class="tn-ex">' + esc(x.x) + '</p>' : '') + '</li>';
+      }).join('') + '</ol></section>';
+  }
+
   OR.views.tech = {
     title: function () { return 'Tech pulse'; },
     render: function (main) {
@@ -32,9 +45,10 @@
       main.innerHTML = '<div class="page tn"><div class="page-head"><div><h1 class="page-title display">Tech pulse</h1>' +
         '<p class="page-lede">What is happening in tech right now, in short summaries of real articles, plus live headlines. Use it to hold a conversation about the industry in an interview, not to memorize news.</p></div></div>' +
         '<section aria-labelledby="tn-d"><h2 class="section-title" id="tn-d">Digest' + (all.length ? ' <span class="faint num">' + all.length + ' articles, newest ' + esc(OR.fmtDate(asOf, { month: 'short', day: 'numeric' })) + '</span>' : '') + '</h2>' +
-        '<p class="muted">Each summary was written from the article it links to, and the date is the article’s. A summary can only be as current as the day it was written, so open the original for the latest. Ask your coding assistant to refresh this page when you want a new digest.</p>' +
+        '<p class="muted">Each summary was written from the article it links to, and the date is the article’s. A summary can only be as current as the day it was written, so open the original for the latest. The digest is refreshed in study-app updates; the feed below updates itself daily.</p>' +
         '<div class="tn-controls"><label class="al-search"><span class="sr-only">Search the digest</span>' + OR.icon('search', 'icon-sm') + '<input class="input" type="search" id="tn-q" placeholder="Search: postgres, agents, quantization…"></label><div class="al-cats" id="tn-areas" role="group" aria-label="Area"></div></div>' +
         '<div id="tn-list"></div></section>' +
+        feedHTML() +
         '<section class="section" aria-labelledby="tn-l"><h2 class="section-title" id="tn-l">Live headlines <span class="faint">Hacker News front page</span></h2>' +
         '<p class="muted">Headlines only, fetched from the Hacker News search service when you are online. These are not summaries; open a story to read it. <button class="btn btn-sm btn-ghost" type="button" id="tn-refresh">Refresh</button> <span class="faint" id="tn-when"></span></p><ol class="tn-hn" id="tn-hn"></ol></section></div>';
       var list = OR.$('#tn-list', main), areasEl = OR.$('#tn-areas', main);
@@ -55,6 +69,12 @@
       areasEl.addEventListener('click', function (ev) { var b = ev.target.closest('[data-a]'); if (!b) return; state.area = b.dataset.a; paintAreas(); paint(); });
       OR.$('#tn-q', main).addEventListener('input', OR.debounce(function (ev) { state.q = ev.target.value.trim(); paint(); }, 120));
       paintAreas(); paint();
+      var fa = OR.$('#tn-fa', main);
+      if (fa) fa.addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-fa]'); if (!b) return;
+        OR.$$('button', fa).forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+        OR.$$('#tn-feed li', main).forEach(function (li) { li.hidden = !!b.dataset.fa && li.dataset.fa !== b.dataset.fa; });
+      });
 
       /* Live headlines */
       var hn = OR.$('#tn-hn', main), when = OR.$('#tn-when', main), btn = OR.$('#tn-refresh', main), alive = true;

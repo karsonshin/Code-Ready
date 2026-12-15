@@ -1,0 +1,35 @@
+# Refreshes the Tech pulse daily feed (data/tech/feed.js) every morning and commits it to main.
+# GitHub Pages then serves the new file; the service worker fetches data/ network-first, so phones pick it up on the next open.
+# Run it by hand from the Actions tab with "Run workflow".
+name: Tech pulse daily feed
+on:
+  schedule:
+    - cron: '17 13 * * *'   # 13:17 UTC = 5:17 am Pacific (6:17 am during daylight time)
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: { group: tech-feed, cancel-in-progress: false }
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Fetch feeds
+        run: python tools/fetch_feed.py
+      - name: Commit if changed
+        run: |
+          git config user.name "tech-pulse-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/tech/feed.js
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Tech pulse feed $(date -u +%F)"
+          git push
+          echo "pushed=1" >> "$GITHUB_ENV"
+      - name: Ask Pages to rebuild
+        if: env.pushed == '1'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages rebuild request not accepted (Pages may rebuild on its own)"
