@@ -254,6 +254,7 @@
     ['/behavioral', 'behavioral'], ['/behavioral/:tab', 'behavioral'],
     ['/cs', 'cs'], ['/cs/:id', 'cs'],
     ['/certs', 'certs'], ['/certs/:id', 'certs'], ['/certs/:id/:mode', 'certs'], ['/skills', 'skills'], ['/skills/:id', 'skills'],
+    ['/projects', 'projects'], ['/projects/:id', 'projects'],
     ['/learn', 'learn'], ['/learn/:id', 'learn'], ['/learn/:id/:mode', 'learn'], ['/patterns', 'patterns'],
     ['/career', 'career'], ['/career/:id', 'career'],
     ['/resume', 'resume'], ['/resume/:tab', 'resume'], ['/resume/:tab/:id', 'resume'],

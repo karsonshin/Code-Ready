@@ -7,6 +7,7 @@
   'use strict';
   var OR = window.OR, esc = OR.esc;
   var KIND = { concept: 'Concept', complexity: 'Complexity', pattern: 'Which pattern?', bug: 'Spot the bug' };
+  OR.questionFingerprint = function (q) { return JSON.stringify([q.q, q.code || '', q.choices || [], q.answer]); };
 
   function isMulti(q) { return Array.isArray(q.answer); }
   function rightSet(q) { return (isMulti(q) ? q.answer : [q.answer]).slice().sort(); }
@@ -27,6 +28,12 @@
       if (need) save(function (x) { x.order = x.order || {}; qs.forEach(function (q, i) { if (!x.order[i] || x.order[i].length !== q.choices.length) x.order[i] = shuffled(q.choices.length); }); });
     }
     function save(fn) { OR.store.update(function (s) { var r = s.quizzes[key] = s.quizzes[key] || { answers: {}, checked: {} }; fn(r); }); }
+    function markSeen(i) {
+      OR.store.update(function (s) {
+        s.drafts.quizSeen = s.drafts.quizSeen || {};
+        s.drafts.quizSeen[key + ':' + i] = OR.questionFingerprint(qs[i]);
+      });
+    }
 
     function qHTML(i) {
       var q = qs[i], r = rec(), picked = r.answers[i] || [], checked = !!r.checked[i], right = rightSet(q), ok = checked && isRight(q, picked);
@@ -94,6 +101,7 @@
       if (b.dataset.qz === 'check') {
         var i = +b.closest('.quiz-q').dataset.i;
         save(function (r) { r.checked[i] = true; });
+        markSeen(i);
         refresh(i, true);
         finishIfDone();
       } else if (b.dataset.qz === 'retake') {

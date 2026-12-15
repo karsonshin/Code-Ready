@@ -11,9 +11,9 @@ Double-click `index.html` to open it. It works offline from `file://`, with no s
 ## Student learning tools
 
 - **General Education** contains practical foundations in math, statistics, hardware, HCI, physics, digital media/game design, and economics/finance. Each lesson explains why it matters and how it relates to CS.
-- **Concept map** links curriculum topics, CS tracks, certifications, and General Education; completed lessons are highlighted.
+- **Concept map** is an interactive, zoomable graph connecting curriculum topics, CS tracks, certifications, resume skills, projects, and General Education; completed lessons are highlighted.
 - **Explain it back** saves a short learner-written explanation next to a model answer.
-- **Daily Signal** is an offline five-question check-in using lesson, Quick Learn, flashcard, and General Education content. A shareable result code lets two people compare the same day's score without an account or leaderboard server.
+- **Daily Signal** is an offline five-question check-in drawn only from questions and flashcards you have already encountered. An in-progress round survives refresh, and a shareable result code lets two people compare the same day's score without an account or leaderboard server.
 - **Reading view** works offline and saves text-size, line-spacing, and distraction-free preferences on this device.
 
 ## Adding content
@@ -98,8 +98,13 @@ Register `OR.viz[id] = { mount(host, { mark }) { ...; return { destroy } } }`, a
 
 ## Checks
 
+GitHub Actions runs content and browser integration tests for pull requests and again after changes land on `main`; the Pages deploy job waits for those tests. To use the test-gated deployment, set **Settings > Pages > Build and deployment > Source** to **GitHub Actions** once.
+
+- `node tools/check_qa.js`, `node tools/check_extras.js`, `node tools/check_bites.js`, and `node tools/check_tech.js` validate the app's authored content.
+- `python tools/check_engine.py [screenshot-dir]` drives the app in Chromium from `file://`, including the learning views and refresh-safe Daily Signal (needs the `playwright` Python package).
+- `python tools/build-sw.py` refreshes the offline cache manifest before deployment.
+
 - `python tools/build-problems.py` verifies every problem against LeetCode's index, plus the NeetCode 150, Blind 75 and anchor counts.
-- `python tools/check_engine.py [screenshot-dir]` drives the app in Chrome from `file://` and asserts the problem browser, problem page, runner, review queue, flashcards, quiz and lesson renderer (needs the `playwright` Python package).
 
 Build status and next phases: see `BUILD-STATUS.md`. The original brief is `source/master-prompt.md`.
 
