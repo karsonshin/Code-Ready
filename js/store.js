@@ -21,13 +21,15 @@
       settings: {
         onboarded: false, lang: 'py', theme: 'system', motion: 'system',
         level: 'ds-half', targetDate: '2027-05-01', weeklyHours: 12,
-        startDate: OR.today(), restDay: 0, newCardsPerDay: 20
+        startDate: OR.today(), restDay: 0, newCardsPerDay: 20,
+        reading: { enabled: false, size: 100, spacing: 160 }
       },
       plan: null,
       activity: {},
       session: {},
       problems: {},
       topics: {},
+      lessons: {},
       cards: {},
       detective: { byPattern: {}, log: [] },
       quizzes: {},
@@ -68,11 +70,23 @@
     if (['system', 'light', 'dark'].indexOf(s.theme) < 0) s.theme = 'system';
     if (['system', 'reduce', 'full'].indexOf(s.motion) < 0) s.motion = 'system';
     s.weeklyHours = OR.clamp(Math.round(s.weeklyHours) || 12, 2, 60);
+    var reading = isObj(ins.reading) ? ins.reading : ds.reading;
+    s.reading = {
+      enabled: typeof reading.enabled === 'boolean' ? reading.enabled : false,
+      size: OR.clamp(Math.round(Number(reading.size) || 100), 100, 140),
+      spacing: OR.clamp(Math.round(Number(reading.spacing) || 160), 140, 210)
+    };
     out.settings = s;
     // Problem records must carry a known status.
     Object.keys(out.problems).forEach(function (n) {
       var p = out.problems[n];
       if (!isObj(p) || STATUSES.indexOf(p.status) < 0) delete out.problems[n];
+    });
+    Object.keys(out.lessons).forEach(function (k) {
+      var r = out.lessons[k];
+      if (!isObj(r)) { delete out.lessons[k]; return; }
+      if (typeof r.done !== 'boolean') delete r.done;
+      if (typeof r.doneAt !== 'number') delete r.doneAt;
     });
     if (!isObj(out.detective.byPattern)) out.detective = d.detective;
     out.app = 'offer-ready';
@@ -112,8 +126,7 @@
   function persist() {
     clearTimeout(saveTimer); saveTimer = null;
     if (!health.ok) return false;
-    var json = JSON.stringify(mem);
-    try { localStorage.setItem(KEY, json); health.full = false; return true; }
+    try { localStorage.setItem(KEY, JSON.stringify(mem)); health.full = false; return true; }
     catch (e) {
       if (isQuota(e)) {
         trimForSpace();
@@ -153,7 +166,7 @@
     health: function () { return health; },
     get: function () { return mem; },
     update: function (fn) { fn(mem); schedule(); OR.emit('state'); },
-    flush: function () { if (saveTimer) persist(); },
+    flush: function () { return saveTimer ? persist() : health.ok && !health.full; },
 
     /* ----- Resume + scroll memory ----- */
     setPlace: function (p) {
@@ -194,6 +207,14 @@
       return ok;
     },
     logActivity: function (field, n, date) { var d = store.day(date); d[field] = (d[field] || 0) + (n || 1); schedule(); },
+    setLessonDone: function (key, done) {
+      var r = mem.lessons[key] = mem.lessons[key] || {};
+      if (done) { r.done = true; r.doneAt = Date.now(); }
+      else { delete r.done; delete r.doneAt; }
+      var saved = persist();
+      OR.emit('state');
+      return saved;
+    },
 
     /* ----- Problems + review queue ----- */
     problem: function (num) { return mem.problems[num] || { status: 'todo' }; },

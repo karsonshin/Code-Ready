@@ -29,9 +29,11 @@
 
   /* ---------- Index ---------- */
   function renderIndex(main) {
-    var cards = tracks().map(function (t, i) {
+    var all = tracks(), filter = { status: 'all', query: '' };
+    var cards = all.map(function (t, i) {
+      var done = OR.learningTools.done('cs:' + t.id);
       return '<a class="csf-card" href="#/cs/' + t.id + '"><span class="bib-tag">' + String(i + 1).padStart(2, '0') + '</span><span class="csf-card-body"><strong class="csf-card-title">' + esc(t.title) + '</strong>' +
-        '<span class="csf-card-blurb">' + esc(t.blurb) + '</span><span class="csf-card-meta">' + t.sections.length + ' sections, ' + (t.quiz || []).length + ' quiz questions, ' + (t.cards || []).length + ' cards, about ' + t.minutes + ' min</span></span></a>';
+        '<span class="csf-card-blurb">' + esc(t.blurb) + '</span><span class="csf-card-meta">' + t.sections.length + ' sections, ' + (t.quiz || []).length + ' quiz questions, ' + (t.cards || []).length + ' cards, about ' + t.minutes + ' min · ' + (done ? 'Completed' : 'Not completed') + '</span></span></a>';
     }).concat(SPECIAL.map(function (s, i) {
       var n = s.id === 'sql' ? sqlCount() + ' exercises' : quick().length + ' questions';
       return '<a class="csf-card csf-card-alt" href="#/cs/' + s.id + '"><span class="bib-tag">' + String(tracks().length + i + 1).padStart(2, '0') + '</span><span class="csf-card-body"><strong class="csf-card-title">' + esc(s.title) + '</strong>' +
@@ -47,7 +49,34 @@
     });
     main.innerHTML = '<div class="page csf"><div class="page-head"><div><h1 class="page-title display">CS fundamentals</h1><p class="page-lede">Data engineering, data science and the computer science basics that screening rounds probe. Each track is a lesson, a mini-quiz and flashcards.</p></div>' +
       '<a class="btn" href="#/flashcards/cs">' + OR.icon('cards', 'icon-sm') + 'Study the ' + nCards + ' CS cards</a></div>' +
-      groups + '</div>';
+      '<div class="learn-index-tools"><label class="al-search"><span class="sr-only">Search CS lessons</span>' + OR.icon('search', 'icon-sm') + '<input class="input" type="search" data-csf-search placeholder="Search lessons"></label><label class="field-label">Completion <select class="select select-sm" data-csf-status><option value="all">All</option><option value="todo">Not completed</option><option value="done">Completed</option></select></label></div>' +
+      '<p class="muted" data-csf-count aria-live="polite"></p><div data-csf-groups>' + groups + '</div></div>';
+    var root = main.firstChild;
+    function paint() {
+      var q = filter.query.toLowerCase().split(/\s+/).filter(Boolean);
+      var shown = all.filter(function (t) {
+        var done = OR.learningTools.done('cs:' + t.id);
+        return (filter.status === 'all' || (filter.status === 'done') === done) &&
+          q.every(function (word) { return (t.title + ' ' + t.blurb + ' ' + (t.tag || '')).toLowerCase().indexOf(word) >= 0; });
+      });
+      OR.$('[data-csf-count]', root).textContent = shown.length + ' of ' + all.length + ' tracks.';
+      // Rebuild only the matching cards while preserving the original tag grouping.
+      var html = '';
+      TAGS.forEach(function (tag) {
+        var mine = all.map(function (t, i) { return { t: t, html: cards[i] }; }).filter(function (x) {
+          var done = OR.learningTools.done('cs:' + x.t.id);
+          return (x.t.tag || 'CS fundamentals') === tag &&
+            (filter.status === 'all' || (filter.status === 'done') === done) &&
+            q.every(function (word) { return (x.t.title + ' ' + x.t.blurb + ' ' + (x.t.tag || '')).toLowerCase().indexOf(word) >= 0; });
+        }).map(function (x) { return x.html; });
+        if (tag === 'CS fundamentals' && filter.status === 'all' && !filter.query) mine = mine.concat(cards.slice(all.length));
+        if (mine.length) html += '<h2 class="section-title">' + esc(tag) + '</h2><div class="csf-grid-cards">' + mine.join('') + '</div>';
+      });
+      OR.$('[data-csf-groups]', root).innerHTML = html || '<p class="muted">No tracks match those filters.</p>';
+    }
+    OR.$('[data-csf-search]', root).addEventListener('input', OR.debounce(function (e) { filter.query = e.target.value.trim(); paint(); }, 120));
+    OR.$('[data-csf-status]', root).addEventListener('change', function (e) { filter.status = e.target.value; paint(); });
+    paint();
   }
 
   /* ---------- A lesson track ---------- */
@@ -64,9 +93,11 @@
       ex.filter(function (x) { return x[2] !== 'top'; }).map(li).join('') +
       '<li><a href="' + href + '" data-sec="quiz">Mini-quiz</a></li><li><a href="' + href + '" data-sec="cards">Flashcards</a></li>';
     var meta = [['Track', '<a href="' + o.home[1] + '">' + esc(o.home[0]) + '</a>'], ['Reading time', '<span class="num">about ' + t.minutes + ' min</span>']].concat(o.meta || []);
+    var completionKey = o.completionKey || 'track:' + o.quizKey;
     main.innerHTML = '<div class="page csf tp">' +
       '<header class="tp-head"><span class="bib-tag tp-bib">' + String(o.n).padStart(2, '0') + '</span><div class="tp-headline"><h1 class="page-title display">' + esc(t.title) + '</h1><p class="tp-hook">' + OR.inline(t.blurb) + '</p></div>' +
       '<dl class="tp-meta">' + meta.map(function (m) { return '<div><dt>' + esc(m[0]) + '</dt><dd>' + m[1] + '</dd></div>'; }).join('') + '</dl></header>' +
+      '<div class="tp-reader">' + OR.learningTools.readingHTML() + '</div>' +
       '<div class="tp-layout"><nav class="tp-toc" aria-label="On this page"><ol>' + toc + '</ol></nav><div class="tp-body">' + (o.top || '') +
       secs.map(function (s) {
         return '<section class="tp-sec" id="csf-' + s.id + '" aria-labelledby="csf-h-' + s.id + '"><h2 class="tp-h" id="csf-h-' + s.id + '">' + esc(s.title) + '</h2><div class="prose">' + OR.md(s.body) + '</div>' + codeHTML(s) + '</section>';
@@ -76,8 +107,10 @@
       (t.cards || []).map(function (c) { return '<details class="tp-card"><summary>' + OR.inline(c.front) + '</summary><div class="prose">' + OR.md(c.back) + '</div></details>'; }).join('') +
       '</div><a class="btn" href="#/flashcards/' + o.deck[0] + '">' + OR.icon('cards', 'icon-sm') + 'Study the ' + esc(o.deck[1]) + ' deck</a>' +
       (t.related ? ' <a class="btn" href="' + esc(t.related.href) + '">' + esc(t.related.label) + '</a>' : '') + '</section>' +
+      OR.learningTools.explainHTML(completionKey, t.modelAnswer || t.blurb, t.title) +
       '</div></div></div>';
     var root = main.firstChild;
+    OR.learningTools.bind(root);
     OR.quiz(OR.$('.tp-quiz', root), { key: o.quizKey, questions: t.quiz });
     root.addEventListener('click', function (e) {
       var a = e.target.closest('.tp-toc a'); if (!a) return;
@@ -92,7 +125,7 @@
     (list || []).forEach(function (t) { (t.cards || []).forEach(function (c) { OR.flashcards.push({ id: deck + ':' + t.id + ':' + c.id, deck: deck, front: c.front, back: c.back }); }); });
   };
   function renderTrack(main, t) {
-    OR.renderTrack(main, t, { href: '#/cs/' + t.id, home: ['CS fundamentals', '#/cs'], n: tracks().indexOf(t) + 1, deck: ['cs', 'CS fundamentals'], quizKey: 'cs:' + t.id });
+    OR.renderTrack(main, t, { href: '#/cs/' + t.id, home: ['CS fundamentals', '#/cs'], n: tracks().indexOf(t) + 1, deck: ['cs', 'CS fundamentals'], quizKey: 'cs:' + t.id, completionKey: 'cs:' + t.id });
   }
 
   /* ---------- SQL practice ---------- */

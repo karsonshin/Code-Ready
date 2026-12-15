@@ -25,17 +25,32 @@
 
   /* ---------- Index ---------- */
   function renderIndex(main) {
-    var list = certs();
+    var list = certs(), filter = { status: 'all', query: '' };
     main.innerHTML = '<div class="page csf"><div class="page-head"><div><h1 class="page-title display">Certifications</h1>' +
       '<p class="page-lede">Study guides for the cloud and data certifications, built from each exam’s official skills outline: every objective taught, a practice exam weighted like the real one, a study plan and free hands-on labs.</p></div>' +
       '<a class="btn" href="#/flashcards/certs">' + OR.icon('cards', 'icon-sm') + 'Study the certification cards</a></div>' +
       '<p class="banner">' + OR.icon('info') + '<span>Exam outlines, prices and rules change. Each guide says the date it was checked against the official page; confirm there before you book.</span></p>' +
-      (list.length ? '<div class="csf-grid-cards">' + list.map(function (c, i) {
+      '<div class="learn-index-tools"><label class="al-search"><span class="sr-only">Search certification guides</span>' + OR.icon('search', 'icon-sm') + '<input class="input" type="search" data-cert-search placeholder="Search certification guides"></label><label class="field-label">Completion <select class="select select-sm" data-cert-status><option value="all">All</option><option value="todo">Not completed</option><option value="done">Completed</option></select></label></div><p class="muted" data-cert-count aria-live="polite"></p>' +
+      '<div class="csf-grid-cards" data-cert-list></div></div>';
+    var root = main.firstChild;
+    function paint() {
+      var words = filter.query.toLowerCase().split(/\s+/).filter(Boolean);
+      var shown = list.filter(function (c) {
+        return (filter.status === 'all' || (filter.status === 'done') === OR.learningTools.done('cert:' + c.id)) &&
+          words.every(function (word) { return (c.title + ' ' + c.blurb + ' ' + ((c.exam || {}).code || '')).toLowerCase().indexOf(word) >= 0; });
+      });
+      OR.$('[data-cert-count]', root).textContent = shown.length + ' of ' + list.length + ' guides.';
+      OR.$('[data-cert-list]', root).innerHTML = shown.length ? shown.map(function (c) {
+        var i = list.indexOf(c);
         var b = best(c.id), x = c.exam || {};
         return '<a class="csf-card" href="#/certs/' + c.id + '"><span class="bib-tag">' + esc(x.code || String(i + 1)) + '</span><span class="csf-card-body"><strong class="csf-card-title">' + esc(c.title) + '</strong>' +
           '<span class="csf-card-blurb">' + esc(c.blurb) + '</span><span class="csf-card-meta">' + esc(x.provider || '') + ' · ' + (x.domains || []).length + ' domains · ' + (c.practice || []).length + ' practice questions' +
-          (b >= 0 ? ' · best practice score ' + b + '%' : '') + '</span></span></a>';
-      }).join('') + '</div>' : '<p class="empty">No guides are loaded yet.</p>') + '</div>';
+          (OR.learningTools.done('cert:' + c.id) ? ' · Completed' : ' · Not completed') + (b >= 0 ? ' · best practice score ' + b + '%' : '') + '</span></span></a>';
+      }).join('') : '<p class="empty">' + (list.length ? 'No guides match those filters.' : 'No guides are loaded yet.') + '</p>';
+    }
+    OR.$('[data-cert-search]', root).addEventListener('input', OR.debounce(function (e) { filter.query = e.target.value.trim(); paint(); }, 120));
+    OR.$('[data-cert-status]', root).addEventListener('change', function (e) { filter.status = e.target.value; paint(); });
+    paint();
   }
 
   /* ---------- A guide ---------- */
@@ -57,7 +72,7 @@
     var extraToc = [], extra = '';
     [['plan', 'Study plan', x.plan], ['tips', 'Exam tips and traps', x.tips], ['labs', 'Free hands-on practice', x.labs]].forEach(function (r) { if (r[2] && r[2].length) { extraToc.push([r[0], r[1]]); extra += list(r[0], r[1], r[2]); } });
     var root = OR.renderTrack(main, c, { href: '#/certs/' + c.id, home: ['Certifications', '#/certs'], n: certs().indexOf(c) + 1, deck: ['certs', 'Certifications'], quizKey: 'cert:' + c.id,
-      top: top, extraToc: [['over', 'The exam', 'top']].concat(extraToc), extra: extra, meta: [['Exam', '<span class="num">' + esc(x.code || '') + '</span>']] });
+      completionKey: 'cert:' + c.id, top: top, extraToc: [['over', 'The exam', 'top']].concat(extraToc), extra: extra, meta: [['Exam', '<span class="num">' + esc(x.code || '') + '</span>']] });
     root.addEventListener('click', function (e) {
       var a = e.target.closest('[data-jump]'); if (!a) return; e.preventDefault();
       var el = OR.$('#csf-' + a.dataset.jump, root); if (el) el.scrollIntoView({ block: 'start', behavior: OR.reducedMotion() ? 'auto' : 'smooth' });
