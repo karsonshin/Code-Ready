@@ -11,6 +11,7 @@ Double-click `index.html` to open it. It works offline from `file://`, with no s
 ## Student learning tools
 
 - **General Education** contains practical foundations in math, statistics, hardware, HCI, physics, digital media/game design, and economics/finance. Each lesson explains why it matters and how it relates to CS.
+- **CS Fundamentals** now includes student-focused lessons on software engineering, languages and compilers, the web platform, cybersecurity, cryptography, blockchain, and distributed systems, alongside operating systems, networking, databases, infrastructure, and AI.
 - **Concept map** is an interactive, zoomable graph connecting curriculum topics, CS tracks, certifications, resume skills, projects, and General Education; completed lessons are highlighted.
 - **Explain it back** saves a short learner-written explanation next to a model answer.
 - **Daily Signal** is an offline five-question check-in drawn only from questions and flashcards you have already encountered. An in-progress round survives refresh, and a shareable result code lets two people compare the same day's score without an account or leaderboard server.
@@ -112,6 +113,8 @@ Build status and next phases: see `BUILD-STATUS.md`. The original brief is `sour
 ## System design content schema
 
 The System design module (`#/system-design`) is data too: files in `data/sd/`, each a classic script that registers on `OR.sd`, listed in `index.html` before `js/diagram.js`. A file that is missing simply doesn't appear. The complete reference, with every field, is `data/sd/schema.md`; the gold-standard example to copy is `data/sd/url-shortener.js`. `md` fields use `OR.md`, `inline` fields use `OR.inline`; ids are kebab-case and stable once written (progress and flashcards are stored under them).
+
+At the top of System Design, an interactive end-to-end development flow lets learners compare technology choices and trace sample application, deployment, and failure scenarios. Its draggable nodes and scenarios are conceptual only: the app does not deploy infrastructure or call cloud services. Its configuration schema is documented in `data/sd/schema.md`.
 
 ```js
 // Case study: OR.sd.cases.push({...})   (ids are shared with OR.sd.lld; never 'fundamentals', 'framework' or 'calculator')
