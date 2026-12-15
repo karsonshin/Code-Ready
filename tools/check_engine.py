@@ -1,6 +1,6 @@
-"""Engine and lesson check: drives the real app from file:// (no special browser flags) and asserts that
-the problem browser, problem page, hint ladder, runner, review queue, flashcards, quiz and topic
-renderer work, with no console errors and no horizontal scroll at phone width.
+"""Engine and lesson check: drives the real app from file:// and asserts the core learning flows,
+including the resume stack, project walkthroughs, concept map, categorized tech feed and refresh-safe
+Daily Signal, with no console errors and no horizontal scroll at phone width.
 
 A complete test topic (every schema section) is injected before the app loads; it never ships. A second
 pass runs without it against the real lessons in data/topics/.
@@ -11,7 +11,7 @@ import os, sys, json, tempfile
 from playwright.sync_api import sync_playwright
 
 ROOT = "file:///" + os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "index.html")).replace("\\", "/")
-CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+CHROME = os.environ.get("CHROME_PATH", r"C:\Program Files\Google\Chrome\Application\chrome.exe")
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(tempfile.gettempdir(), "offer-ready-shots")
 
 FIXTURE = r"""
@@ -70,6 +70,10 @@ def go(pg, hash, sel):
     pg.evaluate("document.querySelectorAll('.toast').forEach(t => t.remove())")
 
 def functional(pg):
+    # A fresh learner has no Daily Signal prompts until they have seen study material.
+    go(pg, "#/daily", "[data-daily-start]")
+    ok(pg.locator("[data-daily-start]").is_disabled() and "0 previously seen questions available" in pg.inner_text(".daily-start"), "Daily Signal: unseen material does not unlock a round")
+
     # Problem browser
     go(pg, "#/problems", "#pb-rows tr")
     total = pg.evaluate("OR.problems.length")
@@ -154,6 +158,78 @@ def functional(pg):
     pg.click('[data-run-lang="js"]'); pg.click('[data-c="run"]'); pg.wait_for_selector(".out-logs", timeout=8000)
     ok('"s",4' in pg.inner_text(".out-logs"), "playground: JS starter runs")
 
+    # Resume skills and project walkthroughs
+    go(pg, "#/skills", "[data-skill-list]")
+    total_skills = pg.evaluate("OR.resumeStack.skills.length")
+    ok(pg.locator('[data-skill-list] .csf-card[href^="#/skills/"]').count() == total_skills, "My Stack: every resume skill has a lesson page")
+    go(pg, "#/skills/python", ".tp-body")
+    ok("Mental model" in pg.inner_text(".tp-body") and "Project evidence" in pg.inner_text(".tp-body"), "My Stack: lesson explains the concept and resume evidence")
+    pg.click('[data-lesson-done="true"]')
+    go(pg, "#/skills", "[data-skill-list]")
+    pg.select_option("[data-skill-status]", "done")
+    ok(pg.locator('[data-skill-list] .csf-card[href^="#/skills/"]').count() == 1, "My Stack: completion filter shows finished skills")
+
+    # Quick Learn aggregates the student's existing curriculum and preserves completion filters.
+    go(pg, "#/learn", "#ql-list")
+    areas = pg.evaluate("Array.from(new Set(OR.quickLearn.bites().map(b => b.area)))")
+    ok(all(x in areas for x in ["General Education", "Certifications", "My stack", "Resume projects"]), "Quick Learn: lessons include General Education, certifications, stack, and projects")
+    pg.select_option("#ql-src", label="General Education")
+    ok(pg.locator("#ql-list .ql-item").count() > 0, "Quick Learn: source filter shows General Education lessons")
+    pg.select_option("#ql-src", label="All sources")
+    pg.select_option("#ql-status", "todo")
+    ok(pg.locator("#ql-list .ql-item").count() > 0, "Quick Learn: not-completed filter keeps new lessons visible")
+
+    # Core CS tracks precede specialized data tracks.
+    go(pg, "#/cs", ".csf")
+    track_order = pg.locator(".section-title").all_inner_texts()
+    ok(track_order.index("CS fundamentals") < track_order.index("Data engineering") < track_order.index("Data science"), "CS fundamentals: core track appears before data specializations")
+
+    go(pg, "#/projects", ".portfolio-project-card")
+    total_projects = pg.evaluate("OR.resumeStack.projects.length")
+    ok(pg.locator(".portfolio-project-card").count() == total_projects, "projects: all resume projects have walkthroughs")
+    go(pg, "#/projects/digiclips", ".portfolio-flow")
+    ok(pg.locator(".portfolio-flow li").count() > 0 and "Architecture" in pg.inner_text(".portfolio-fact"), "projects: walkthrough shows architecture and system flow")
+
+    # Categorized feed and interactive concept map
+    go(pg, "#/tech", "#tn-feed")
+    total_feed = pg.evaluate("OR.techFeed.items.length")
+    ok(pg.locator(".tn-feed-card").count() == total_feed, "tech pulse: daily feed renders every post as a card")
+    category = pg.evaluate("OR.techFeed.items[0].a")
+    expected_category = pg.evaluate("(a) => OR.techFeed.items.filter(x => x.a === a).length", category)
+    pg.click('#tn-fa [data-fa="' + category + '"]')
+    ok(pg.locator(".tn-feed-card").count() == expected_category, "tech pulse: category filter narrows the feed")
+    pg.click('#tn-fa [data-fa=""]')
+    pg.fill("#tn-feed-q", "AWS"); pg.wait_for_timeout(200)
+    ok(pg.locator(".tn-feed-card").count() < total_feed, "tech pulse: headline search narrows the feed")
+    go(pg, "#/concept-map", "[data-map-svg]")
+    expected_nodes = pg.evaluate("OR.curriculum.length + OR.cs.length + OR.certs.length + OR.skills.length + OR.gened.length + OR.resumeStack.projects.length")
+    ok(pg.locator("[data-map-key]").count() == expected_nodes and pg.locator(".map-edge").count() > 0, "concept map: all learning nodes and their links render")
+    pg.locator("[data-map-key]").first.click()
+    ok(pg.locator("[data-map-detail] a").count() == 1, "concept map: selecting a node exposes its lesson link")
+    before = pg.get_attribute("[data-map-world]", "transform")
+    pg.click('[data-map-zoom="in"]')
+    ok(pg.get_attribute("[data-map-world]", "transform") != before, "concept map: zoom control changes scale")
+    pg.select_option("[data-map-group]", label="CS fundamentals")
+    ok(pg.locator("[data-map-key]").count() == pg.evaluate("OR.cs.length"), "concept map: area filter updates the graph")
+
+    # Daily Signal only draws from questions already checked or flashcards already shown.
+    go(pg, "#/daily", "[data-daily-start]")
+    available = int(pg.locator(".daily-start").inner_text().split("previously seen questions available")[0].split("·")[-1].strip())
+    ok(available >= 5 and not pg.locator("[data-daily-start]").is_disabled(), "Daily Signal: five seen questions unlock a round")
+    pg.click("[data-daily-start]")
+    pg.wait_for_selector(".daily-question")
+    seen = pg.evaluate("""() => {
+      const s = OR.store.get(), run = s.drafts.daily5.current, quiz = s.drafts.quizSeen || {};
+      const quick = (s.drafts.ql || {}).seenQuestions || {}, cards = s.drafts['fc:shown'] || {};
+      return run.questions.length === 5 && run.questions.every(q =>
+        q.type === 'card' ? !!cards[q.id.slice(5)] || ((s.cards[q.id.slice(5)] || {}).seen || 0) > 0 :
+        q.type === 'quick' ? !!quick[q.id] : !!quiz[q.id]);
+    }""")
+    ok(seen, "Daily Signal: every generated prompt was previously seen")
+    snapshot = pg.evaluate("JSON.stringify(OR.store.get().drafts.daily5.current.questions)")
+    pg.reload(); pg.wait_for_selector(".daily-question")
+    ok(pg.evaluate("JSON.stringify(OR.store.get().drafts.daily5.current.questions)") == snapshot, "Daily Signal: question set survives refresh")
+
 def lesson(pg):
     """The real sliding-window lesson (no fixture): sections, visualizer frames, template sync, custom input."""
     go(pg, "#/topic/sliding-window", ".player")
@@ -193,15 +269,18 @@ def detective(pg):
     ok(pg.locator(".dt-verdict").count() == 0 and pg.inner_text(".dt-statement") != first, "detective: N moves to a new case")
 
 SHOTS = [("problems", "#/problems", "#pb-rows tr"), ("problem", "#/problem/3", ".ladder"), ("topic", "#/topic/sliding-window", ".tp-body"),
-         ("topic-empty", "#/topic/two-pointers", ".tp"), ("cards", "#/flashcards/sliding-window", "#fc-stage > *"), ("review", "#/review", ".page"), ("playground", "#/playground", ".cpanel")]
+         ("topic-empty", "#/topic/two-pointers", ".tp"), ("cards", "#/flashcards/sliding-window", "#fc-stage > *"), ("review", "#/review", ".page"),
+         ("playground", "#/playground", ".cpanel"), ("tech", "#/tech", "#tn-feed"), ("concept-map", "#/concept-map", "[data-map-svg]"),
+         ("skills", "#/skills", "[data-skill-list]"), ("projects", "#/projects", ".portfolio-project-card")]
 
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path=CHROME)
+    b = p.chromium.launch(executable_path=CHROME if os.path.isfile(CHROME) else None)
     for theme in ("light", "dark"):
         for label, vp, mobile in [("desktop", {"width": 1440, "height": 900}, False), ("mobile", {"width": 390, "height": 844}, True)]:
             ctx = b.new_context(viewport=vp, color_scheme=theme, is_mobile=mobile, has_touch=mobile)
             ctx.add_init_script(FIXTURE)
             pg = ctx.new_page()
+            pg.route("https://hn.algolia.com/**", lambda route: route.fulfill(status=200, content_type="application/json", body='{"hits":[]}'))
             pg.on("console", lambda m, t=f"{theme}/{label}": errors.append(f"[{t}] {m.type}: {m.text}") if m.type in ("error", "warning") else None)
             pg.on("pageerror", lambda e, t=f"{theme}/{label}": errors.append(f"[{t}] pageerror: {e}"))
             pg.on("requestfailed", lambda r, t=f"{theme}/{label}": errors.append(f"[{t}] requestfailed: {r.url}"))
