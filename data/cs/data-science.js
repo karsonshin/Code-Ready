@@ -466,8 +466,8 @@ def fit_poly(deg, lam=0.0):
     mse = lambda A, t: np.mean((A @ w - t) ** 2)
     return mse(X, y), mse(Xv, yv)
 for deg in (1, 3, 15):
-    print(deg, [round(v, 3) for v in fit_poly(deg)])
-print("15 + L2", [round(v, 3) for v in fit_poly(15, lam=1e-3)])
+    print(deg, [round(float(v), 3) for v in fit_poly(deg)])
+print("15 + L2", [round(float(v), 3) for v in fit_poly(15, lam=1e-3)])
 # 1  [0.187, 0.188]   underfit: both high
 # 3  [0.043, 0.047]   about right
 # 15 [0.03, 0.128]    overfit: train low, validation high
