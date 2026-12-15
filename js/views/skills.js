@@ -56,8 +56,9 @@
     main.innerHTML = '<div class="page csf"><div class="page-head"><div><h1 class="page-title display">My stack</h1>' +
       '<p class="page-lede">Every framework and skill on your resume: what it is, how it works, everything the name covers, and how it shows up in your own projects, with the questions an interviewer will ask about it.</p></div>' +
       '<a class="btn" href="#/flashcards/skills">' + OR.icon('cards', 'icon-sm') + 'Study the stack cards</a></div>' +
+      '<section class="section stack-projects" aria-labelledby="stack-projects-title"><div class="ql-row-head"><div><h2 class="section-title" id="stack-projects-title">Projects behind the stack</h2><p class="muted">See how the tools fit together in work from your resume.</p></div></div><div class="csf-grid-cards">' + (projectCards || '<p class="muted">No project walkthroughs are loaded yet.</p>') + '</div></section>' +
       '<div class="learn-index-tools"><label class="al-search"><span class="sr-only">Search skills</span>' + OR.icon('search', 'icon-sm') + '<input class="input" type="search" data-skill-search placeholder="Search skills"></label><label class="field-label">Completion <select class="select select-sm" data-skill-status><option value="all">All</option><option value="todo">Not completed</option><option value="done">Completed</option></select></label></div><p class="muted" data-skill-count aria-live="polite"></p><div data-skill-list>' + (html || '<p class="empty">No skill pages are loaded yet.</p>') + '</div>' +
-      '<section class="section stack-projects" aria-labelledby="stack-projects-title"><div class="ql-row-head"><div><h2 class="section-title" id="stack-projects-title">Projects behind the stack</h2><p class="muted">See how the tools fit together in work from your resume.</p></div></div><div class="csf-grid-cards">' + (projectCards || '<p class="muted">No project walkthroughs are loaded yet.</p>') + '</div></section></div>';
+      '</div>';
     var root = main.firstChild;
     function paint() {
       var words = filter.query.toLowerCase().split(/\s+/).filter(Boolean), shown = all.filter(function (s) {
