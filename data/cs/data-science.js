@@ -299,7 +299,7 @@ SRM means assignment or logging is broken (bot filtering, a redirect that loses 
 
 **5. Do not peek.** Checking the p-value every day and stopping the first time it dips below 0.05 inflates the false-positive rate far above 5%. Either fix the sample size in advance, or use a method designed for continuous monitoring (sequential tests, always-valid p-values) that your platform supports.
 
-**6. Analyse.** Compute the difference and its confidence interval at the randomization unit; check guardrails; look at pre-planned segments only. **Novelty effect**: users click a new thing because it is new, then the lift fades; **change aversion** is the opposite. Plot the effect by day, or by days-since-first-exposure, to see either. Use [CUPED](#/cs/data-science) style variance reduction (adjusting with each user's pre-experiment metric) if your platform has it: it shrinks noise and needed sample size.
+**6. Analyse.** Compute the difference and its confidence interval at the randomization unit; check guardrails; look at pre-planned segments only. **Novelty effect**: users click a new thing because it is new, then the lift fades; **change aversion** is the opposite. Plot the effect by day, or by days-since-first-exposure, to see either. Use CUPED-style variance reduction (adjusting with each user's pre-experiment metric) if your platform has it: it shrinks noise and needed sample size.
 
 **7. Decide.** Ship if the primary metric wins, guardrails hold, and the effect is large enough to matter. Consider a **holdout** group kept on the old version to measure long-term impact.
 
@@ -426,7 +426,7 @@ Splitting rules: **stratify** by the label for imbalanced classification (keep t
 The last one is subtle, so here is proof. 100 rows of pure noise (5,000 random features, random labels), so honest accuracy must be about 50%:
 
 \`\`\`py
-# full script in the scratch notes; the key difference:
+# abridged: the full script (synthetic data, nearest-centroid model, 5 folds) was run; the key difference:
 feats_all = top_features(X, y)          # LEAK: picks the 20 features most correlated with y using ALL rows
 # ...inside each CV fold:
 feats = top_features(X[tr], y[tr])      # honest: pick features using the training fold only
