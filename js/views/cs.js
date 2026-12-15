@@ -40,14 +40,14 @@
         '<span class="csf-card-blurb">' + esc(s.blurb) + '</span><span class="csf-card-meta">' + n + '</span></span></a>';
     }));
     var nCards = tracks().reduce(function (n, t) { return n + (t.cards || []).length; }, 0);
-    // Group track cards by tag, data roles first (the owner is interviewing for data engineering).
-    var TAGS = ['Data engineering', 'Data science', 'CS fundamentals'], all = tracks(), groups = '';
+    // Introduce core CS concepts before specializing in data roles.
+    var TAGS = ['CS fundamentals', 'Data engineering', 'Data science'], all = tracks(), groups = '';
     TAGS.forEach(function (tag) {
       var mine = []; all.forEach(function (t, i) { if ((t.tag || 'CS fundamentals') === tag) mine.push(cards[i]); });
       if (tag === 'CS fundamentals') mine = mine.concat(cards.slice(all.length));
       if (mine.length) groups += '<h2 class="section-title">' + esc(tag) + '</h2><div class="csf-grid-cards">' + mine.join('') + '</div>';
     });
-    main.innerHTML = '<div class="page csf"><div class="page-head"><div><h1 class="page-title display">CS fundamentals</h1><p class="page-lede">Data engineering, data science and the computer science basics that screening rounds probe. Each track is a lesson, a mini-quiz and flashcards.</p></div>' +
+    main.innerHTML =     '<div class="page csf"><div class="page-head"><div><h1 class="page-title display">CS fundamentals</h1><p class="page-lede">Start with core computer science concepts, then explore how they support data engineering and data science. Each track is a lesson, mini-quiz and flashcards.</p></div>' +
       '<a class="btn" href="#/flashcards/cs">' + OR.icon('cards', 'icon-sm') + 'Study the ' + nCards + ' CS cards</a></div>' +
       '<div class="learn-index-tools"><label class="al-search"><span class="sr-only">Search CS lessons</span>' + OR.icon('search', 'icon-sm') + '<input class="input" type="search" data-csf-search placeholder="Search lessons"></label><label class="field-label">Completion <select class="select select-sm" data-csf-status><option value="all">All</option><option value="todo">Not completed</option><option value="done">Completed</option></select></label></div>' +
       '<p class="muted" data-csf-count aria-live="polite"></p><div data-csf-groups>' + groups + '</div></div>';
@@ -86,12 +86,12 @@
   // Shared track page: used by CS tracks, certification guides (#/certs), skill pages (#/skills) and the patterns playbook.
   // o: { href (this page), home: [label, href], n, deck: [deckId, deckLabel], quizKey, top (html before sections), extraToc: [[id,label]], extra (html sections after), meta: [[dt, ddHTML]] }
   OR.renderTrack = function (main, t, o) {
-    var secs = t.sections, href = o.href;
+    var secs = t.sections, href = o.href, hasQuiz = (t.quiz || []).length > 0;
     // extraToc entries marked 'top' ([id, label, 'top']) sit before the sections, the rest after them.
     function li(x) { return '<li><a href="' + href + '" data-sec="' + x[0] + '">' + esc(x[1]) + '</a></li>'; }
     var ex = o.extraToc || [], toc = ex.filter(function (x) { return x[2] === 'top'; }).map(li).join('') + secs.map(function (s) { return li([s.id, s.title]); }).join('') +
       ex.filter(function (x) { return x[2] !== 'top'; }).map(li).join('') +
-      '<li><a href="' + href + '" data-sec="quiz">Mini-quiz</a></li><li><a href="' + href + '" data-sec="cards">Flashcards</a></li>';
+      (hasQuiz ? '<li><a href="' + href + '" data-sec="quiz">Mini-quiz</a></li>' : '') + '<li><a href="' + href + '" data-sec="cards">Flashcards</a></li>';
     var meta = [['Track', '<a href="' + o.home[1] + '">' + esc(o.home[0]) + '</a>'], ['Reading time', '<span class="num">about ' + t.minutes + ' min</span>']].concat(o.meta || []);
     var completionKey = o.completionKey || 'track:' + o.quizKey;
     main.innerHTML = '<div class="page csf tp">' +
@@ -102,7 +102,7 @@
       secs.map(function (s) {
         return '<section class="tp-sec" id="csf-' + s.id + '" aria-labelledby="csf-h-' + s.id + '"><h2 class="tp-h" id="csf-h-' + s.id + '">' + esc(s.title) + '</h2><div class="prose">' + OR.md(s.body) + '</div>' + codeHTML(s) + '</section>';
       }).join('') + (o.extra || '') +
-      '<section class="tp-sec" id="csf-quiz" aria-labelledby="csf-h-quiz"><h2 class="tp-h" id="csf-h-quiz">Mini-quiz</h2><div class="tp-quiz"></div></section>' +
+      (hasQuiz ? '<section class="tp-sec" id="csf-quiz" aria-labelledby="csf-h-quiz"><h2 class="tp-h" id="csf-h-quiz">Mini-quiz</h2><div class="tp-quiz"></div></section>' : '') +
       '<section class="tp-sec" id="csf-cards" aria-labelledby="csf-h-cards"><h2 class="tp-h" id="csf-h-cards">Flashcards</h2><p class="muted">' + OR.plural((t.cards || []).length, 'card') + ' join your spaced-repetition deck under “' + esc(o.deck[1]) + '”.</p><div class="tp-cards">' +
       (t.cards || []).map(function (c) { return '<details class="tp-card"><summary>' + OR.inline(c.front) + '</summary><div class="prose">' + OR.md(c.back) + '</div></details>'; }).join('') +
       '</div><a class="btn" href="#/flashcards/' + o.deck[0] + '">' + OR.icon('cards', 'icon-sm') + 'Study the ' + esc(o.deck[1]) + ' deck</a>' +
@@ -111,7 +111,7 @@
       '</div></div></div>';
     var root = main.firstChild;
     OR.learningTools.bind(root);
-    OR.quiz(OR.$('.tp-quiz', root), { key: o.quizKey, questions: t.quiz });
+    if (hasQuiz) OR.quiz(OR.$('.tp-quiz', root), { key: o.quizKey, questions: t.quiz });
     root.addEventListener('click', function (e) {
       var a = e.target.closest('.tp-toc a'); if (!a) return;
       e.preventDefault();

@@ -9,8 +9,8 @@
 (function () {
   'use strict';
   var OR = window.OR, esc = OR.esc;
-  var AREAS = ['Data engineering', 'SQL', 'Data science', 'Cloud', 'System design', 'Patterns', 'Algorithms', 'CS fundamentals', 'AI', 'Tools', 'Career', 'News'];
-  var DEFAULT_FOCUS = ['Data engineering', 'SQL', 'Data science', 'Cloud', 'System design', 'Patterns'];
+  var AREAS = ['CS fundamentals', 'Data engineering', 'SQL', 'Data science', 'Cloud', 'System design', 'Patterns', 'Algorithms', 'AI', 'Tools', 'Career', 'General Education', 'Certifications', 'My stack', 'Resume projects', 'News'];
+  var DEFAULT_FOCUS = ['CS fundamentals', 'Data engineering', 'SQL', 'Data science', 'General Education', 'Certifications', 'My stack'];
 
   /* ---------- State ---------- */
   function st() { return OR.store.get().drafts.ql || {}; }
@@ -64,7 +64,7 @@
     if ((t.mistakes || []).length) cards.push({ t: 'learn', title: 'The classic mistake', body: t.mistakes[0] });
     if (qz[3]) cards.push(qz[3]);
     cards.push({ t: 'recap', points: [firstSentence(p.does || t.hook), t.complexity ? 'Cost: ' + t.complexity.time : '', (t.cues || [])[0] ? 'Cue: ' + t.cues[0] : ''].filter(Boolean) });
-    return { id: 'topic-' + t.id, gen: 'Lesson', title: m.title, minutes: 10, area: 'Patterns', level: 'intermediate', hook: firstSentence(String(t.hook || '').replace(/[*_`]/g, '')), cards: cards, next: '#/topic/' + t.id };
+    return { id: 'topic-' + t.id, gen: 'Lesson', source: 'DSA topics', title: m.title, minutes: 10, area: 'Patterns', level: 'intermediate', hook: firstSentence(String(t.hook || '').replace(/[*_`]/g, '')), cards: cards, next: '#/topic/' + t.id };
   }
   function fromNews(e) {
     var cards = [{ t: 'learn', title: e.title, body: e.summary + '\n\n*' + e.source + ', ' + e.date + '*' }, { t: 'learn', title: 'Why it matters', body: e.why }];
@@ -77,20 +77,25 @@
     }
     cards.push({ t: 'learn', title: 'Bring it up in an interview', body: e.interview });
     cards.push({ t: 'recap', points: [firstSentence(e.summary), firstSentence(e.why)] });
-    return { id: 'news-' + e.id, gen: 'News', title: e.title, minutes: 5, area: 'News', level: 'beginner', hook: firstSentence(e.why), cards: cards, next: '#/tech', refs: [['Read the original: ' + e.source, e.url]] };
+    return { id: 'news-' + e.id, gen: 'News', source: 'Tech Pulse', title: e.title, minutes: 5, area: 'News', level: 'beginner', hook: firstSentence(e.why), cards: cards, next: '#/tech', refs: [['Read the original: ' + e.source, e.url]] };
   }
   function areaOf(t, kind) {
-    if (kind === 'certs') return 'Cloud';
+    if (kind === 'certs') return 'Certifications';
+    if (kind === 'gened') return 'General Education';
+    if (kind === 'projects') return 'Resume projects';
     var tag = t.tag || '', id = t.id;
     if (/sql/.test(id)) return 'SQL';
     if (tag === 'Data engineering') return 'Data engineering';
     if (tag === 'Data science') return 'Data science';
     if (/ai-/.test(id)) return 'AI';
-    if (kind === 'skills') return t.group === 'Cloud & DevOps' ? 'Cloud' : t.group === 'Data & ML' ? 'Data science' : 'Tools';
+    if (kind === 'skills') return 'My stack';
     return 'CS fundamentals';
   }
+  function sourceName(kind) {
+    return { cs: 'CS fundamentals', certs: 'Certifications', skills: 'My stack', gened: 'General Education', projects: 'Resume projects' }[kind] || 'Quick Learn';
+  }
   function fromTrack(t, kind, base) {
-    var out = [], area = areaOf(t, kind), qz = (t.quiz || []).map(quizCard).filter(Boolean), secs = t.sections || [], qi = 0;
+    var out = [], area = areaOf(t, kind), qz = (t.quiz || []).map(quizCard).filter(Boolean), secs = t.sections || [], qi = 0, source = sourceName(kind);
     var intro = { t: 'learn', title: 'Why this track matters', body: t.blurb || t.title };
     function secCards(s, max) { return chunks(s.body, max).map(function (b, i) { return { t: 'learn', title: s.title + (i ? ' (cont.)' : ''), body: b }; }); }
     secs.forEach(function (s, i) {
@@ -98,7 +103,7 @@
       if (q) cards.splice(Math.min(2, cards.length), 0, q);
       if (q2) cards.push(q2);
       cards.push({ t: 'recap', points: [firstSentence(String(s.body).replace(/[#*_`>|]/g, '')), 'Go deeper: ' + t.title] });
-      out.push({ id: kind + '-' + t.id + '-' + s.id, gen: 'Section', title: s.title, minutes: 10, area: area, level: 'intermediate', hook: t.title, cards: [intro].concat(cards), next: base + t.id });
+      out.push({ id: kind + '-' + t.id + '-' + s.id, gen: 'Section', source: source, title: s.title, minutes: 10, area: area, level: 'intermediate', hook: t.title, cards: [intro].concat(cards), next: base + t.id });
     });
     for (var k = 0; k + 1 < secs.length; k += 3) {
       var part = secs.slice(k, k + 3), cards = [];
@@ -106,18 +111,31 @@
       var fc = (t.cards || []).filter(function (c) { return String(c.back).length < 110; }).slice(k, k + 4);
       if (fc.length >= 3) cards.push({ t: 'match', prompt: 'Match each card to its answer', pairs: fc.map(function (c) { return [c.front, c.back]; }) });
       cards.push({ t: 'recap', points: part.map(function (s) { return s.title; }) });
-      out.push({ id: kind + '-' + t.id + '-sprint-' + (k / 3 + 1), gen: 'Sprint', title: t.title + ': part ' + (k / 3 + 1), minutes: 30, area: area, level: 'intermediate', hook: part.map(function (s) { return s.title; }).join(' · '), cards: [intro].concat(cards), next: base + t.id });
+      out.push({ id: kind + '-' + t.id + '-sprint-' + (k / 3 + 1), gen: 'Sprint', source: source, title: t.title + ': part ' + (k / 3 + 1), minutes: 30, area: area, level: 'intermediate', hook: part.map(function (s) { return s.title; }).join(' · '), cards: [intro].concat(cards), next: base + t.id });
     }
     return out;
+  }
+  function projectTrack(p) {
+    var sections = [
+      { id: 'architecture', title: 'Architecture', body: '**What it is:** ' + p.what + '\n\n**Audience:** ' + p.audience + '\n\n' + p.architecture }
+    ].concat((p.flow || []).map(function (x, i) {
+      return { id: 'flow-' + (i + 1), title: x.title, body: x.body + ((x.terms || []).length ? '\n\n**Connected concepts:** ' + x.terms.join(', ') : '') };
+    })).concat([
+      { id: 'tradeoffs', title: 'Design decisions', body: (p.choices || []).map(function (x) { return '**' + x.title + '**\n\n' + x.body; }).join('\n\n') },
+      { id: 'story', title: 'Tell the story', body: p.story }
+    ]);
+    return { id: p.id, title: p.title, blurb: p.what, sections: sections, quiz: [], cards: (p.questions || []).map(function (q, i) { return { id: 'interview-' + (i + 1), front: q.q, back: q.answer }; }) };
   }
   var cache = null;
   function bites() {
     if (cache) return cache;
-    var all = (OR.bites || []).map(function (b) { return Object.assign({ gen: '' }, b); });
+    var all = (OR.bites || []).map(function (b) { return Object.assign({ gen: '', source: 'Quick Learn originals' }, b); });
     try {
       (OR.topics || []).forEach(function (t) { var b = fromTopic(t); if (b) all.push(b); });
       ((OR.tech && OR.tech.items) || []).forEach(function (e) { all.push(fromNews(e)); });
       [[OR.cs, 'cs', '#/cs/'], [OR.certs, 'certs', '#/certs/'], [OR.skills, 'skills', '#/skills/']].forEach(function (r) { (r[0] || []).forEach(function (t) { all = all.concat(fromTrack(t, r[1], r[2])); }); });
+      (OR.gened || []).forEach(function (t) { all = all.concat(fromTrack(Object.assign({}, t, { quiz: t.questions || [] }), 'gened', '#/general-education/')); });
+      (OR.projects || []).forEach(function (p) { all = all.concat(fromTrack(projectTrack(p), 'projects', '#/projects/')); });
     } catch (e) { console.error('quick learn', e); }
     var seen = {}; cache = all.filter(function (b) { if (seen[b.id]) return false; seen[b.id] = 1; return b.cards && b.cards.length; });
     return cache;
@@ -139,12 +157,15 @@
   function cardHTML(b) {
     var d = (st().done || {})[b.id];
     return '<a class="ql-item" href="#/learn/' + encodeURIComponent(b.id) + '" data-area="' + esc(b.area) + '"><span class="ql-item-top"><span class="chip">' + esc(b.area) + '</span><span class="faint num">' + b.minutes + ' min</span>' +
-      (b.gen ? '<span class="faint">' + esc(b.gen) + '</span>' : '') + (d ? '<span class="ql-done">' + OR.icon('check', 'icon-sm') + 'Done</span>' : '') + '</span>' +
+      '<span class="faint">' + esc(b.source || 'Quick Learn') + '</span>' + (d ? '<span class="ql-done">' + OR.icon('check', 'icon-sm') + 'Done</span>' : '') + '</span>' +
       '<strong class="ql-item-title">' + esc(b.title) + '</strong><span class="ql-item-hook">' + OR.inline(b.hook || '') + '</span></a>';
   }
   function renderIndex(main, ctx) {
     var mins = ctx.query && ctx.query.m === '30' ? 30 : 10, state = { area: '', q: '', src: 'all', status: 'all' }, s = st(), today = (s.days || {})[OR.today()] || 0;
     var nDone = Object.keys(s.done || {}).length;
+    var sources = [];
+    bites().forEach(function (b) { if (sources.indexOf(b.source) < 0) sources.push(b.source); });
+    sources.sort();
     main.innerHTML = '<div class="page ql"><header class="ql-hero"><div><h1 class="page-title display">Quick Learn</h1><p class="page-lede">Learn one thing in ' + (mins === 30 ? 'half an hour' : 'ten minutes') + '. Tap through cards, answer as you go, ask the tutor when something is unclear.</p></div>' +
       '<div class="ql-stats"><span><strong class="num">' + streak() + '</strong> day streak</span><span><strong class="num">' + today + '</strong> today</span><span><strong class="num">' + nDone + '</strong> learned</span></div></header>' +
       '<div class="seg ql-mode" role="radiogroup" aria-label="Length"><button type="button" role="radio" aria-checked="' + (mins === 10) + '" data-m="10">10 minutes</button><button type="button" role="radio" aria-checked="' + (mins === 30) + '" data-m="30">30 minutes</button></div>' +
@@ -153,7 +174,7 @@
       AREAS.map(function (a) { return '<button class="chip" type="button" data-focus="' + esc(a) + '" aria-pressed="' + (focus().indexOf(a) >= 0) + '">' + esc(a) + '</button>'; }).join('') + '</div></details></section>' +
       '<section class="section" aria-labelledby="ql-all"><h2 class="section-title" id="ql-all">Everything</h2>' +
       '<div class="tn-controls"><label class="al-search"><span class="sr-only">Search bites</span>' + OR.icon('search', 'icon-sm') + '<input class="input" type="search" id="ql-q" placeholder="Search: kafka, joins, heaps, CAP…"></label>' +
-      '<label class="ql-src"><span class="sr-only">Source</span><select class="select" id="ql-src"><option value="all">All sources</option><option value="authored">Quick Learn originals</option><option value="Lesson">Pattern lessons</option><option value="Section">Track sections</option><option value="Sprint">Track sprints</option><option value="News">News</option></select></label>' +
+      '<label class="ql-src"><span class="sr-only">Source</span><select class="select" id="ql-src"><option value="all">All sources</option>' + sources.map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + '</option>'; }).join('') + '</select></label>' +
       '<label class="ql-src"><span class="sr-only">Completion</span><select class="select" id="ql-status"><option value="all">All completion states</option><option value="todo">Not completed</option><option value="done">Completed</option></select></label></div>' +
       '<div class="al-cats" id="ql-areas" role="group" aria-label="Area"></div><p class="muted" id="ql-count" aria-live="polite"></p><div class="ql-list" id="ql-list"></div></section></div>';
     var root = main.firstChild;
@@ -171,8 +192,8 @@
         var done = !!(st().done || {})[b.id];
         if (state.status !== 'all' && (state.status === 'done') !== done) return false;
         if (state.area && b.area !== state.area) return false;
-        if (state.src !== 'all' && (state.src === 'authored' ? b.gen : b.gen !== state.src)) return false;
-        var hay = (b.title + ' ' + b.hook + ' ' + (b.tags || '') + ' ' + b.area).toLowerCase();
+        if (state.src !== 'all' && b.source !== state.src) return false;
+        var hay = (b.title + ' ' + b.hook + ' ' + (b.tags || '') + ' ' + b.area + ' ' + (b.source || '')).toLowerCase();
         return w.every(function (x) { return hay.indexOf(x) >= 0; });
       });
       OR.$('#ql-count', root).textContent = OR.plural(hit.length, 'bite') + (hit.length > LIMIT ? ', showing the first ' + LIMIT + '. Search or pick an area to narrow it.' : '.');
@@ -214,8 +235,17 @@
       return '<div class="ql-fb ' + (ok ? 'is-ok' : 'is-no') + '" role="status">' + OR.icon(ok ? 'check' : 'x', 'icon-sm') + '<strong>' + (ok ? pick(['Nice.', 'Exactly.', 'Yes.', 'Spot on.']) : 'Not quite.') + '</strong>' + (explain ? '<div class="prose">' + OR.md(explain) + '</div>' : '') + '</div>';
     }
     function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+    function markQuestionSeen(c) {
+      if (c.t !== 'check') return;
+      var id = 'quick:' + b.id + ':' + i, fingerprint = OR.questionFingerprint(c);
+      var seen = st().seenQuestions || {};
+      if (seen[id] === fingerprint) return;
+      put(function (q) { q.seenQuestions = q.seenQuestions || {}; q.seenQuestions[id] = fingerprint; });
+      if (!OR.store.flush()) OR.toast('This question could not be saved as seen. Daily Signal may not include it later.', { tone: 'error' });
+    }
     function paint() {
       var c = cards[i], h = '';
+      markQuestionSeen(c);
       OR.$('.ql-bar span', root).style.transform = 'scaleX(' + ((i + 1) / cards.length) + ')';
       OR.$('.ql-bar', root).setAttribute('aria-valuenow', i + 1);
       OR.$('.ql-pos', root).textContent = (i + 1) + '/' + cards.length;
