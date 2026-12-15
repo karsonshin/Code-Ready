@@ -162,6 +162,9 @@ def functional(pg):
     go(pg, "#/skills", "[data-skill-list]")
     total_skills = pg.evaluate("OR.resumeStack.skills.length")
     ok(pg.locator('[data-skill-list] .csf-card[href^="#/skills/"]').count() == total_skills, "My Stack: every resume skill has a lesson page")
+    ok(pg.locator(".stack-projects .stack-project-card").count() == pg.evaluate("OR.resumeStack.projects.length") and
+       pg.locator(".stack-projects").evaluate("(el) => !!(el.compareDocumentPosition(document.querySelector('[data-skill-list]')) & Node.DOCUMENT_POSITION_FOLLOWING)"),
+       "My Stack: project walkthroughs appear above the skills list")
     go(pg, "#/skills/python", ".tp-body")
     ok("Mental model" in pg.inner_text(".tp-body") and "Project evidence" in pg.inner_text(".tp-body"), "My Stack: lesson explains the concept and resume evidence")
     pg.click('[data-lesson-done="true"]')
@@ -172,7 +175,8 @@ def functional(pg):
     # Quick Learn aggregates the student's existing curriculum and preserves completion filters.
     go(pg, "#/learn", "#ql-list")
     areas = pg.evaluate("Array.from(new Set(OR.quickLearn.bites().map(b => b.area)))")
-    ok(all(x in areas for x in ["General Education", "Certifications", "My stack", "Resume projects"]), "Quick Learn: lessons include General Education, certifications, stack, and projects")
+    ok(all(x in areas for x in ["General Education", "Certifications", "My stack", "Resume projects", "AI"]), "Quick Learn: lessons include General Education, certifications, stack, projects, and AI")
+    ok(pg.evaluate("OR.quickLearn.bites().some(b => b.id.indexOf('cs-ai-foundations-') === 0 && b.area === 'AI')"), "Quick Learn: AI foundations contributes review bites")
     pg.select_option("#ql-src", label="General Education")
     ok(pg.locator("#ql-list .ql-item").count() > 0, "Quick Learn: source filter shows General Education lessons")
     pg.select_option("#ql-src", label="All sources")
@@ -183,6 +187,16 @@ def functional(pg):
     go(pg, "#/cs", ".csf")
     track_order = pg.locator(".section-title").all_inner_texts()
     ok(track_order.index("CS fundamentals") < track_order.index("Data engineering") < track_order.index("Data science"), "CS fundamentals: core track appears before data specializations")
+    track_links = pg.locator('.csf-card[href^="#/cs/"]').evaluate_all("els => els.map(el => el.getAttribute('href'))")
+    ok(track_links.index("#/cs/ai-foundations") < track_links.index("#/cs/ai-engineering") < track_links.index("#/cs/data-engineering"), "AI foundations: concepts precede the applied AI and data tracks")
+    go(pg, "#/cs/ai-foundations", ".tp-body")
+    ai_text = pg.inner_text(".tp-body")
+    ok(all(term in ai_text.lower() for term in ["backpropagation", "neural network", "lambda calculus", "next-token", "retrieval-augmented"]), "AI foundations: lesson covers core model, training, language and application concepts")
+    ok(pg.locator(".tp-body .tp-sec").count() >= 18, "AI foundations: foundational lesson sections render")
+    pg.click('[data-lesson-done="true"]')
+    pg.reload()
+    pg.wait_for_selector(".learn-tools")
+    ok(pg.locator('[data-lesson-done="false"]').count() == 1, "AI foundations: lesson completion survives a page refresh")
 
     go(pg, "#/projects", ".portfolio-project-card")
     total_projects = pg.evaluate("OR.resumeStack.projects.length")
