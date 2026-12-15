@@ -1,0 +1,23 @@
+/* iPhone-only polish (round 5). Everything here is inside a phone media query, so the desktop UI is unchanged. */
+.phone-only { display: none; }
+@media (max-width: 760px) {
+  .phone-only { display: block; }
+  /* Taps: no grey flash, no 300 ms double-tap-zoom wait, a small press feedback instead. */
+  a, button, summary, label, select, [role="button"], [role="radio"] { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .btn:active:not(:disabled), .chip:active, .csf-card:active, .ql-item:active { transform: scale(0.97); transition: transform 80ms ease-out; }
+  /* Long lessons: the section chips stay under the top bar so you can jump around with one thumb. */
+  .tp-toc { position: sticky; top: calc(var(--top-h) + env(safe-area-inset-top)); z-index: 4; background: var(--bg); margin: 0 calc(-1 * var(--s-4)); padding: var(--s-2) var(--s-4); border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  .tp-toc::-webkit-scrollbar { display: none; }
+  .tp-toc a { min-height: 36px; }
+  .tp-sec, [id^="csf-"] { scroll-margin-top: calc(var(--top-h) + env(safe-area-inset-top) + 64px); }
+  /* Code scrolls sideways inside its box with momentum; tables too. */
+  pre, .table-wrap { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  /* Quizzes and choices: full-width, thumb-sized. */
+  .choice, .choice-grid button, .quiz button { min-height: 48px; }
+  details > summary { min-height: 44px; }
+  /* Quick Learn on Today. */
+  .ql-today { margin: 0 0 var(--s-5); padding: var(--s-4); border-radius: var(--r-2); background: var(--accent-wash); border: 1px solid var(--accent-line); color: inherit; text-decoration: none; }
+  .ql-today .ql-kind { margin-bottom: var(--s-1); }
+  .ql-today strong { display: block; font-size: var(--text-md); line-height: 1.25; }
+  .ql-today span { color: var(--ink-2); font-size: var(--text-sm); }
+}

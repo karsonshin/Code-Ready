@@ -180,9 +180,9 @@
   /* ---------- Navigation model ---------- */
   var NAV = [
     { items: [['today', 'Today', '#/', 'today'], ['plan', 'Plan', '#/plan', 'plan'], ['progress', 'Progress', '#/progress', 'progress']] },
-    { label: 'Learn', items: [['assistant', 'AI tutor', '#/assistant', 'ai'], ['roadmap', 'Roadmap', '#/roadmap', 'roadmap'], ['topics', 'Topics', '#/topics', 'topics'], ['viz', 'Visualizers', '#/viz', 'viz'], ['algorithms', 'Algorithms', '#/algorithms', 'target'], ['tech', 'Tech pulse', '#/tech', 'flag'], ['cheatsheets', 'Cheat sheets', '#/cheatsheets', 'sheet']] },
+    { label: 'Learn', items: [['assistant', 'AI tutor', '#/assistant', 'ai'], ['learn', 'Quick Learn', '#/learn', 'zap'], ['roadmap', 'Roadmap', '#/roadmap', 'roadmap'], ['topics', 'Topics', '#/topics', 'topics'], ['patterns', 'Patterns', '#/patterns', 'grid'], ['viz', 'Visualizers', '#/viz', 'viz'], ['algorithms', 'Algorithms', '#/algorithms', 'target'], ['tech', 'Tech pulse', '#/tech', 'flag'], ['cheatsheets', 'Cheat sheets', '#/cheatsheets', 'sheet']] },
     { label: 'Practice', items: [['problems', 'Problems', '#/problems', 'problems'], ['detective', 'Pattern Detective', '#/detective', 'detective'], ['review', 'Review queue', '#/review', 'review'], ['flashcards', 'Flashcards', '#/flashcards', 'cards'], ['playground', 'Playground', '#/playground', 'code'], ['mock', 'Mock interview', '#/mock', 'mock']] },
-    { label: 'Beyond code', items: [['systemDesign', 'System design', '#/system-design', 'system'], ['behavioral', 'Behavioral', '#/behavioral', 'behavioral'], ['cs', 'CS fundamentals', '#/cs', 'cpu']] },
+    { label: 'Beyond code', items: [['systemDesign', 'System design', '#/system-design', 'system'], ['behavioral', 'Behavioral', '#/behavioral', 'behavioral'], ['cs', 'CS fundamentals', '#/cs', 'cpu'], ['certs', 'Certifications', '#/certs', 'badge'], ['skills', 'My stack', '#/skills', 'layers']] },
     { label: 'Get hired', items: [['resume', 'Resume studio', '#/resume', 'resume'], ['pipeline', 'Pipeline', '#/pipeline', 'columns'], ['career', 'Career & offers', '#/career', 'briefcase'], ['resources', 'Resources', '#/resources', 'library']] }
   ];
   var FOOT = [['wellbeing', 'Wellbeing', '#/wellbeing', 'leaf'], ['settings', 'Settings', '#/settings', 'settings']];
@@ -252,6 +252,8 @@
     ['/system-design', 'systemDesign'], ['/system-design/:id', 'systemDesign'], ['/system-design/:id/:section', 'systemDesign'],
     ['/behavioral', 'behavioral'], ['/behavioral/:tab', 'behavioral'],
     ['/cs', 'cs'], ['/cs/:id', 'cs'],
+    ['/certs', 'certs'], ['/certs/:id', 'certs'], ['/certs/:id/:mode', 'certs'], ['/skills', 'skills'], ['/skills/:id', 'skills'],
+    ['/learn', 'learn'], ['/learn/:id', 'learn'], ['/learn/:id/:mode', 'learn'], ['/patterns', 'patterns'],
     ['/career', 'career'], ['/career/:id', 'career'],
     ['/resume', 'resume'], ['/resume/:tab', 'resume'], ['/resume/:tab/:id', 'resume'],
     ['/pipeline', 'pipeline'], ['/resources', 'resources'], ['/settings', 'settings'], ['/wellbeing', 'wellbeing'],

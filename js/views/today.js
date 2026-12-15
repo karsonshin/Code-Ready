@@ -103,7 +103,10 @@
       var s = st.session || {};
       var startLabel = s.running ? 'Continue tonight’s work' : s.accumulated ? 'Resume session' : 'Start session';
 
-      main.innerHTML = '<div class="page today">' + OR.healthBanners(true) +
+      // Phone only: a one-tap way into Quick Learn for spare minutes (hidden on wider screens by css/phone.css).
+      var ql = OR.quickLearn && OR.quickLearn.recommend(10, 1)[0];
+      var qlCard = ql ? '<a class="ql-today phone-only" href="#/learn/' + encodeURIComponent(ql.id) + '"><p class="ql-kind">Got 10 minutes? Quick Learn</p><strong>' + esc(ql.title) + '</strong><span>' + esc(ql.area) + ' · ' + ql.minutes + ' min · tap to start</span></a>' : '';
+      main.innerHTML = '<div class="page today">' + OR.healthBanners(true) + qlCard +
         '<section class="hero" aria-labelledby="hero-title"><div class="hero-main">' +
           '<h1 id="hero-title" class="hero-title display">' + esc(headline(items, week)) + '</h1>' +
           '<p class="countdown"><span class="bib">' + days + '</span><span class="countdown-words">' + (days === 1 ? 'day' : 'days') + ' to <strong>offer day</strong>, ' + OR.fmtDate(st.settings.targetDate, { month: 'long', day: 'numeric', year: 'numeric' }) + '</span></p>' +
