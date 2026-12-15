@@ -5,7 +5,16 @@ Double-click `index.html` to open it. It works offline from `file://`, with no s
 ## Your progress
 
 - Progress lives in this browser's localStorage. Back it up from **Settings > Export backup** (a JSON file), and restore it with **Import**. Export before clearing browser data or switching machines.
+- Lesson completion is written immediately; other autosaved answers and notes update in memory as you type and are flushed when the page is hidden or closed. The whole versioned state is stored as one JSON value, so a refresh does not leave a lesson half-marked. Browser storage is not a substitute for backups: clearing site data or device failure can still remove it.
 - JavaScript runs offline in a sandbox and stops after 5 seconds. Python runs through Pyodide, which downloads about 10 MB from jsDelivr the first time you press Run.
+
+## Student learning tools
+
+- **General Education** contains practical foundations in math, statistics, hardware, HCI, physics, digital media/game design, and economics/finance. Each lesson explains why it matters and how it relates to CS.
+- **Concept map** links curriculum topics, CS tracks, certifications, and General Education; completed lessons are highlighted.
+- **Explain it back** saves a short learner-written explanation next to a model answer.
+- **Daily Signal** is an offline five-question check-in using lesson, Quick Learn, flashcard, and General Education content. A shareable result code lets two people compare the same day's score without an account or leaderboard server.
+- **Reading view** works offline and saves text-size, line-spacing, and distraction-free preferences on this device.
 
 ## Adding content
 

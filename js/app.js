@@ -180,9 +180,9 @@
   /* ---------- Navigation model ---------- */
   var NAV = [
     { items: [['today', 'Today', '#/', 'today'], ['plan', 'Plan', '#/plan', 'plan'], ['progress', 'Progress', '#/progress', 'progress']] },
-    { label: 'Learn', items: [['assistant', 'AI tutor', '#/assistant', 'ai'], ['learn', 'Quick Learn', '#/learn', 'zap'], ['roadmap', 'Roadmap', '#/roadmap', 'roadmap'], ['topics', 'Topics', '#/topics', 'topics'], ['patterns', 'Patterns', '#/patterns', 'grid'], ['viz', 'Visualizers', '#/viz', 'viz'], ['algorithms', 'Algorithms', '#/algorithms', 'target'], ['tech', 'Tech pulse', '#/tech', 'flag'], ['cheatsheets', 'Cheat sheets', '#/cheatsheets', 'sheet']] },
-    { label: 'Practice', items: [['problems', 'Problems', '#/problems', 'problems'], ['detective', 'Pattern Detective', '#/detective', 'detective'], ['review', 'Review queue', '#/review', 'review'], ['flashcards', 'Flashcards', '#/flashcards', 'cards'], ['playground', 'Playground', '#/playground', 'code'], ['mock', 'Mock interview', '#/mock', 'mock']] },
-    { label: 'Beyond code', items: [['systemDesign', 'System design', '#/system-design', 'system'], ['behavioral', 'Behavioral', '#/behavioral', 'behavioral'], ['cs', 'CS fundamentals', '#/cs', 'cpu'], ['certs', 'Certifications', '#/certs', 'badge'], ['skills', 'My stack', '#/skills', 'layers']] },
+    { label: 'Learn', items: [['assistant', 'AI tutor', '#/assistant', 'ai'], ['learn', 'Quick Learn', '#/learn', 'zap'], ['topics', 'Topics', '#/topics', 'topics'], ['conceptMap', 'Concept map', '#/concept-map', 'grid'], ['roadmap', 'Roadmap', '#/roadmap', 'roadmap'], ['patterns', 'Patterns', '#/patterns', 'grid'], ['viz', 'Visualizers', '#/viz', 'viz'], ['algorithms', 'Algorithms', '#/algorithms', 'target'], ['tech', 'Tech pulse', '#/tech', 'flag'], ['cheatsheets', 'Cheat sheets', '#/cheatsheets', 'sheet']] },
+    { label: 'Practice', items: [['daily', 'Daily Signal', '#/daily', 'zap'], ['problems', 'Problems', '#/problems', 'problems'], ['detective', 'Pattern Detective', '#/detective', 'detective'], ['review', 'Review queue', '#/review', 'review'], ['flashcards', 'Flashcards', '#/flashcards', 'cards'], ['playground', 'Playground', '#/playground', 'code'], ['mock', 'Mock interview', '#/mock', 'mock']] },
+    { label: 'Beyond code', items: [['systemDesign', 'System design', '#/system-design', 'system'], ['behavioral', 'Behavioral', '#/behavioral', 'behavioral'], ['cs', 'CS fundamentals', '#/cs', 'cpu'], ['gened', 'General Education', '#/general-education', 'library'], ['certs', 'Certifications', '#/certs', 'badge'], ['skills', 'My stack', '#/skills', 'layers']] },
     { label: 'Get hired', items: [['resume', 'Resume studio', '#/resume', 'resume'], ['pipeline', 'Pipeline', '#/pipeline', 'columns'], ['career', 'Career & offers', '#/career', 'briefcase'], ['resources', 'Resources', '#/resources', 'library']] }
   ];
   var FOOT = [['wellbeing', 'Wellbeing', '#/wellbeing', 'leaf'], ['settings', 'Settings', '#/settings', 'settings']];
@@ -244,6 +244,7 @@
   var ROUTES = [
     ['/', 'today'], ['/today', 'today'], ['/onboarding', 'onboarding'], ['/plan', 'plan'], ['/progress', 'progress'],
     ['/roadmap', 'roadmap'], ['/topics', 'topics'], ['/topic/:id', 'topic'], ['/topic/:id/:section', 'topic'],
+    ['/concept-map', 'conceptMap'], ['/daily', 'daily'], ['/general-education', 'gened'], ['/general-education/:id', 'gened'],
     ['/problems', 'problems'], ['/problem/:num', 'problem'], ['/detective', 'detective'], ['/review', 'review'],
     ['/flashcards', 'flashcards'], ['/flashcards/:deck', 'flashcards'], ['/playground', 'playground'], ['/playground/:key', 'playground'],
     ['/assistant', 'assistant'], ['/algorithms', 'algorithms'], ['/tech', 'tech'], ['/algorithms/:id', 'algorithms'],
@@ -341,6 +342,7 @@
       main.innerHTML = '<div class="page empty"><h1 class="empty-title display" tabindex="-1">This page hit an error</h1><p>' + esc(err && err.message) +
         '</p><p>Your progress is safe. Try another page, or reload.</p><a class="btn" href="#/">Back to Today</a></div>';
     }
+    if (OR.learningTools) OR.learningTools.activate();
     var t = view.title ? view.title(ctx) : '';
     document.title = t ? t + ' · Offer Ready' : 'Offer Ready';
     setActiveNav(ctx);

@@ -112,7 +112,7 @@
           '<p class="countdown"><span class="bib">' + days + '</span><span class="countdown-words">' + (days === 1 ? 'day' : 'days') + ' to <strong>offer day</strong>, ' + OR.fmtDate(st.settings.targetDate, { month: 'long', day: 'numeric', year: 'numeric' }) + '</span></p>' +
           '<p class="hero-sub">Week ' + wk + ' of ' + plan.weeks.length + ', ' + esc(phase.name.toLowerCase()) + ' phase. ' + esc(streakLine(sk)) + '</p>' +
           '<div class="hero-actions"><button class="btn btn-primary btn-lg" data-act="start-tonight">' + OR.icon(s.running ? 'arrow-right' : 'play', 'icon-sm') + startLabel + '</button>' +
-          '<a class="btn btn-ghost" href="#/plan">This week’s plan</a></div>' +
+          '<a class="btn btn-ghost" href="#/plan">This week’s plan</a><a class="btn" href="#/daily">' + OR.icon('zap', 'icon-sm') + 'Daily check-in</a></div>' +
         '</div>' +
         '<section class="tonight" aria-labelledby="tonight-title"><div class="tonight-head"><h2 id="tonight-title">Tonight’s three</h2><span class="tonight-total">' + (total ? 'about ' + total + ' min' : 'all done') + '</span></div>' +
           '<ol>' + items.map(itemHTML).join('') + '</ol></section>' +
