@@ -44,6 +44,13 @@
     var m = OR.topicMeta && OR.topicMeta(t.id); if (!m) return null;
     var ex = (OR.extras || {})[t.id] || {}, p = ex.primer || t.primer || {}, cards = [], qz = (t.quiz || []).map(quizCard).filter(Boolean);
     cards.push({ t: 'learn', title: 'The big idea', body: t.hook || '' });
+    cards.push({ t: 'learn', title: 'Why it matters', body: m.blurb || t.hook || '' });
+    var before = (m.prereqs || []).map(function (id) { var x = OR.topicMeta(id); return x && x.title; }).filter(Boolean);
+    var after = (OR.curriculum || []).filter(function (x) { return (x.prereqs || []).indexOf(t.id) >= 0; }).map(function (x) { return x.title; }).slice(0, 3);
+    if (before.length || after.length) cards.push({ t: 'learn', title: 'Where it fits in CS', body:
+      (before.length ? 'Builds on: **' + before.join('**, **') + '**. ' : 'This is a foundation topic. ') +
+      (after.length ? 'It helps with: **' + after.join('**, **') + '**.' : 'It feeds into mixed problem-solving practice.') });
+    if (t.id === 'queues') cards.push({ t: 'learn', title: 'A familiar analogy', body: 'A queue is like waiting in line at a café: the first person who arrives is usually the first served (**FIFO**, first in, first out). New arrivals join at the back; serving removes the person at the front. That is why queues fit task scheduling and breadth-first search.' });
     if (p.what) cards.push({ t: 'learn', title: 'What it is', body: p.what });
     if (qz[0]) cards.push(qz[0]);
     if (p.does) cards.push({ t: 'learn', title: 'What it buys you', body: p.does });
@@ -84,13 +91,14 @@
   }
   function fromTrack(t, kind, base) {
     var out = [], area = areaOf(t, kind), qz = (t.quiz || []).map(quizCard).filter(Boolean), secs = t.sections || [], qi = 0;
+    var intro = { t: 'learn', title: 'Why this track matters', body: t.blurb || t.title };
     function secCards(s, max) { return chunks(s.body, max).map(function (b, i) { return { t: 'learn', title: s.title + (i ? ' (cont.)' : ''), body: b }; }); }
     secs.forEach(function (s, i) {
       var cards = secCards(s, 140), q = qz.length ? qz[(i * 2) % qz.length] : null, q2 = qz.length > 1 ? qz[(i * 2 + 1) % qz.length] : null;
       if (q) cards.splice(Math.min(2, cards.length), 0, q);
       if (q2) cards.push(q2);
       cards.push({ t: 'recap', points: [firstSentence(String(s.body).replace(/[#*_`>|]/g, '')), 'Go deeper: ' + t.title] });
-      out.push({ id: kind + '-' + t.id + '-' + s.id, gen: 'Section', title: s.title, minutes: 10, area: area, level: 'intermediate', hook: t.title, cards: cards, next: base + t.id });
+      out.push({ id: kind + '-' + t.id + '-' + s.id, gen: 'Section', title: s.title, minutes: 10, area: area, level: 'intermediate', hook: t.title, cards: [intro].concat(cards), next: base + t.id });
     });
     for (var k = 0; k + 1 < secs.length; k += 3) {
       var part = secs.slice(k, k + 3), cards = [];
@@ -98,7 +106,7 @@
       var fc = (t.cards || []).filter(function (c) { return String(c.back).length < 110; }).slice(k, k + 4);
       if (fc.length >= 3) cards.push({ t: 'match', prompt: 'Match each card to its answer', pairs: fc.map(function (c) { return [c.front, c.back]; }) });
       cards.push({ t: 'recap', points: part.map(function (s) { return s.title; }) });
-      out.push({ id: kind + '-' + t.id + '-sprint-' + (k / 3 + 1), gen: 'Sprint', title: t.title + ': part ' + (k / 3 + 1), minutes: 30, area: area, level: 'intermediate', hook: part.map(function (s) { return s.title; }).join(' · '), cards: cards, next: base + t.id });
+      out.push({ id: kind + '-' + t.id + '-sprint-' + (k / 3 + 1), gen: 'Sprint', title: t.title + ': part ' + (k / 3 + 1), minutes: 30, area: area, level: 'intermediate', hook: part.map(function (s) { return s.title; }).join(' · '), cards: [intro].concat(cards), next: base + t.id });
     }
     return out;
   }
@@ -135,7 +143,7 @@
       '<strong class="ql-item-title">' + esc(b.title) + '</strong><span class="ql-item-hook">' + OR.inline(b.hook || '') + '</span></a>';
   }
   function renderIndex(main, ctx) {
-    var mins = ctx.query && ctx.query.m === '30' ? 30 : 10, state = { area: '', q: '', src: 'all' }, s = st(), today = (s.days || {})[OR.today()] || 0;
+    var mins = ctx.query && ctx.query.m === '30' ? 30 : 10, state = { area: '', q: '', src: 'all', status: 'all' }, s = st(), today = (s.days || {})[OR.today()] || 0;
     var nDone = Object.keys(s.done || {}).length;
     main.innerHTML = '<div class="page ql"><header class="ql-hero"><div><h1 class="page-title display">Quick Learn</h1><p class="page-lede">Learn one thing in ' + (mins === 30 ? 'half an hour' : 'ten minutes') + '. Tap through cards, answer as you go, ask the tutor when something is unclear.</p></div>' +
       '<div class="ql-stats"><span><strong class="num">' + streak() + '</strong> day streak</span><span><strong class="num">' + today + '</strong> today</span><span><strong class="num">' + nDone + '</strong> learned</span></div></header>' +
@@ -145,7 +153,8 @@
       AREAS.map(function (a) { return '<button class="chip" type="button" data-focus="' + esc(a) + '" aria-pressed="' + (focus().indexOf(a) >= 0) + '">' + esc(a) + '</button>'; }).join('') + '</div></details></section>' +
       '<section class="section" aria-labelledby="ql-all"><h2 class="section-title" id="ql-all">Everything</h2>' +
       '<div class="tn-controls"><label class="al-search"><span class="sr-only">Search bites</span>' + OR.icon('search', 'icon-sm') + '<input class="input" type="search" id="ql-q" placeholder="Search: kafka, joins, heaps, CAP…"></label>' +
-      '<label class="ql-src"><span class="sr-only">Source</span><select class="select" id="ql-src"><option value="all">All sources</option><option value="authored">Quick Learn originals</option><option value="Lesson">Pattern lessons</option><option value="Section">Track sections</option><option value="Sprint">Track sprints</option><option value="News">News</option></select></label></div>' +
+      '<label class="ql-src"><span class="sr-only">Source</span><select class="select" id="ql-src"><option value="all">All sources</option><option value="authored">Quick Learn originals</option><option value="Lesson">Pattern lessons</option><option value="Section">Track sections</option><option value="Sprint">Track sprints</option><option value="News">News</option></select></label>' +
+      '<label class="ql-src"><span class="sr-only">Completion</span><select class="select" id="ql-status"><option value="all">All completion states</option><option value="todo">Not completed</option><option value="done">Completed</option></select></label></div>' +
       '<div class="al-cats" id="ql-areas" role="group" aria-label="Area"></div><p class="muted" id="ql-count" aria-live="polite"></p><div class="ql-list" id="ql-list"></div></section></div>';
     var root = main.firstChild;
     function pool() { return bites().filter(function (b) { return mins === 30 ? b.minutes === 30 : b.minutes <= 10; }); }
@@ -159,6 +168,8 @@
     function paint() {
       var w = state.q.toLowerCase().split(/\s+/).filter(Boolean);
       var hit = pool().filter(function (b) {
+        var done = !!(st().done || {})[b.id];
+        if (state.status !== 'all' && (state.status === 'done') !== done) return false;
         if (state.area && b.area !== state.area) return false;
         if (state.src !== 'all' && (state.src === 'authored' ? b.gen : b.gen !== state.src)) return false;
         var hay = (b.title + ' ' + b.hook + ' ' + (b.tags || '') + ' ' + b.area).toLowerCase();
@@ -178,6 +189,7 @@
     });
     OR.$('#ql-q', root).addEventListener('input', OR.debounce(function (e) { state.q = e.target.value.trim(); paint(); }, 120));
     OR.$('#ql-src', root).addEventListener('change', function (e) { state.src = e.target.value; paint(); });
+    OR.$('#ql-status', root).addEventListener('change', function (e) { state.status = e.target.value; paint(); });
     paintRec(); paintAreas(); paint();
   }
 
@@ -190,11 +202,12 @@
     var cards = b.cards, i = Math.min((st().pos || {})[b.id] || 0, cards.length - 1), res = {}, t0 = Date.now(), ui = {};
     main.innerHTML = '<div class="page ql-play"><header class="ql-top"><a class="icon-btn" href="#/learn' + (b.minutes === 30 ? '?m=30' : '') + '" aria-label="Back to Quick Learn">' + OR.icon('x') + '</a>' +
       '<div class="ql-bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="' + cards.length + '"><span></span></div><span class="faint num ql-pos"></span></header>' +
-      '<p class="ql-title"><span class="chip">' + esc(b.area) + '</span> ' + esc(b.title) + '</p><div class="ql-stage" id="ql-stage" aria-live="polite"></div>' +
+      '<p class="ql-title"><span class="chip">' + esc(b.area) + '</span> ' + esc(b.title) + '</p>' + OR.learningTools.readingHTML() + '<div class="ql-stage" id="ql-stage" aria-live="polite"></div>' +
       '<nav class="ql-foot" aria-label="Card navigation"><button class="btn" type="button" data-act="prev">' + OR.icon('chevron-left', 'icon-sm') + '<span>Back</span></button>' +
       '<button class="btn btn-ghost" type="button" data-act="ask">' + OR.icon('ai', 'icon-sm') + '<span>Ask</span></button>' +
       '<button class="btn btn-primary" type="button" data-act="next"><span>Next</span>' + OR.icon('chevron-right', 'icon-sm') + '</button></nav></div>';
     var root = main.firstChild, stage = OR.$('#ql-stage', root);
+    OR.learningTools.bind(root);
     function savePos() { put(function (q) { q.pos[b.id] = i; }); }
     function lock(ok) { if (res[i] == null) res[i] = ok; }
     function feedback(ok, explain) {
@@ -245,10 +258,13 @@
       var inter = Object.keys(res).length, right = Object.keys(res).filter(function (k) { return res[k]; }).length, today = OR.today();
       put(function (q) { q.done[b.id] = { at: Date.now(), right: right, total: inter }; q.days[today] = (q.days[today] || 0) + 1; delete q.pos[b.id]; });
       OR.store.logMinutes(today, Math.min(b.minutes * 1.5, (Date.now() - t0) / 60000));
+      if (!OR.store.flush()) OR.toast('Your result is saved for this session, but browser storage could not save it. Export a backup before closing.', { tone: 'error' });
       var nx = recommend(b.minutes === 30 ? 30 : 10, 3).filter(function (x) { return x.id !== b.id; });
+      var recap = cards.filter(function (c) { return c.t === 'recap'; })[0], model = recap ? recap.points.join(' ') : b.hook;
       stage.innerHTML = '<article class="ql-card ql-end"><p class="ql-kind">Done</p><h2 class="ql-h display">' + pick(['Learned.', 'Another one down.', 'That’s in your head now.']) + '</h2>' +
         '<p>' + (inter ? '<strong class="num">' + right + '/' + inter + '</strong> on the first try. ' : '') + '<strong class="num">' + streak() + '</strong>-day streak.</p>' +
-        '<div class="btn-row">' + (nx[0] ? '<a class="btn btn-primary" href="#/learn/' + encodeURIComponent(nx[0].id) + '">Next: ' + esc(nx[0].title) + '</a>' : '') + '<a class="btn" href="#/learn' + (b.minutes === 30 ? '?m=30' : '') + '">More bites</a></div></article>';
+        '<div class="btn-row">' + (nx[0] ? '<a class="btn btn-primary" href="#/learn/' + encodeURIComponent(nx[0].id) + '">Next: ' + esc(nx[0].title) + '</a>' : '') + '<a class="btn" href="#/learn' + (b.minutes === 30 ? '?m=30' : '') + '">More bites</a></div>' +
+        OR.learningTools.explainHTML('quick:' + b.id, model, b.title, false) + '</article>';
       OR.$('.ql-foot', root).hidden = true;
       OR.announce('Bite finished');
     }
