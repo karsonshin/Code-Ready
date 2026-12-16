@@ -95,7 +95,7 @@
     var meta = [['Track', '<a href="' + o.home[1] + '">' + esc(o.home[0]) + '</a>'], ['Reading time', '<span class="num">about ' + t.minutes + ' min</span>']].concat(o.meta || []);
     var completionKey = o.completionKey || 'track:' + o.quizKey;
     main.innerHTML = '<div class="page csf tp">' +
-      '<header class="tp-head"><span class="bib-tag tp-bib">' + String(o.n).padStart(2, '0') + '</span><div class="tp-headline"><h1 class="page-title display">' + esc(t.title) + '</h1><p class="tp-hook">' + OR.inline(t.blurb) + '</p></div>' +
+      '<header class="tp-head"><span class="bib-tag tp-bib">' + String(o.n).padStart(2, '0') + '</span><div class="tp-headline"><h1 class="page-title display">' + esc(t.title) + '</h1><p class="tp-hook">' + OR.inline(t.blurb) + '</p>' + OR.tldrHTML(t.id) + '</div>' +
       '<dl class="tp-meta">' + meta.map(function (m) { return '<div><dt>' + esc(m[0]) + '</dt><dd>' + m[1] + '</dd></div>'; }).join('') + '</dl></header>' +
       '<div class="tp-reader">' + OR.learningTools.readingHTML() + '</div>' +
       '<div class="tp-layout"><nav class="tp-toc" aria-label="On this page"><ol>' + toc + '</ol></nav><div class="tp-body">' + (o.top || '') +
