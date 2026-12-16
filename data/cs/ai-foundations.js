@@ -50,6 +50,21 @@ Do not confuse parameters with **hyperparameters**. Parameters are fitted from t
     {
       id: "neural-networks",
       title: "Neural networks: layers of simple computations",
+      caption: "A simplified layer-by-layer view: real layers usually contain many units and connections.",
+      diagram: {
+        title: "A neural network's forward flow",
+        nodes: [
+          { id: "input", label: "Input features", kind: "client", detail: { why: "The model starts with numeric representations of the example, such as pixels or measured features." } },
+          { id: "weighted", label: "Weighted sums", kind: "service", detail: { why: "Each unit combines inputs using learned weights and a bias." } },
+          { id: "activation", label: "Activation", kind: "service", detail: { why: "A nonlinear activation lets stacked layers represent more than one linear transformation." } },
+          { id: "output", label: "Prediction", kind: "service", detail: { why: "The final layer produces scores or another output for the task; it is not automatically a verified fact." } }
+        ],
+        edges: [
+          { from: "input", to: "weighted", label: "values" },
+          { from: "weighted", to: "activation", label: "combine" },
+          { from: "activation", to: "output", label: "repeat by layer" }
+        ]
+      },
       body: `
 A **neural network** is a function built by composing many small calculations. The name borrows an analogy from biology, but artificial neurons are not tiny human brain cells. A basic artificial neuron multiplies input values by weights, adds them, adds a bias, and passes the result through an **activation function**. A layer applies many such calculations; later layers consume the earlier layer's outputs.
 
@@ -91,6 +106,21 @@ For a one-weight model ` + "`prediction = w * x`" + ` with squared loss, changin
     {
       id: "backpropagation",
       title: "Backpropagation: credit assignment through a network",
+      caption: "A simplified training flow. Backpropagation calculates gradients through the computation graph; the optimizer then updates parameters for a later pass.",
+      diagram: {
+        title: "From prediction error to parameter update",
+        nodes: [
+          { id: "prediction", label: "Prediction", kind: "service", detail: { why: "The forward pass produces an output using the current parameters." } },
+          { id: "loss", label: "Loss", kind: "service", detail: { why: "A chosen objective compares the prediction with its target and provides a training signal." } },
+          { id: "gradients", label: "Backprop gradients", kind: "service", detail: { why: "The chain rule calculates how the loss changes with each parameter; this step computes gradients but does not update weights." } },
+          { id: "optimizer", label: "Optimizer update", kind: "service", detail: { why: "An optimizer uses gradients to adjust parameters. The updated model is used on a later forward pass." } }
+        ],
+        edges: [
+          { from: "prediction", to: "loss", label: "compare with target" },
+          { from: "loss", to: "gradients", label: "chain rule" },
+          { from: "gradients", to: "optimizer", label: "gradient values" }
+        ]
+      },
       body: `
 **Backpropagation** is an efficient method for calculating how the loss changes with every parameter in a layered network. It uses the **chain rule** from calculus: if one calculation feeds another, the effect of an early value on the final result is the product/sum of the local effects along the path. Backprop starts with the output error and propagates gradient information backward through the computations that produced it.
 

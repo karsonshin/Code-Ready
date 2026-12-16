@@ -12,6 +12,24 @@
       why: 'These ideas make code specifications precise. They help you reason about edge cases, prove loop invariants, understand database sets, and know whether a program works for every valid input rather than one example.',
       connects: ['topic:big-o', 'topic:graphs', 'topic:recursion', 'cs:sql-data'],
       modelAnswer: 'Logic lets us state exactly when a condition is true, sets describe collections, and functions map each input to an output. A proof shows why a claim holds for every case; induction is especially useful when a problem is built from smaller versions of itself.',
+      caption: 'Induction proves a claim for a whole sequence by establishing a base case and showing each case follows from the previous one.',
+      diagram: {
+        title: 'The structure of an inductive proof',
+        nodes: [
+          { id: 'claim', label: 'Claim about n', kind: 'client', detail: { why: 'State precisely which values of n the claim covers.' } },
+          { id: 'base', label: 'Prove base case', kind: 'service', detail: { why: 'Check the first allowed value directly; without it, the chain has no starting point.' } },
+          { id: 'assume', label: 'Assume case k', kind: 'service', detail: { why: 'Temporarily assume the claim holds for an arbitrary allowed k.' } },
+          { id: 'step', label: 'Prove case k + 1', kind: 'service', detail: { why: 'Use the assumption to establish the next case.' } },
+          { id: 'all', label: 'Claim holds for all n', kind: 'external', detail: { why: 'Together, the base case and inductive step establish every later case in the sequence.' } }
+        ],
+        edges: [
+          { from: 'claim', to: 'base' },
+          { from: 'claim', to: 'assume' },
+          { from: 'assume', to: 'step' },
+          { from: 'base', to: 'all' },
+          { from: 'step', to: 'all' }
+        ]
+      },
       questions: [
         { q: 'A loop invariant is most useful for which question?', choices: ['What stays true before and after each loop step?', 'How many users will open the app?', 'Which variable name is shortest?'], answer: 0, explain: 'A loop invariant is a property that remains true at a defined point in every iteration; it helps prove the loop correct.' }
       ],
@@ -31,6 +49,21 @@
       why: 'Dimensional reasoning catches bugs in performance estimates, storage calculations, graphics, and physical simulations. Vectors and matrices are the compact language used by graphics, robotics, machine learning, and many scientific tools.',
       connects: ['topic:big-o', 'cs:data-science', 'cs:python-data'],
       modelAnswer: 'Quantitative reasoning keeps units attached to values, distinguishes totals from rates, and treats vectors as ordered measurements. It is a practical bridge from arithmetic to performance analysis, graphics, simulations, and data science.',
+      caption: 'Keep units attached as you move from measurements to rates and vectors; use a stated objective and constraints when comparing options.',
+      diagram: {
+        title: 'A practical quantitative reasoning path',
+        nodes: [
+          { id: 'measure', label: 'Value + unit', kind: 'client', detail: { why: 'A number is incomplete without its unit, such as bytes, seconds, or requests per second.' } },
+          { id: 'rate', label: 'Rate or ratio', kind: 'service', detail: { why: 'Divide compatible quantities to compare throughput, latency, or other rates.' } },
+          { id: 'vector', label: 'Vector / matrix', kind: 'service', detail: { why: 'Represent ordered measurements and transformations while checking that dimensions match.' } },
+          { id: 'decision', label: 'Objective + constraints', kind: 'external', detail: { why: 'Optimization compares feasible choices against a named goal rather than an undefined idea of “best.”' } }
+        ],
+        edges: [
+          { from: 'measure', to: 'rate' },
+          { from: 'rate', to: 'vector' },
+          { from: 'vector', to: 'decision' }
+        ]
+      },
       questions: [
         { q: 'A service processes 120 requests in 30 seconds. What is its average rate?', choices: ['4 requests per second', '90 requests per second', '150 requests per second'], answer: 0, explain: 'Rate is amount divided by time: 120 / 30 = 4 requests per second.' }
       ],
@@ -49,6 +82,24 @@
       why: 'Software teams make decisions from logs, experiments, and model scores. Statistical literacy helps you spot selection bias, noisy results, misleading averages, and dashboards that look certain but are not.',
       connects: ['cs:data-science', 'cs:sql-data', 'cs:data-engineering'],
       modelAnswer: 'Statistics helps us summarize data and quantify how uncertain a conclusion is. A sample only represents a population when its collection is appropriate; experiments need comparable groups, and metrics must match the decision we are making.',
+      caption: 'Random assignment creates comparable groups on average; compare a pre-chosen outcome and report uncertainty as well as the estimated difference.',
+      diagram: {
+        title: 'The logic of a simple A/B experiment',
+        nodes: [
+          { id: 'eligible', label: 'Eligible participants', kind: 'client', detail: { why: 'Define who is included before the experiment so the comparison has a clear population.' } },
+          { id: 'assign', label: 'Random assignment', kind: 'service', detail: { why: 'Randomly assign eligible units to alternatives to reduce systematic differences on average.' } },
+          { id: 'control', label: 'Control group', kind: 'db', detail: { why: 'The control group receives the current experience or baseline.' } },
+          { id: 'treatment', label: 'Treatment group', kind: 'db', detail: { why: 'The treatment group receives the change being evaluated.' } },
+          { id: 'compare', label: 'Compare outcome + uncertainty', kind: 'external', detail: { why: 'Use a pre-chosen metric and an appropriate analysis; statistical significance alone does not establish practical value.' } }
+        ],
+        edges: [
+          { from: 'eligible', to: 'assign' },
+          { from: 'assign', to: 'control', label: 'random split' },
+          { from: 'assign', to: 'treatment', label: 'random split' },
+          { from: 'control', to: 'compare' },
+          { from: 'treatment', to: 'compare' }
+        ]
+      },
       questions: [
         { q: 'A highly skewed income dataset has one extremely large value. Which summary is usually less pulled by that outlier?', choices: ['Median', 'Mean', 'Maximum'], answer: 0, explain: 'The median depends on rank, so one extreme value usually moves it less than the arithmetic mean.' }
       ],
@@ -68,6 +119,23 @@
       why: 'The hardware model explains why memory access, cache misses, parallelism, and data movement affect performance. It also makes binary values, overflow, and device limits less mysterious.',
       connects: ['topic:bits', 'topic:big-o', 'cs:os', 'cs:modern-infra'],
       modelAnswer: 'Digital circuits encode information with physical states that are interpreted as bits. Logic gates combine those bits; a CPU performs instructions using nearby registers and caches, while RAM and persistent storage trade speed, size, and durability.',
+      caption: 'The storage hierarchy trades capacity and persistence for speed; nearby levels are smaller and faster.',
+      diagram: {
+        title: 'Where a CPU gets data',
+        nodes: [
+          { id: 'cpu', label: 'CPU computation', kind: 'client', detail: { why: 'The processor executes instructions and repeatedly needs input data.' } },
+          { id: 'registers', label: 'Registers', kind: 'service', detail: { why: 'Registers hold the values a CPU is actively using; they are very small and fast.' } },
+          { id: 'cache', label: 'CPU cache', kind: 'cache', detail: { why: 'Caches keep likely-to-be-reused data near the CPU, using locality to reduce average access time.' } },
+          { id: 'ram', label: 'RAM', kind: 'db', detail: { why: 'RAM is larger than cache but slower and usually loses its contents when power is removed.' } },
+          { id: 'storage', label: 'Persistent storage', kind: 'storage', detail: { why: 'SSDs or hard drives retain data without power but generally have higher access latency than RAM.' } }
+        ],
+        edges: [
+          { from: 'storage', to: 'ram', label: 'load data' },
+          { from: 'ram', to: 'cache', label: 'cache line' },
+          { from: 'cache', to: 'registers', label: 'fetch' },
+          { from: 'registers', to: 'cpu', label: 'use values' }
+        ]
+      },
       questions: [
         { q: 'Why is a CPU cache useful?', choices: ['It keeps recently or nearby needed data close to the CPU', 'It permanently stores every file', 'It makes every algorithm constant time'], answer: 0, explain: 'Caches reduce average access time by keeping likely-to-be-reused data near the processor; a miss still requires a slower level.' }
       ],
@@ -87,6 +155,23 @@
       why: 'Even correct software can fail users if actions are hard to discover, feedback is missing, or error recovery is confusing. HCI gives you practical tools to make software usable, accessible, and trustworthy.',
       connects: ['cs:modern-infra', 'topic:design-ds'],
       modelAnswer: 'HCI studies how people interact with technology. Interfaces work better when controls communicate their possible actions, the system gives timely feedback, memory demands stay low, and people can recover from errors.',
+      caption: 'A clear interface makes each action’s result visible, helping the user decide what to do next.',
+      diagram: {
+        title: 'Action, feedback, and a user’s mental model',
+        nodes: [
+          { id: 'intent', label: 'User intent', kind: 'client', detail: { why: 'The person starts with a goal and a mental model of what the interface will do.' } },
+          { id: 'action', label: 'User action', kind: 'client', detail: { why: 'A clear control makes the available action discoverable and operable.' } },
+          { id: 'system', label: 'System response', kind: 'service', detail: { why: 'The application processes the action and should provide timely, accurate feedback.' } },
+          { id: 'feedback', label: 'Visible feedback', kind: 'external', detail: { why: 'A saved state, progress indicator, or specific error tells the user what happened and supports recovery.' } },
+          { id: 'next', label: 'Choose next step', kind: 'client', detail: { why: 'The user updates their understanding and continues, retries, or corrects the input.' } }
+        ],
+        edges: [
+          { from: 'intent', to: 'action' },
+          { from: 'action', to: 'system' },
+          { from: 'system', to: 'feedback' },
+          { from: 'feedback', to: 'next' }
+        ]
+      },
       questions: [
         { q: 'A form accepts a save action but gives no indication whether it worked. Which design principle is most clearly missing?', choices: ['Feedback about system status', 'A smaller database', 'More hidden controls'], answer: 0, explain: 'Visible feedback tells people what the system did and whether they should wait, retry, or continue.' }
       ],
@@ -106,6 +191,23 @@
       why: 'Physics provides the bridge from software to devices and simulations. Dimensional analysis catches unit errors; feedback systems explain how sensors and controllers react; rate limits explain frame budgets and real-time deadlines.',
       connects: ['topic:big-o', 'cs:os', 'cs:modern-infra'],
       modelAnswer: 'For computing applications, physics is often about modeling measured quantities with units, understanding rates and energy, and recognizing feedback. A simulation is an approximation whose assumptions and time step determine what it can represent.',
+      caption: 'A simulation is a model: state the assumptions and units, then compare its output with observations instead of treating it as reality.',
+      diagram: {
+        title: 'From measurement to a checked simulation',
+        nodes: [
+          { id: 'measure', label: 'Measure state + units', kind: 'client', detail: { why: 'Record physical quantities with meaningful units and appropriate precision.' } },
+          { id: 'model', label: 'Choose model + assumptions', kind: 'service', detail: { why: 'A model simplifies reality; assumptions define what it can represent.' } },
+          { id: 'step', label: 'Choose time step', kind: 'service', detail: { why: 'The step size affects both computation cost and whether rapid changes are captured accurately.' } },
+          { id: 'simulate', label: 'Run simulation', kind: 'service', detail: { why: 'The program advances modeled state according to its equations and step size.' } },
+          { id: 'validate', label: 'Compare with observations', kind: 'external', detail: { why: 'Validation checks whether the modeled output matches known cases or measured data within an acceptable error.' } }
+        ],
+        edges: [
+          { from: 'measure', to: 'model' },
+          { from: 'model', to: 'step' },
+          { from: 'step', to: 'simulate' },
+          { from: 'simulate', to: 'validate' }
+        ]
+      },
       questions: [
         { q: 'A game targets 60 frames per second. About how much time is available for each frame?', choices: ['16.7 milliseconds', '60 milliseconds', '1 second'], answer: 0, explain: 'One second is 1000 ms, and 1000 / 60 is about 16.7 ms per frame.' }
       ],
@@ -125,6 +227,23 @@
       why: 'Media and games combine algorithms with perception and timing. Knowing the basic pipeline helps you reason about file sizes, compression, frame rate, input delay, and how a small design choice changes player behavior.',
       connects: ['topic:arrays-hashing', 'topic:queues', 'cs:os'],
       modelAnswer: 'Digital media encodes images and sound as sampled data, often compressed to trade size against quality. A game loop repeatedly reads input, updates state, and renders a frame; design choices determine how responsive, legible, and fair the experience feels.',
+      caption: 'This simplified image path shows how sampling and compression turn a visual scene into a storable, transmissible representation.',
+      diagram: {
+        title: 'From a scene to a digital image',
+        nodes: [
+          { id: 'scene', label: 'Visual scene', kind: 'external', detail: { why: 'The scene is continuous in the real world, while a digital image stores a finite representation.' } },
+          { id: 'sample', label: 'Sample into pixels', kind: 'service', detail: { why: 'Sampling records values on a grid; resolution controls how many spatial samples are stored.' } },
+          { id: 'encode', label: 'Encode color values', kind: 'service', detail: { why: 'Bit depth and color representation determine how many values each sample can express.' } },
+          { id: 'compress', label: 'Compress', kind: 'service', detail: { why: 'Lossless compression preserves the exact data; lossy compression discards information to reduce size.' } },
+          { id: 'file', label: 'Store or transmit', kind: 'storage', detail: { why: 'The encoded file trades storage and bandwidth against fidelity and compatibility.' } }
+        ],
+        edges: [
+          { from: 'scene', to: 'sample' },
+          { from: 'sample', to: 'encode' },
+          { from: 'encode', to: 'compress' },
+          { from: 'compress', to: 'file' }
+        ]
+      },
       questions: [
         { q: 'Which sequence best describes a simple real-time game loop?', choices: ['Read input, update game state, render a frame', 'Render once, then never read input again', 'Save the screen as text, then sort it'], answer: 0, explain: 'A basic loop samples input, advances the simulation, and draws the updated state repeatedly.' }
       ],
@@ -144,6 +263,22 @@
       why: 'Economic thinking helps explain product incentives and engineering trade-offs. Financial basics help students compare offers and understand savings, debt, taxes, and long-term costs without relying on headline numbers.',
       connects: ['cs:data-science', 'cs:data-engineering'],
       modelAnswer: 'Economics studies choices under constraints. Opportunity cost is the value of the next-best option you give up. In finance, time and compounding matter: compare cash flows over time, account for inflation and taxes, and check assumptions before treating a headline amount as take-home value.',
+      caption: 'Opportunity cost is the value of the best alternative you give up—not just the money spent on the choice you made.',
+      diagram: {
+        title: 'Opportunity cost under a limited budget',
+        nodes: [
+          { id: 'budget', label: 'Limited time / money', kind: 'client', detail: { why: 'A scarce resource cannot be used for every possible goal at once.' } },
+          { id: 'chosen', label: 'Choose project A', kind: 'service', detail: { why: 'The chosen option uses some of the available resource and provides its own benefit.' } },
+          { id: 'alternative', label: 'Best alternative B', kind: 'service', detail: { why: 'This is the most valuable option that was not chosen.' } },
+          { id: 'cost', label: 'Opportunity cost', kind: 'external', detail: { why: 'The opportunity cost is the value of the best forgone alternative, including time or non-cash resources.' } }
+        ],
+        edges: [
+          { from: 'budget', to: 'chosen' },
+          { from: 'budget', to: 'alternative' },
+          { from: 'chosen', to: 'cost', label: 'decision' },
+          { from: 'alternative', to: 'cost', label: 'value given up' }
+        ]
+      },
       questions: [
         { q: 'If you spend an evening on one project instead of your next-best alternative, what is the opportunity cost?', choices: ['The value of the best alternative you gave up', 'The total amount of money in your bank account', 'Always zero because no cash changed hands'], answer: 0, explain: 'Opportunity cost is the value of the best forgone alternative, including time or other non-cash resources.' }
       ],

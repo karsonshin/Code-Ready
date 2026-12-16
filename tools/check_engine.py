@@ -167,6 +167,9 @@ def functional(pg):
        "My Stack: project walkthroughs appear above the skills list")
     go(pg, "#/skills/python", ".tp-body")
     ok("Mental model" in pg.inner_text(".tp-body") and "Project evidence" in pg.inner_text(".tp-body"), "My Stack: lesson explains the concept and resume evidence")
+    ok(pg.locator(".csf-visual .dg-svg").count() == 1, "My Stack: skill map connects a skill to related concepts and projects")
+    pg.click('.csf-visual .dg-node[data-id="skill-javascript"]')
+    ok("ECMAScript" in pg.inner_text(".csf-visual .dg-panel"), "My Stack: selecting a related skill shows its definition")
     pg.click('[data-lesson-done="true"]')
     go(pg, "#/skills", "[data-skill-list]")
     pg.select_option("[data-skill-status]", "done")
@@ -195,10 +198,57 @@ def functional(pg):
     ai_text = pg.inner_text(".tp-body")
     ok(all(term in ai_text.lower() for term in ["backpropagation", "neural network", "lambda calculus", "next-token", "retrieval-augmented"]), "AI foundations: lesson covers core model, training, language and application concepts")
     ok(pg.locator(".tp-body .tp-sec").count() >= 18, "AI foundations: foundational lesson sections render")
+    ok(pg.locator(".csf-visual .dg-svg").count() >= 2, "AI foundations: neural network and training flow diagrams render")
+    pg.click('.csf-visual .dg-node[data-id="activation"]')
+    ok("nonlinear activation" in pg.inner_text(".csf-visual .dg-panel"), "CS lesson diagrams: selecting a node explains its role")
+    backprop = pg.locator(".csf-visual").nth(1)
+    backprop.locator('.dg-node[data-id="gradients"]').click()
+    ok("calculates how the loss changes" in backprop.locator(".dg-panel").inner_text(), "AI foundations: backprop diagram distinguishes gradients from updates")
     pg.click('[data-lesson-done="true"]')
     pg.reload()
     pg.wait_for_selector(".learn-tools")
     ok(pg.locator('[data-lesson-done="false"]').count() == 1, "AI foundations: lesson completion survives a page refresh")
+    pg.evaluate("""() => {
+        window.__diagramDestroyCount = 0;
+        const original = OR.diagram;
+        OR.diagram = function(host, spec) {
+            const instance = original(host, spec);
+            const destroy = instance.destroy;
+            instance.destroy = function() {
+                window.__diagramDestroyCount++;
+                return destroy();
+            };
+            return instance;
+        };
+    }""")
+    for track in core_tracks:
+        go(pg, "#/cs/" + track, ".csf-visual .dg-svg")
+        ok(pg.locator(".csf-visual .dg-svg").count() == 1, "CS lesson diagrams: " + track + " visual mounts")
+    additional_cs_tracks = ["ai-engineering", "concurrency", "data-engineering", "data-modeling", "data-science", "databases-deep", "databases", "modern-infra", "networking", "os", "python-data", "spark", "sql-data", "streaming"]
+    for track in additional_cs_tracks:
+        go(pg, "#/cs/" + track, ".csf-visual .dg-svg")
+        ok(pg.locator(".csf-visual .dg-svg").count() == 1, "CS lesson diagrams: " + track + " visual mounts")
+    ok(pg.evaluate("window.__diagramDestroyCount") >= 1, "CS lesson diagrams: leaving a lesson destroys mounted diagram observers")
+
+    gened_tracks = ["math-logic", "math-quantitative", "stats-data", "hardware-electrical", "hci-psychology", "physics-computing", "digital-media-games", "economics-finance"]
+    go(pg, "#/general-education/math-logic", ".gened-visual .dg-svg")
+    ok(pg.locator(".gened-visual .dg-svg").count() == 1, "General Education: logic lesson visual renders")
+    pg.click('.gened-visual .dg-node[data-id="base"]')
+    ok("first allowed value" in pg.inner_text(".gened-visual .dg-panel"), "General Education: diagram nodes explain proof steps")
+    gened_destroyed = pg.evaluate("window.__diagramDestroyCount")
+    go(pg, "#/general-education/math-quantitative", ".gened-visual .dg-svg")
+    ok(pg.locator(".gened-visual .dg-svg").count() == 1, "General Education: math-quantitative visual renders")
+    ok(pg.evaluate("window.__diagramDestroyCount") > gened_destroyed, "General Education: leaving a lesson destroys mounted diagram observers")
+    for lesson in gened_tracks[2:]:
+        go(pg, "#/general-education/" + lesson, ".gened-visual .dg-svg")
+        ok(pg.locator(".gened-visual .dg-svg").count() == 1, "General Education: " + lesson + " visual renders")
+
+    go(pg, "#/certs/dp-700", ".csf-visual .dg-svg")
+    ok(pg.locator(".csf-visual .dg-svg").count() == 1, "DP-700: Fabric architecture visual renders")
+    cert_destroyed = pg.evaluate("window.__diagramDestroyCount")
+    go(pg, "#/certs/databricks-de-associate", ".csf-visual .dg-svg")
+    ok(pg.locator(".csf-visual .dg-svg").count() == 1, "Databricks: platform architecture visual renders")
+    ok(pg.evaluate("window.__diagramDestroyCount") > cert_destroyed, "Certification guides: leaving a guide destroys mounted diagram observers")
 
     go(pg, "#/projects", ".portfolio-project-card")
     total_projects = pg.evaluate("OR.resumeStack.projects.length")
@@ -279,6 +329,70 @@ def functional(pg):
     pg.reload(); pg.wait_for_selector(".daily-question")
     ok(pg.evaluate("JSON.stringify(OR.store.get().drafts.daily5.current.questions)") == snapshot, "Daily Signal: question set survives refresh")
 
+    # Brainrot is a separate, local-first feed; Quick Learn remains a distinct route.
+    go(pg, "#/brainrot", ".br-card")
+    ok(pg.locator('#rail-nav [data-nav="brainrot"]').count() == 1 and pg.locator('#sheet-nav [data-nav="brainrot"]').count() == 1, "Brainrot: new destination is in desktop and mobile navigation")
+    ok(pg.evaluate("OR.brainrotPosts.length >= 50 && new Set(OR.brainrotPosts.map(p => p.id)).size === OR.brainrotPosts.length"), "Brainrot: at least 50 unique educational posts are registered")
+    ok(pg.evaluate("new Set(OR.brainrotPosts.map(p => p.type)).size >= 8"), "Brainrot: multiple short-form content formats are available")
+    ok(pg.locator(".br-card").first.locator(".br-topic-mastery").count() == 1 and pg.locator(".br-deeper").count() > 0, "Brainrot: cards show topic mastery and expandable sources")
+    feed = pg.locator("[data-br-feed]")
+    ok("mandatory" in pg.evaluate("getComputedStyle(document.querySelector('[data-br-feed]')).scrollSnapType"), "Brainrot: feed uses vertical snap scrolling")
+    layout = pg.evaluate("() => { const f=document.querySelector('[data-br-feed]'), c=document.querySelector('.br-card'); return Math.abs(f.clientHeight-c.offsetHeight); }")
+    ok(layout <= 2, "Brainrot: each post fills one feed viewport")
+    first_count = pg.locator(".br-card").count()
+    feed.evaluate("el => { el.scrollTop = el.scrollHeight; }")
+    pg.wait_for_function("(n) => document.querySelectorAll('.br-card').length > n", arg=first_count, timeout=5000)
+    ok(pg.locator(".br-card").count() > first_count, "Brainrot: local feed preloads additional cards as you scroll")
+    feed.evaluate("el => { el.scrollTop = 0; }")
+    pg.wait_for_timeout(250)
+    feed.focus()
+    before_index = pg.evaluate("OR.store.get().brainrot.position.index")
+    pg.keyboard.press("ArrowDown")
+    pg.wait_for_function("(idx) => OR.store.get().brainrot.position.index !== idx", arg=before_index, timeout=3000)
+    ok(pg.evaluate("OR.store.get().brainrot.position.index") != before_index, "Brainrot: ArrowDown advances to the next card")
+    before_index = pg.evaluate("OR.store.get().brainrot.position.index")
+    pg.keyboard.press("Space")
+    pg.wait_for_function("(idx) => OR.store.get().brainrot.position.index !== idx", arg=before_index, timeout=3000)
+    ok(pg.evaluate("OR.store.get().brainrot.position.index") != before_index, "Brainrot: Space advances to the next card")
+    feed.evaluate("el => { el.scrollTop = 0; }")
+    pg.wait_for_timeout(250)
+    current = pg.evaluate("OR.store.get().brainrot.position.id")
+    if not current:
+        current = pg.locator(".br-card").first.get_attribute("data-post-id")
+    card_sel = f'.br-card[data-post-id="{current}"]'
+    pg.click(card_sel + ' [data-br-action="like"]')
+    pg.click(card_sel + ' [data-br-action="save"]')
+    pg.click(card_sel + ' [data-br-action="follow"]')
+    pg.click(card_sel + ' [data-br-action="learn"]')
+    pg.evaluate("OR.store.flush()")
+    pg.reload(); pg.wait_for_selector(".br-card")
+    pg.wait_for_timeout(250)
+    persisted = pg.evaluate("""id => {
+      const b = OR.store.get().brainrot;
+      return b.liked.includes(id) && b.saved.includes(id) && b.learned.includes(id) &&
+        b.followed.includes(OR.brainrotPosts.find(p => p.id === id).category) && b.xp === 10;
+    }""", current)
+    ok(persisted, "Brainrot: likes, saves, follows, learned progress and XP survive refresh")
+    saved_position = pg.evaluate("OR.store.get().brainrot.position.id")
+    go(pg, "#/learn", "#ql-list")
+    go(pg, "#/brainrot", ".br-card")
+    ok(pg.evaluate("OR.store.get().brainrot.position.id") == saved_position, "Brainrot: scroll position survives leaving and returning")
+    pg.click('[data-br-tab="saved"]')
+    ok(pg.locator(f'.br-card[data-post-id="{current}"]').count() > 0, "Brainrot: saved filter shows the saved collection")
+    pg.click('[data-br-tab="following"]')
+    ok(pg.locator(".br-card").count() > 0, "Brainrot: followed-topic feed filters to followed categories")
+    quiz_id = pg.evaluate("OR.brainrotPosts.find(p => p.quiz).id")
+    go(pg, "#/brainrot?post=" + quiz_id, ".br-quiz-option")
+    pg.click(".br-quiz-option")
+    ok(pg.evaluate("id => OR.store.get().brainrot.quizAnswers[id] === 0", quiz_id) and pg.locator(".br-quiz-feedback").count() == 1, "Brainrot: quiz reveals an explanation and saves the answer")
+    pg.reload(); pg.wait_for_selector(".br-quiz-feedback")
+    ok(pg.evaluate("id => OR.store.get().brainrot.quizAnswers[id] === 0", quiz_id), "Brainrot: quiz answer survives refresh")
+    go(pg, "#/brainrot?post=choose-storage", ".br-adventure .br-quiz-option")
+    pg.click(".br-adventure .br-quiz-option")
+    ok(pg.evaluate("OR.store.get().brainrot.choices['choose-storage'] === 0") and pg.locator(".br-adventure .br-quiz-feedback").count() == 1, "Brainrot: choose-your-path interaction explains and persists its result")
+    go(pg, "#/learn", "#ql-list")
+    ok(pg.locator("#ql-list .ql-item").count() > 0 and pg.locator('#rail-nav [data-nav="learn"]').count() == 1, "Quick Learn: structured lesson flow remains available separately")
+
 def lesson(pg):
     """The real sliding-window lesson (no fixture): sections, visualizer frames, template sync, custom input."""
     go(pg, "#/topic/sliding-window", ".player")
@@ -320,7 +434,8 @@ def detective(pg):
 SHOTS = [("problems", "#/problems", "#pb-rows tr"), ("problem", "#/problem/3", ".ladder"), ("topic", "#/topic/sliding-window", ".tp-body"),
          ("topic-empty", "#/topic/two-pointers", ".tp"), ("cards", "#/flashcards/sliding-window", "#fc-stage > *"), ("review", "#/review", ".page"),
          ("playground", "#/playground", ".cpanel"), ("tech", "#/tech", "#tn-feed"), ("concept-map", "#/concept-map", "[data-map-svg]"),
-         ("system-design", "#/system-design", "[data-flow-svg]"), ("skills", "#/skills", "[data-skill-list]"), ("projects", "#/projects", ".portfolio-project-card")]
+         ("system-design", "#/system-design", "[data-flow-svg]"), ("brainrot", "#/brainrot", ".br-card"),
+         ("skills", "#/skills", "[data-skill-list]"), ("projects", "#/projects", ".portfolio-project-card")]
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROME if os.path.isfile(CHROME) else None)
@@ -342,6 +457,9 @@ with sync_playwright() as p:
             for name, hash, sel in SHOTS:
                 go(pg, hash, sel)
                 if mobile: no_overflow(pg, f"{theme}/{name}")
+                if mobile and name == "brainrot":
+                    ok(pg.evaluate("() => Math.abs(document.querySelector('[data-br-feed]').clientHeight - document.querySelector('.br-card').offsetHeight) <= 2"), f"{theme}/mobile/brainrot: card fills feed viewport")
+                    ok(pg.evaluate("() => { const f=document.querySelector('[data-br-feed]'), h=document.querySelector('.br-head'), a=document.querySelector('.br-actions'); return f.getBoundingClientRect().right <= innerWidth + 1 && h.getBoundingClientRect().right <= innerWidth + 1 && a.getBoundingClientRect().right <= f.getBoundingClientRect().right + 1; }"), f"{theme}/mobile/brainrot: header and card actions fit viewport")
                 pg.screenshot(path=os.path.join(OUT, theme, f"{label}-{name}.png"), full_page=True)
             ctx.close()
     for theme in ("light", "dark"):

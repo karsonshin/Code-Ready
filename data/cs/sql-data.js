@@ -72,6 +72,25 @@ The exercises in [SQL practice](#/cs/sql) use their own tables; this track teach
       },
       {
         id: 'logical-order', title: 'Logical query processing order',
+        caption: 'This is the logical meaning of a query, not necessarily the physical order the optimizer uses to execute it.',
+        diagram: {
+          title: 'The logical order of SQL query processing',
+          nodes: [
+            { id: 'from', label: 'FROM + JOIN', kind: 'db', detail: { why: 'Build the row set by reading sources and combining matching rows.' } },
+            { id: 'where', label: 'WHERE', kind: 'service', detail: { why: 'Filter individual rows before groups are formed.' } },
+            { id: 'group', label: 'GROUP BY + HAVING', kind: 'service', detail: { why: 'Form groups, then filter groups with HAVING.' } },
+            { id: 'window', label: 'Window functions', kind: 'service', detail: { why: 'Compute window results over the surviving rows or groups, depending on the query.' } },
+            { id: 'select', label: 'SELECT + DISTINCT', kind: 'service', detail: { why: 'Compute output expressions and aliases, then remove duplicates if DISTINCT is requested.' } },
+            { id: 'order', label: 'ORDER BY + LIMIT', kind: 'client', detail: { why: 'Sort the final result and return the requested slice.' } }
+          ],
+          edges: [
+            { from: 'from', to: 'where' },
+            { from: 'where', to: 'group' },
+            { from: 'group', to: 'window' },
+            { from: 'window', to: 'select' },
+            { from: 'select', to: 'order' }
+          ]
+        },
         body: `
 You type \`SELECT\` first, but the database *logically* evaluates the clauses in a different order. **Logical query processing order** is the order in which the clauses' effects are defined; the planner may physically do things differently (push a filter into a scan, for example) but the result must be the same as if it followed this order:
 

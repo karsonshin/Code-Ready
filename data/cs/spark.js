@@ -12,6 +12,23 @@
       {
         id: 'why-distributed',
         title: 'Why distributed processing (and where Spark came from)',
+        caption: 'MapReduce makes the data movement visible: group values by key in a shuffle, then combine them; Spark can reuse intermediate data in memory when it fits.',
+        diagram: {
+          title: 'A distributed word-count job',
+          nodes: [
+            { id: 'input', label: 'Input partitions', kind: 'storage', detail: { why: 'A large dataset is split into pieces that different workers can process in parallel.' } },
+            { id: 'map', label: 'Map to (word, 1)', kind: 'service', detail: { why: 'Each worker turns input records into key-value pairs, such as a word paired with the number one.' } },
+            { id: 'shuffle', label: 'Shuffle by key', kind: 'queue', detail: { why: 'The system moves matching keys to the same partition; this network transfer is often a major cost.' } },
+            { id: 'reduce', label: 'Reduce: sum values', kind: 'service', detail: { why: 'Workers combine values for each key, such as adding all counts for a word.' } },
+            { id: 'output', label: 'Word counts', kind: 'storage', detail: { why: 'The job writes the aggregated results for later use.' } }
+          ],
+          edges: [
+            { from: 'input', to: 'map' },
+            { from: 'map', to: 'shuffle' },
+            { from: 'shuffle', to: 'reduce' },
+            { from: 'reduce', to: 'output' }
+          ]
+        },
         body: `
 A single laptop can sort a few gigabytes comfortably. A company with 50 TB of click logs cannot: one machine's disk, memory and CPU would take days, and if it dies at hour 30 you start over. **Distributed processing** means splitting the data into pieces, processing the pieces on many machines at once, and combining the results. The hard parts are not the arithmetic; they are moving data between machines, and surviving a machine failing mid-job.
 

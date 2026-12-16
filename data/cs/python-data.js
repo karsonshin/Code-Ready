@@ -9,6 +9,21 @@
       {
         id: 'pandas-core',
         title: 'pandas core: Series, DataFrame, index, dtypes, reading files',
+        caption: 'A DataFrame is a collection of aligned Series; the index labels rows and each column has a dtype.',
+        diagram: {
+          title: 'From a file to pandas columns',
+          nodes: [
+            { id: 'file', label: 'CSV / Parquet file', kind: 'storage', detail: { why: 'Files supply records and values; formats differ in schema and type preservation.' } },
+            { id: 'frame', label: 'DataFrame', kind: 'service', detail: { why: 'A DataFrame is a table-like object with columns that share an index.' } },
+            { id: 'series', label: 'Series column', kind: 'db', detail: { why: 'A Series contains values with labels; operations align by index label rather than always by row position.' } },
+            { id: 'dtype', label: 'Values + dtype', kind: 'service', detail: { why: 'The dtype determines how values are represented and which operations make sense; missing values can affect inference.' } }
+          ],
+          edges: [
+            { from: 'file', to: 'frame', label: 'read' },
+            { from: 'frame', to: 'series', label: 'select column' },
+            { from: 'series', to: 'dtype', label: 'typed values' }
+          ]
+        },
         body: `
 **[pandas](https://pandas.pydata.org/docs/user_guide/10min.html)** is the standard Python library for tables in memory. Two objects ([intro to data structures](https://pandas.pydata.org/docs/user_guide/dsintro.html)):
 

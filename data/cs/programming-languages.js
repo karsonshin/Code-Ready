@@ -11,6 +11,25 @@ OR.cs.push({
     {
       id: "source-to-execution",
       title: "From source code to execution",
+      caption: "A common conceptual pipeline. Language implementations may combine, reorder, or omit stages.",
+      diagram: {
+        title: "From source text to program behavior",
+        nodes: [
+          { id: "source", label: "Source text", kind: "client", detail: { why: "People write code as text according to a language's syntax." } },
+          { id: "tokens", label: "Tokens", kind: "service", detail: { why: "Lexing groups characters into identifiers, keywords, literals, and operators." } },
+          { id: "ast", label: "Syntax tree", kind: "service", detail: { why: "Parsing organizes tokens into a tree that represents the program's structure." } },
+          { id: "checks", label: "Semantic checks", kind: "service", detail: { why: "The implementation checks meaning-related rules such as names and types where applicable." } },
+          { id: "code", label: "Lower or compile", kind: "service", detail: { why: "The program may be transformed into bytecode, intermediate code, or machine code." } },
+          { id: "runtime", label: "Runtime behavior", kind: "external", detail: { why: "A runtime or processor executes the resulting representation; runtime failures can still occur." } }
+        ],
+        edges: [
+          { from: "source", to: "tokens" },
+          { from: "tokens", to: "ast" },
+          { from: "ast", to: "checks" },
+          { from: "checks", to: "code" },
+          { from: "code", to: "runtime" }
+        ]
+      },
       body: `
 Source code is text for people and tools; a processor executes machine instructions. A **language implementation** bridges the two. A simplified pipeline is: source text → tokens → syntax tree → semantic checks → intermediate or machine code → runtime execution. Real languages vary: some compile ahead of time, some interpret bytecode, and many combine approaches.
 

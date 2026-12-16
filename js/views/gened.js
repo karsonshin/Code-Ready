@@ -63,14 +63,26 @@
       '<h1 class="page-title display">' + esc(x.title) + '</h1><p class="page-lede">' + esc(x.blurb) + '</p></div></header>' +
       '<div class="tp-reader">' + OR.learningTools.readingHTML() + '</div>' +
       '<aside class="gened-context"><div><h2>Why this matters</h2><p>' + esc(x.why) + '</p></div><div><h2>An analogy</h2><p>' + esc(x.analogy) + '</p></div></aside>' +
+      (x.diagram ? '<figure class="gened-visual"><div class="gened-diagram"></div>' + (x.caption ? '<figcaption>' + OR.inline(x.caption) + '</figcaption>' : '') + '</figure>' : '') +
       '<div class="tp-body gened-sections">' + x.sections.map(function (s) {
         return '<section class="tp-sec" id="gened-' + esc(s.id) + '"><h2 class="tp-h">' + esc(s.title) + '</h2><div class="prose">' + OR.md(s.body) + '</div></section>';
       }).join('') + (x.questions && x.questions.length ? '<section class="tp-sec"><h2 class="tp-h">Check your understanding</h2><div class="tp-quiz"></div></section>' : '') +
       '<section class="tp-sec gened-connect"><h2 class="tp-h">How it connects to CS</h2><p class="muted">These topics use the same ideas in a technical setting:</p><div class="al-cats">' + (links || '<a class="chip" href="#/concept-map">Explore the concept map</a>') + '</div></section>' +
       OR.learningTools.explainHTML('gened:' + x.id, x.modelAnswer, x.title) + '</div></div>';
-    var root = main.firstChild, unbind = OR.learningTools.bind(root);
+    var root = main.firstChild, unbind = OR.learningTools.bind(root), cleanups = [];
+    if (typeof unbind === 'function') cleanups.push(unbind);
+    if (x.diagram) {
+      var host = OR.$('.gened-diagram', root);
+      try {
+        var diagram = OR.diagram(host, x.diagram);
+        if (diagram && diagram.destroy) cleanups.push(diagram.destroy);
+      } catch (e) {
+        console.error(e);
+        host.innerHTML = '<p class="muted">This diagram could not be displayed: ' + esc(e.message) + '</p>';
+      }
+    }
     if (x.questions && x.questions.length) OR.quiz(OR.$('.tp-quiz', root), { key: 'gened:' + x.id, questions: x.questions });
-    return unbind;
+    return function () { cleanups.forEach(function (f) { f(); }); };
   }
 
   OR.views.gened = {

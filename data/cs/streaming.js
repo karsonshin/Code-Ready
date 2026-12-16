@@ -12,6 +12,23 @@
       {
         id: 'events-queues-logs',
         title: 'Events, logs, and message queue vs log',
+        caption: 'A retained event log lets multiple consumer groups progress independently and replay within the retention window.',
+        diagram: {
+          title: 'One event log, multiple readers',
+          nodes: [
+            { id: 'producer', label: 'Producer', kind: 'client', detail: { why: 'An application publishes an immutable event describing something that happened.' } },
+            { id: 'log', label: 'Partitioned event log', kind: 'queue', detail: { why: 'The broker appends ordered records and retains them according to policy; a reader does not delete a record just by consuming it.' } },
+            { id: 'billing', label: 'Billing group', kind: 'service', detail: { why: 'This consumer group tracks its own offsets and processes events for billing.' } },
+            { id: 'analytics', label: 'Analytics group', kind: 'service', detail: { why: 'A separate consumer group can read the same retained records at its own pace.' } },
+            { id: 'search', label: 'Search indexer', kind: 'service', detail: { why: 'Another subscriber can build a different view, and may replay retained events to rebuild it.' } }
+          ],
+          edges: [
+            { from: 'producer', to: 'log', label: 'append' },
+            { from: 'log', to: 'billing' },
+            { from: 'log', to: 'analytics' },
+            { from: 'log', to: 'search' }
+          ]
+        },
         body: `
 An **event** is a record that something happened, at a point in time: "order 42 was paid at 10:03:17". Events are facts about the past, so they are naturally **immutable**: you do not edit "paid", you append a new event "refunded". [Stream processing](https://en.wikipedia.org/wiki/Stream_processing) means handling events continuously as they arrive instead of collecting them into a daily batch.
 

@@ -10,6 +10,19 @@ OR.cs.push({
     {
       id: "storage-engines",
       title: "Storage engines: pages and B-trees",
+      caption: "A B+ tree routes a lookup through a few page-sized nodes; linked leaves also support efficient range scans.",
+      diagram: {
+        title: "A B+ tree index lookup",
+        nodes: [
+          { id: "root", label: "Root page", kind: "db", detail: { why: "The root holds separator keys that direct a search toward the relevant range." } },
+          { id: "left", label: "Leaf: keys < 50", kind: "db", detail: { why: "This leaf stores sorted key entries and row references in its range." } },
+          { id: "right", label: "Leaf: keys ≥ 50", kind: "db", detail: { why: "Neighboring leaves are linked, so a range scan can continue without returning to the root." } }
+        ],
+        edges: [
+          { from: "root", to: "left", label: "smaller keys" },
+          { from: "root", to: "right", label: "50 or larger" }
+        ]
+      },
       body: `
 A **storage engine** is the part of a database that decides how bytes are laid out on disk and how to find them again. Everything above it (SQL parsing, planning) is a layer on top. The same SQL can run on engines with very different performance, so knowing the engine tells you what is cheap and what is expensive.
 

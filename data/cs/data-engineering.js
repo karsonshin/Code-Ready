@@ -9,6 +9,23 @@
       {
         id: 'de-role',
         title: 'What a data engineer actually does',
+        caption: 'A reliable data product takes raw data through repeatable ingestion and transformation before it reaches analysts or models.',
+        diagram: {
+          title: 'The data engineering path',
+          nodes: [
+            { id: 'sources', label: 'Apps, files, events', kind: 'external', detail: { why: 'Operational databases, partner files, APIs, and event streams are common data sources.' } },
+            { id: 'ingest', label: 'Ingest and land', kind: 'service', detail: { why: 'Capture source data reliably, preserve useful raw records, and track progress so work can resume.' } },
+            { id: 'transform', label: 'Clean and model', kind: 'service', detail: { why: 'Validate, deduplicate, join, and shape the data for defined analytical questions.' } },
+            { id: 'curated', label: 'Trusted tables', kind: 'db', detail: { why: 'Curated data should have documented meaning, quality checks, and clear ownership.' } },
+            { id: 'users', label: 'Reports and models', kind: 'client', detail: { why: 'Analysts, applications, and machine-learning workflows consume the published data.' } }
+          ],
+          edges: [
+            { from: 'sources', to: 'ingest' },
+            { from: 'ingest', to: 'transform' },
+            { from: 'transform', to: 'curated' },
+            { from: 'curated', to: 'users' }
+          ]
+        },
         body: `
 A **data engineer** builds and runs the systems that move data from where it is created to where it is used, and keeps it correct, on time and affordable along the way. The product is not a model or a chart; it is *reliable data*: tables people can trust every morning.
 

@@ -13,6 +13,7 @@ Double-click `index.html` to open it. It works offline from `file://`, with no s
 - **General Education** contains practical foundations in math, statistics, hardware, HCI, physics, digital media/game design, and economics/finance. Each lesson explains why it matters and how it relates to CS.
 - **CS Fundamentals** now includes student-focused lessons on software engineering, languages and compilers, the web platform, cybersecurity, cryptography, blockchain, and distributed systems, alongside operating systems, networking, databases, infrastructure, and AI.
 - **Concept map** is an interactive, zoomable graph connecting curriculum topics, CS tracks, certifications, resume skills, projects, and General Education; completed lessons are highlighted.
+- **Brainrot** is a separate, local-first short-form discovery feed with 74 sourced posts, varied formats, topic filters, saved ideas, quizzes, share links, narration where supported, and optional XP/streak goals. Its likes, follows, interests, learned posts, and reading position persist in the existing backup-friendly state. Quick Learn remains a separate structured study flow.
 - **Explain it back** saves a short learner-written explanation next to a model answer.
 - **Daily Signal** is an offline five-question check-in drawn only from questions and flashcards you have already encountered. An in-progress round survives refresh, and a shareable result code lets two people compare the same day's score without an account or leaderboard server.
 - **Reading view** works offline and saves text-size, line-spacing, and distraction-free preferences on this device.
@@ -20,6 +21,8 @@ Double-click `index.html` to open it. It works offline from `file://`, with no s
 ## Adding content
 
 Content is plain data in classic `<script>` files, because `file://` blocks `fetch()` and ES modules. Add each new file to `index.html` with `<script defer src="...">`, above `js/views/stubs.js`.
+
+Brainrot cards live in `data/brainrot.js` as `OR.brainrotPosts`; each card has a category, format, difficulty, claim type, short explanation, takeaway, original SVG visual key, source references, and a deeper lesson link. The route and interactions are in `js/views/brainrot.js`, with responsive feed styles in `css/brainrot.css`. Add new source entries to the shared source catalog and preserve unique post IDs.
 
 ### Problems: `data/problems.js` (generated)
 
@@ -96,6 +99,8 @@ An optional on-device model (`js/localai.js`, off by default) runs in the browse
 ### A visualizer: `js/viz/<id>.js`
 
 Register `OR.viz[id] = { mount(host, { mark }) { ...; return { destroy } } }`, and build it on `OR.player` (`js/player.js`). Precompute every frame as a snapshot, so stepping back means painting an earlier frame. Each frame's `step` should match a `@name` mark in the template, and `paint` calls `mark(step)` (or `mark(null)`) so the template line lights in sync. The user must be able to edit the input. Escape anything they type with `OR.esc`. Reuse the array classes `.va`, `.va-row`, `.va-cell` (`in`, `ok`, `dup`, `cur`, `gone`, `best`), `.va-ptrs`/`.va-ptr`, `.va-read`, `.va-kv` and `.va-input` from `css/app.css` where they fit. Move things with `transform` and colour transitions, never `width`/`left`/`top`. Put new styles under the visualizer's own class prefix. Expose the frame builder (`frames: frames`) so a check can test it.
+
+CS, certification, skill, and pattern track sections can include an optional `diagram` using the `OR.diagram` schema from `js/diagram.js`, plus a student-facing `caption`. General Education lessons can attach the same fields to a lesson. These diagrams provide selectable, keyboard-accessible node details and are destroyed when leaving the lesson. Algorithm topic pages already use focused interactive visualizers; System Design lessons can combine diagrams with simulations.
 
 ## Checks
 
