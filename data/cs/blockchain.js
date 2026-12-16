@@ -50,6 +50,25 @@ Addresses are not necessarily identities or private. Transactions can be linked 
     {
       id: "transactions",
       title: "Transactions, signatures and the mempool",
+      caption: "An illustrative transaction path. Propagation, mempool policy, consensus, and finality vary by protocol.",
+      diagram: {
+        title: "A blockchain transaction's path",
+        nodes: [
+          { id: "wallet", label: "Wallet signs", kind: "client", detail: { why: "The wallet prepares the intended action and signs it with a private key; the signature proves key control under protocol rules." } },
+          { id: "peers", label: "Peers validate", kind: "service", detail: { why: "Nodes check transaction structure, signature, and protocol rules before relaying it." } },
+          { id: "mempool", label: "Pending transaction", kind: "queue", detail: { why: "A node's mempool contains eligible transactions not yet included in a block; different nodes may have different views." } },
+          { id: "consensus", label: "Consensus selects", kind: "service", detail: { why: "Validators or miners propose and agree on accepted history under the network's consensus assumptions." } },
+          { id: "ledger", label: "Block included", kind: "db", detail: { why: "Inclusion records a state change, but the application's required confirmation or finality level still matters." } },
+          { id: "status", label: "App shows status", kind: "client", detail: { why: "A user interface should distinguish submitted, pending, confirmed, and finalized rather than treating an identifier as success." } }
+        ],
+        edges: [
+          { from: "wallet", to: "peers" },
+          { from: "peers", to: "mempool" },
+          { from: "mempool", to: "consensus" },
+          { from: "consensus", to: "ledger" },
+          { from: "ledger", to: "status" }
+        ]
+      },
       body: `
 A transaction is a signed proposal to change ledger state. A wallet constructs the intended action, adds required fields such as a nonce or fee, and signs it with a private key. Nodes check that the signature and transaction satisfy protocol rules before relaying it. Validators or miners later include eligible transactions in a block.
 

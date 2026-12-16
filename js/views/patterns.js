@@ -36,11 +36,12 @@
       '</tbody></table></div><p class="faint">A rule of thumb, not a law: constants, the language and the number of test cases matter. Two inputs (n and m, or n queries) multiply: n = m = 10⁵ rules out O(n · m). Values up to 10⁹ but n small usually means work on n, not on the values; values small (≤ 10⁶) can mean counting arrays or a sieve.</p></section>';
   }
   function renderPage(main) {
-    var t = OR.patterns[0];
+    var t = OR.patterns[0], cleanup;
     if (!t) {
       main.innerHTML = '<div class="page csf tp"><h1 class="page-title display">Patterns</h1>' + tool() + '<p class="muted">The full playbook is loading in a later update. Meanwhile see the <a href="#/cheatsheets/patterns">pattern cheat sheet</a> and <a href="#/detective">Pattern Detective</a>.</p></div>';
     } else {
       OR.renderTrack(main, t, { href: '#/patterns', home: ['Learn', '#/topics'], n: 1, deck: ['patterns', 'Patterns'], quizKey: 'patterns:' + t.id, top: tool(), extraToc: [['bounds', 'Read the constraints first', 'top']] });
+      cleanup = main.firstChild._diagramCleanup;
     }
     var root = main.firstChild, out = OR.$('#pt-out', root);
     OR.$('#pt-form', root).addEventListener('submit', function (e) {
@@ -52,6 +53,7 @@
       OR.$('.pt-table tr[data-k="' + k + '"]', root).classList.add('is-hit');
       out.innerHTML = 'n ≈ ' + esc(n.toLocaleString('en-US')) + ': aim for <strong>' + esc(BOUNDS[k][1]) + '</strong>. ' + wiki(BOUNDS[k][2]);
     });
+    return cleanup;
   }
   OR.trackCards(OR.patterns, 'patterns');
   OR.views.patterns = { title: function () { return 'Patterns'; }, render: renderPage };

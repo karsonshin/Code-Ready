@@ -10,6 +10,21 @@ OR.cs.push({
     {
       id: "tokens",
       title: "Tokens and the context window",
+      caption: "The model receives token IDs rather than raw words; prompt and generated tokens share the context limit.",
+      diagram: {
+        title: "Text becomes model context",
+        nodes: [
+          { id: "text", label: "Text input", kind: "client", detail: { why: "People write characters and words, but the model processes token IDs." } },
+          { id: "tokenizer", label: "Tokenizer", kind: "service", detail: { why: "A model-specific tokenizer splits text into known chunks such as words, word pieces, punctuation, or bytes." } },
+          { id: "ids", label: "Token IDs", kind: "service", detail: { why: "Each token maps to an integer ID that is supplied to the model." } },
+          { id: "context", label: "Context window", kind: "external", detail: { why: "The input and generated output must fit the model's token limit; the application resends any history it wants considered." } }
+        ],
+        edges: [
+          { from: "text", to: "tokenizer" },
+          { from: "tokenizer", to: "ids" },
+          { from: "ids", to: "context" }
+        ]
+      },
       body: `
 A **large language model (LLM)** is a program that, given some text, predicts what text comes next. It does not read characters or words. It reads **tokens**: chunks of text (whole common words, word pieces, punctuation, sometimes single bytes) chosen by a **tokenizer** whose vocabulary was fixed before training. "unbelievable" might be two or three tokens; a rare name might be five. Each token is mapped to an integer id, and the model only ever sees ids.
 

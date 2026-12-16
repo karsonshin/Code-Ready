@@ -11,6 +11,23 @@ OR.cs.push({
     {
       id: "crypto-goals",
       title: "What cryptography can and cannot promise",
+      caption: "Choose a primitive for the property needed. These are simplified examples; use established, well-reviewed protocols and libraries.",
+      diagram: {
+        title: "Cryptographic tools solve different problems",
+        nodes: [
+          { id: "message", label: "Message", kind: "client", detail: { why: "Begin by stating what needs protection and who the intended participants are." } },
+          { id: "hash", label: "Hash", kind: "service", detail: { why: "A digest can help check integrity when the expected digest is trusted; a plain hash does not authenticate its sender." } },
+          { id: "mac", label: "MAC", kind: "service", detail: { why: "A message authentication code uses a shared secret to detect changes and show that a key holder created the tag." } },
+          { id: "signature", label: "Digital signature", kind: "service", detail: { why: "A private key signs data and a public key verifies the signature; this does not prove a human's intent by itself." } },
+          { id: "aead", label: "Authenticated encryption", kind: "service", detail: { why: "An AEAD construction provides confidentiality and integrity when used with its required key and nonce rules." } }
+        ],
+        edges: [
+          { from: "message", to: "hash", label: "integrity digest" },
+          { from: "message", to: "mac", label: "shared-secret tag" },
+          { from: "message", to: "signature", label: "private-key signature" },
+          { from: "message", to: "aead", label: "confidential + authenticated" }
+        ]
+      },
       body: `
 Cryptography uses mathematical constructions and secret or public keys to provide specific security properties. **Confidentiality** hides content from parties without the right key. **Integrity** detects unauthorized changes. **Authentication** provides evidence about which key or identity is associated with a message. **Non-repudiation** is a legal and operational claim that cannot be established by a signature alone without surrounding processes.
 

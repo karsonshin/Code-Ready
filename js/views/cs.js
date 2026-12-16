@@ -99,8 +99,10 @@
       '<dl class="tp-meta">' + meta.map(function (m) { return '<div><dt>' + esc(m[0]) + '</dt><dd>' + m[1] + '</dd></div>'; }).join('') + '</dl></header>' +
       '<div class="tp-reader">' + OR.learningTools.readingHTML() + '</div>' +
       '<div class="tp-layout"><nav class="tp-toc" aria-label="On this page"><ol>' + toc + '</ol></nav><div class="tp-body">' + (o.top || '') +
-      secs.map(function (s) {
-        return '<section class="tp-sec" id="csf-' + s.id + '" aria-labelledby="csf-h-' + s.id + '"><h2 class="tp-h" id="csf-h-' + s.id + '">' + esc(s.title) + '</h2><div class="prose">' + OR.md(s.body) + '</div>' + codeHTML(s) + '</section>';
+      secs.map(function (s, i) {
+        return '<section class="tp-sec" id="csf-' + s.id + '" aria-labelledby="csf-h-' + s.id + '"><h2 class="tp-h" id="csf-h-' + s.id + '">' + esc(s.title) + '</h2><div class="prose">' + OR.md(s.body) + '</div>' +
+          (s.diagram ? '<figure class="csf-visual"><div class="csf-diagram" data-diagram-index="' + i + '"></div>' + (s.caption ? '<figcaption>' + OR.inline(s.caption) + '</figcaption>' : '') + '</figure>' : '') +
+          codeHTML(s) + '</section>';
       }).join('') + (o.extra || '') +
       (hasQuiz ? '<section class="tp-sec" id="csf-quiz" aria-labelledby="csf-h-quiz"><h2 class="tp-h" id="csf-h-quiz">Mini-quiz</h2><div class="tp-quiz"></div></section>' : '') +
       '<section class="tp-sec" id="csf-cards" aria-labelledby="csf-h-cards"><h2 class="tp-h" id="csf-h-cards">Flashcards</h2><p class="muted">' + OR.plural((t.cards || []).length, 'card') + ' join your spaced-repetition deck under “' + esc(o.deck[1]) + '”.</p><div class="tp-cards">' +
@@ -111,6 +113,23 @@
       '</div></div></div>';
     var root = main.firstChild;
     OR.learningTools.bind(root);
+    var diagramCleanups = [];
+    secs.forEach(function (s, i) {
+      if (!s.diagram) return;
+      var host = OR.$('.csf-diagram[data-diagram-index="' + i + '"]', root);
+      try {
+        var diagram = OR.diagram(host, s.diagram);
+        if (diagram && diagram.destroy) diagramCleanups.push(diagram.destroy);
+      } catch (e) {
+        console.error(e);
+        host.innerHTML = '<p class="muted">This diagram could not be displayed: ' + esc(e.message) + '</p>';
+      }
+    });
+    if (diagramCleanups.length) {
+      root._diagramCleanup = function () {
+        while (diagramCleanups.length) diagramCleanups.pop()();
+      };
+    }
     if (hasQuiz) OR.quiz(OR.$('.tp-quiz', root), { key: o.quizKey, questions: t.quiz });
     root.addEventListener('click', function (e) {
       var a = e.target.closest('.tp-toc a'); if (!a) return;
@@ -126,6 +145,8 @@
   };
   function renderTrack(main, t) {
     OR.renderTrack(main, t, { href: '#/cs/' + t.id, home: ['CS fundamentals', '#/cs'], n: tracks().indexOf(t) + 1, deck: ['cs', 'CS fundamentals'], quizKey: 'cs:' + t.id, completionKey: 'cs:' + t.id });
+    var root = main.firstChild;
+    return root && root._diagramCleanup;
   }
 
   /* ---------- SQL practice ---------- */
@@ -228,7 +249,7 @@
       if (id === 'quick') return renderQuick(main);
       var t = track(id);
       if (!t) { main.innerHTML = '<div class="page empty"><h1 class="empty-title display">No CS track called “' + esc(id) + '”</h1><a class="btn btn-primary" href="#/cs">All CS tracks</a></div>'; return; }
-      renderTrack(main, t);
+      return renderTrack(main, t);
     }
   };
 

@@ -11,6 +11,25 @@ OR.cs.push({
     {
       id: "engineering-lifecycle",
       title: "Software engineering is a lifecycle",
+      caption: "A practical lifecycle from problem framing through maintenance; teams revisit earlier decisions as they learn.",
+      diagram: {
+        title: "Software engineering lifecycle",
+        nodes: [
+          { id: "needs", label: "Understand needs", kind: "client", detail: { why: "Clarify the user, desired outcome, constraints, and how success will be recognized." } },
+          { id: "design", label: "Design a change", kind: "service", detail: { why: "Choose boundaries and a small approach that fits requirements, risk, and existing architecture." } },
+          { id: "build", label: "Implement", kind: "service", detail: { why: "Turn the design into code while keeping the change understandable and reviewable." } },
+          { id: "verify", label: "Test and review", kind: "service", detail: { why: "Check expected behavior and catch regressions before release." } },
+          { id: "release", label: "Release", kind: "service", detail: { why: "Deliver the change using a process that supports safe rollout and recovery." } },
+          { id: "maintain", label: "Observe and maintain", kind: "external", detail: { why: "Use feedback and operational signals to fix issues and guide the next iteration." } }
+        ],
+        edges: [
+          { from: "needs", to: "design" },
+          { from: "design", to: "build" },
+          { from: "build", to: "verify" },
+          { from: "verify", to: "release" },
+          { from: "release", to: "maintain" }
+        ]
+      },
       body: `
 Programming is writing instructions; **software engineering** is the broader practice of building and maintaining a useful system under real constraints. The work includes understanding a problem, deciding what to build, designing interfaces, implementing behavior, testing it, shipping it, observing it, and changing it safely later. A program that works once on a developer's laptop is not necessarily a dependable product.
 

@@ -33,10 +33,39 @@
       ].concat(questions.map(function (q, n) { return { id: 'interview-' + (n + 1), front: q[0], back: q[1] }; }))
     });
   }
-  var stack = sourceSkills.map(adaptSkill);
+  var stack = sourceSkills.map(adaptSkill).map(addSkillDiagram);
   if (OR.resumeStack) OR.skills = stack;
   function skills() { return stack.slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0) || a.title.localeCompare(b.title); }); }
   function skill(id) { return skills().filter(function (s) { return s.id === id; })[0]; }
+  function skillDiagram(s) {
+    var nodes = [{ id: 'skill', label: s.title, kind: 'service', detail: { why: s.definition || s.blurb } }], edges = [];
+    (s.connects || []).forEach(function (id) {
+      var related = sourceSkills.filter(function (x) { return x.id === id; })[0];
+      if (!related) return;
+      var nodeId = 'skill-' + related.id;
+      nodes.push({ id: nodeId, label: related.title, kind: 'service', detail: { why: related.definition || related.blurb || related.title } });
+      edges.push({ from: 'skill', to: nodeId, label: 'connected concept' });
+    });
+    (s.usedIn || []).map(project).filter(Boolean).forEach(function (p) {
+      var nodeId = 'project-' + p.id;
+      nodes.push({ id: nodeId, label: p.title, kind: 'client', detail: { why: p.what || 'A project listed in the resume.' } });
+      edges.push({ from: 'skill', to: nodeId, label: 'project evidence' });
+    });
+    if (nodes.length < 2) return null;
+    return { title: s.title + ' connections', nodes: nodes, edges: edges };
+  }
+  function addSkillDiagram(s) {
+    var diagram = skillDiagram(s);
+    if (!diagram || !s.sections) return s;
+    var sections = s.sections.slice(), index = -1;
+    for (var i = 0; i < sections.length; i++) if (sections[i].id === 'connections') { index = i; break; }
+    if (index < 0) return s;
+    sections[index] = Object.assign({}, sections[index], {
+      caption: 'These links come from the resume’s listed skill relationships and documented project evidence; they are connections, not a required study order.',
+      diagram: diagram
+    });
+    return Object.assign({}, s, { sections: sections });
+  }
   OR.trackCards(skills(), 'skills');
 
   function renderIndex(main) {
@@ -105,6 +134,8 @@
         extra: '<section class="tp-sec" id="csf-links" aria-labelledby="csf-h-links"><h2 class="tp-h" id="csf-h-links">Connections</h2><div class="al-cats">' + (connections.length ? connections.join('') : '<a class="chip" href="#/concept-map">Explore the concept map</a>') + '</div>' +
           (used.length ? '<h3 class="sub-title">Project evidence</h3><div class="al-cats">' + projectLinks + '</div>' : '') + '</section>' +
           (interview ? '<section class="tp-sec" id="csf-interview" aria-labelledby="csf-h-interview"><h2 class="tp-h" id="csf-h-interview">Interview and self-check prompts</h2>' + interview + '</section>' : '') });
+      var root = main.firstChild;
+      return root && root._diagramCleanup;
     }
   };
 

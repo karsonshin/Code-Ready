@@ -77,6 +77,7 @@
       var a = e.target.closest('[data-jump]'); if (!a) return; e.preventDefault();
       var el = OR.$('#csf-' + a.dataset.jump, root); if (el) el.scrollIntoView({ block: 'start', behavior: OR.reducedMotion() ? 'auto' : 'smooth' });
     });
+    return root._diagramCleanup;
   }
 
   /* ---------- Practice exam ---------- */
@@ -167,7 +168,7 @@
       var c = cert(id);
       if (!c) { main.innerHTML = '<div class="page empty"><h1 class="empty-title display">No guide called “' + esc(id) + '”</h1><a class="btn btn-primary" href="#/certs">All certifications</a></div>'; return; }
       if (ctx.params.mode === 'practice') return renderPractice(main, c, ctx);
-      renderGuide(main, c);
+      return renderGuide(main, c);
     }
   };
 
