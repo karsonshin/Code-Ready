@@ -60,7 +60,7 @@
   function renderLesson(main, x) {
     var links = (x.connects || []).map(function (k) { return '<a class="chip" href="' + route(k) + '">' + esc(label(k)) + '</a>'; }).join(' ');
     main.innerHTML = '<div class="page gened gened-lesson"><header class="page-head"><div><p class="eyebrow"><a href="#/general-education">General Education</a> · ' + esc(x.domain) + '</p>' +
-      '<h1 class="page-title display">' + esc(x.title) + '</h1><p class="page-lede">' + esc(x.blurb) + '</p></div></header>' +
+      '<h1 class="page-title display">' + esc(x.title) + '</h1><p class="page-lede">' + esc(x.blurb) + '</p>' + OR.tldrHTML(x.id) + '</div></header>' +
       '<div class="tp-reader">' + OR.learningTools.readingHTML() + '</div>' +
       '<aside class="gened-context"><div><h2>Why this matters</h2><p>' + esc(x.why) + '</p></div><div><h2>An analogy</h2><p>' + esc(x.analogy) + '</p></div></aside>' +
       (x.diagram ? '<figure class="gened-visual"><div class="gened-diagram"></div>' + (x.caption ? '<figcaption>' + OR.inline(x.caption) + '</figcaption>' : '') + '</figure>' : '') +
