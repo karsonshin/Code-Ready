@@ -14,6 +14,13 @@
   var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   var esc = (OR.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); });
   OR.tldrHTML = function (id) { var t = (OR.tldr || {})[id]; return t ? '<p class="tp-tldr"><strong>TL;DR:</strong> ' + OR.esc(t) + '</p>' : ''; };
+  // Extra notes added to a lesson or track (data/plus/*.js). Returns '' when there are none.
+  OR.plusHTML = function (id) {
+    var n = (OR.plus || {})[id] || [];
+    return n.length ? '<section class="tp-sec" id="tp-plus"><h2 class="tp-h">More hints and advice</h2>' + n.map(function (x) {
+      return '<details class="tp-card"><summary>' + OR.inline(x.title) + '</summary><div class="prose">' + OR.md(x.body) + '</div></details>';
+    }).join('') + '</section>' : '';
+  };
   OR.icon = function (name, cls) { return '<svg class="icon ' + (cls || '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>'; };
   OR.$ = function (sel, root) { return (root || document).querySelector(sel); };
   OR.$$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
