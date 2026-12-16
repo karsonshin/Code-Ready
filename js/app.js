@@ -13,6 +13,7 @@
   /* ---------- Utilities ---------- */
   var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   var esc = (OR.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); });
+  OR.tldrHTML = function (id) { var t = (OR.tldr || {})[id]; return t ? '<p class="tp-tldr"><strong>TL;DR:</strong> ' + OR.esc(t) + '</p>' : ''; };
   OR.icon = function (name, cls) { return '<svg class="icon ' + (cls || '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>'; };
   OR.$ = function (sel, root) { return (root || document).querySelector(sel); };
   OR.$$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };

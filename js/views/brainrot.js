@@ -121,9 +121,9 @@
     return '<article class="br-card br-type-' + escapeAttr(post.type) + '" data-br-card data-post-id="' + escapeAttr(post.id) + '" data-index="' + index + '" data-cycle="' + cycle + '" data-category="' + escapeAttr(post.category) + '" tabindex="-1">' +
       visualHTML(post) +
       '<div class="br-card-content"><div class="br-post-meta"><span class="br-format">' + OR.esc(type) + '</span><span class="br-claim">' + OR.esc(post.claim === 'fact' ? 'Fact' : post.claim === 'hypothesis' ? 'Hypothesis' : post.type === 'quiz' ? 'Knowledge check' : 'Mental model') + '</span><span>' + OR.esc(post.difficulty) + '</span><span>' + readSeconds + ' sec read</span></div>' +
-      '<h2>' + OR.esc(post.hook) + '</h2><p class="br-post-body">' + OR.esc(post.body) + '</p>' + content +
+      '<h2>' + OR.esc(post.hook) + '</h2>' + (post.type === 'myth' ? '' : '<p class="br-takeaway"><strong>TL;DR:</strong> ' + OR.esc(post.takeaway) + '</p>') + '<p class="br-post-body">' + OR.esc(post.body) + '</p>' + content +
       '<section class="br-learning-lab"><div><span class="br-lab-label">WHY YOU SHOULD CARE</span><p>' + OR.esc(details) + '</p></div><div><span class="br-lab-label">PICTURE IT</span><p>' + OR.esc(post.example) + '</p></div><div class="br-lab-challenge"><span class="br-lab-label">YOUR TURN</span><p>' + OR.esc(post.challenge) + '</p><details class="br-answer-reveal"><summary>Reveal the reasoning</summary><p>' + OR.esc(post.reveal) + '</p></details></div></section>' +
-      masteryHTML(post) + '<p class="br-takeaway"><strong>Keep this:</strong> ' + OR.esc(post.takeaway) + '</p>' +
+      masteryHTML(post) +
       '<div class="br-byline"><span>' + OR.esc(post.creator || 'Offer Ready') + '</span><span>·</span><span>Sources in the deeper panel</span></div>' +
       '<details class="br-deeper"><summary>Open the rabbit hole ' + OR.icon('chevron-down', 'icon-sm') + '</summary><div class="br-depth-body"><p><strong>Go deeper:</strong> The linked lesson explores edge cases and implementation details that this picture leaves out.</p>' + relatedHTML(post) + '<h3>References and next steps</h3><ul class="br-sources">' + sourceHTML(post) + '</ul></div></details>' +
       '</div><aside class="br-actions" aria-label="Post actions">' +

@@ -138,7 +138,7 @@
 
       main.innerHTML = '<div class="page tp">' +
         '<header class="tp-head"><span class="bib-tag tp-bib">' + String(n).padStart(2, '0') + '</span><div class="tp-headline"><h1 class="page-title display">' + esc(meta.title) + '</h1>' +
-          '<p class="tp-hook">' + OR.inline(t && t.hook ? t.hook : meta.blurb) + '</p></div>' +
+          '<p class="tp-hook">' + OR.inline(t && t.hook ? t.hook : meta.blurb) + '</p>' + OR.tldrHTML(id) + '</div>' +
           '<dl class="tp-meta"><div><dt>Phase</dt><dd><a href="#/topics">' + esc(phase.name) + '</a></dd></div><div><dt>Study time</dt><dd class="num">about ' + meta.hours + ' h</dd></div>' +
           '<div><dt>Interview frequency</dt><dd>' + roiHTML(meta.roi) + '</dd></div><div><dt>Mastery</dt><dd><span class="mbar" data-level="' + lv.id + '"><span style="width:' + Math.round(m.score * 100) + '%"></span></span> ' + lv.label + '</dd></div></dl></header>' +
         '<div class="tp-reader">' + OR.learningTools.readingHTML() + '</div>' +
