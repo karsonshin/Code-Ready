@@ -64,6 +64,23 @@ The [Databricks Certified Data Engineer Associate](https://www.databricks.com/le
       {
         id: 'platform-architecture',
         title: 'Platform architecture: workspace, lakehouse, Delta Lake, Unity Catalog',
+        caption: 'The control plane manages work and metadata; compute runs the code and accesses governed data in cloud storage.',
+        diagram: {
+          title: 'Databricks control plane, compute, governance, and storage',
+          nodes: [
+            { id: 'user', label: 'User / workspace', kind: 'client', detail: { why: 'People author notebooks, configure jobs, and submit work through the workspace.' } },
+            { id: 'control', label: 'Control plane', kind: 'service', detail: { why: 'The control plane hosts workspace services and coordinates jobs; it is distinct from the compute that runs customer workloads.' } },
+            { id: 'compute', label: 'Compute plane', kind: 'service', detail: { why: 'Clusters or serverless compute execute tasks; exact placement depends on the cloud and deployment mode.' } },
+            { id: 'catalog', label: 'Unity Catalog', kind: 'db', detail: { why: 'Governance metadata and policies control discovery and access; Unity Catalog is not the storage location for table data.' } },
+            { id: 'storage', label: 'Cloud object storage', kind: 'storage', detail: { why: 'Lakehouse data lives in cloud storage, commonly as Parquet files with Delta transaction logs.' } }
+          ],
+          edges: [
+            { from: 'user', to: 'control', label: 'author / submit' },
+            { from: 'control', to: 'compute', label: 'schedule work' },
+            { from: 'catalog', to: 'compute', label: 'govern access' },
+            { from: 'compute', to: 'storage', label: 'read / write data' }
+          ]
+        },
         body: `
 Databricks calls itself the **Data Intelligence Platform**. Under the marketing, it is a **lakehouse**: your data sits as open files (mostly Parquet) in cheap cloud object storage (Amazon S3, Azure Data Lake Storage, Google Cloud Storage), and a table layer on top adds what a warehouse gives you: transactions, schemas, permissions and fast SQL. One copy of the data serves ETL, BI dashboards and machine learning.
 

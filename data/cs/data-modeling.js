@@ -9,6 +9,23 @@
       {
         id: 'oltp-olap',
         title: 'OLTP vs OLAP: two different jobs',
+        caption: 'A common architecture separates small, correctness-critical application transactions from large analytical scans.',
+        diagram: {
+          title: 'Operational data flowing to analytics',
+          nodes: [
+            { id: 'app', label: 'Application writes', kind: 'client', detail: { why: 'User actions create small transactions such as placing an order or updating an account.' } },
+            { id: 'oltp', label: 'OLTP database', kind: 'db', detail: { why: 'Normalized tables and transactions support concurrent application reads and writes.' } },
+            { id: 'pipeline', label: 'Load and model', kind: 'service', detail: { why: 'A pipeline copies and transforms data, preserving the history needed for analysis.' } },
+            { id: 'olap', label: 'OLAP warehouse', kind: 'db', detail: { why: 'Column-oriented and dimensional models support broad scans and business aggregates.' } },
+            { id: 'reports', label: 'Analytics', kind: 'client', detail: { why: 'Reports and analysts query the modeled data without competing with live application traffic.' } }
+          ],
+          edges: [
+            { from: 'app', to: 'oltp' },
+            { from: 'oltp', to: 'pipeline' },
+            { from: 'pipeline', to: 'olap' },
+            { from: 'olap', to: 'reports' }
+          ]
+        },
         body: `
 Databases serve two very different workloads, and a model that is great for one is poor for the other.
 

@@ -10,6 +10,23 @@ OR.cs.push({
     {
       id: "models",
       title: "OSI versus TCP/IP",
+      caption: "Encapsulation adds protocol information as data moves down the common stack; real protocol mappings do not always fit the teaching layers exactly.",
+      diagram: {
+        title: "A message is encapsulated for network delivery",
+        nodes: [
+          { id: "http", label: "HTTP message", kind: "client", detail: { why: "An application creates a request or response with protocol-specific meaning." } },
+          { id: "transport", label: "TCP segment", kind: "service", detail: { why: "TCP adds transport information such as ports and provides a reliable ordered byte stream." } },
+          { id: "network", label: "IP packet", kind: "service", detail: { why: "IP carries packets between hosts using network addresses and best-effort delivery." } },
+          { id: "link", label: "Link frame", kind: "service", detail: { why: "A link layer carries the packet across one local network hop." } },
+          { id: "signals", label: "Bits / signals", kind: "external", detail: { why: "The physical medium represents bits using electrical, optical, or radio signals." } }
+        ],
+        edges: [
+          { from: "http", to: "transport", label: "encapsulate" },
+          { from: "transport", to: "network", label: "encapsulate" },
+          { from: "network", to: "link", label: "encapsulate" },
+          { from: "link", to: "signals", label: "transmit" }
+        ]
+      },
       body: `
 Two ways to slice the same stack. **OSI** has seven layers and is a teaching model; **TCP/IP** has four and describes what is actually deployed.
 

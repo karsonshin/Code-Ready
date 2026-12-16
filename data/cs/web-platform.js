@@ -11,6 +11,21 @@ OR.cs.push({
     {
       id: "web-map",
       title: "The web is a client-server system",
+      caption: "Static assets may be served through a CDN; application data usually follows an API path. Not every site uses both paths.",
+      diagram: {
+        title: "Browser, API, and data request paths",
+        nodes: [
+          { id: "browser", label: "Browser", kind: "client", detail: { why: "The browser renders the interface and sends requests; it does not share memory with the server." } },
+          { id: "cdn", label: "Static asset CDN", kind: "cdn", detail: { why: "A content delivery network can serve cached copies of static files near users; it is optional." } },
+          { id: "api", label: "Application API", kind: "service", detail: { why: "The API validates requests, applies business rules, and returns a defined response." } },
+          { id: "database", label: "Database", kind: "db", detail: { why: "A database stores or retrieves application state according to the service's data model." } }
+        ],
+        edges: [
+          { from: "browser", to: "cdn", label: "static files" },
+          { from: "browser", to: "api", label: "HTTP request" },
+          { from: "api", to: "database", label: "data operation" }
+        ]
+      },
       body: `
 A web application usually has a **client** (often a browser), a network connection, and one or more **servers** that provide data or behavior. The browser requests documents, scripts, styles, images, and API responses; it interprets them, renders an interface, and sends user actions back to services. A mobile application can use many of the same HTTP APIs without using a browser.
 

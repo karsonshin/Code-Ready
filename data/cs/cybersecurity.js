@@ -24,6 +24,21 @@ Start with what the system is supposed to protect and what harm a failure could 
     {
       id: "threat-modeling",
       title: "Threat modeling: assets, boundaries and risks",
+      caption: "A simplified trust-boundary view: validate requests and enforce authorization on the server before protected data is accessed.",
+      diagram: {
+        title: "A defensive trust-boundary model",
+        nodes: [
+          { id: "caller", label: "Untrusted caller", kind: "client", detail: { why: "A browser or other client can send unexpected input and must not be trusted to enforce permissions." } },
+          { id: "api", label: "Server boundary", kind: "service", detail: { why: "The server validates request shape and establishes the caller's identity using its authentication rules." } },
+          { id: "policy", label: "Authorization check", kind: "service", detail: { why: "The service checks whether this identity may perform this action on this specific resource." } },
+          { id: "data", label: "Protected data", kind: "db", detail: { why: "Access happens only after the server-side policy permits it; hiding a UI control is not a security check." } }
+        ],
+        edges: [
+          { from: "caller", to: "api", label: "request" },
+          { from: "api", to: "policy", label: "identity + action" },
+          { from: "policy", to: "data", label: "permitted access" }
+        ]
+      },
       body: `
 **Threat modeling** is a structured way to reason about how a system could be harmed and where controls belong. List valuable assets such as accounts, personal records, signing keys, service availability, and business decisions. Identify actors, trust boundaries, data flows, and entry points. Then ask what could go wrong, how likely and costly it is, and which mitigation is proportionate.
 

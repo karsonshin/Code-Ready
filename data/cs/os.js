@@ -10,6 +10,21 @@ OR.cs.push({
     {
       id: "proc-thread",
       title: "Processes versus threads",
+      caption: "Threads in one process share its address space and open files, but each thread has its own execution state and stack.",
+      diagram: {
+        title: "Shared process resources and per-thread state",
+        nodes: [
+          { id: "process", label: "Process", kind: "service", detail: { why: "The operating system gives a process an address space, resources, and identity." } },
+          { id: "shared", label: "Shared heap / files", kind: "db", detail: { why: "Threads in the same process can access shared memory and process resources, so coordination is needed for mutable state." } },
+          { id: "thread-a", label: "Thread A: stack + registers", kind: "client", detail: { why: "Each thread tracks its own call stack, registers, and program counter." } },
+          { id: "thread-b", label: "Thread B: stack + registers", kind: "client", detail: { why: "A sibling thread has separate execution state but can still access the shared heap." } }
+        ],
+        edges: [
+          { from: "process", to: "shared", label: "owns" },
+          { from: "process", to: "thread-a", label: "runs" },
+          { from: "process", to: "thread-b", label: "runs" }
+        ]
+      },
       body: `
 A **process** is a running program with its own virtual address space, open file table and credentials. A **thread** is a unit of execution inside a process: it has its own stack, registers and program counter, but shares the process's heap, globals, code and open files.
 

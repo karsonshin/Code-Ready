@@ -10,6 +10,26 @@ OR.cs.push({
     {
       id: "races",
       title: "Race conditions and critical sections",
+      caption: "Two threads read the same old value and both write 6, so one increment is lost; synchronization must protect the whole read-modify-write.",
+      diagram: {
+        title: "How a lost update happens",
+        nodes: [
+          { id: "initial", label: "Shared count = 5", kind: "db", detail: { why: "Both threads start from the same shared value." } },
+          { id: "read-a", label: "Thread A reads 5", kind: "service", detail: { why: "A reads the current value before either thread has stored its increment." } },
+          { id: "read-b", label: "Thread B reads 5", kind: "service", detail: { why: "B can also read 5 if the operations interleave." } },
+          { id: "write-a", label: "A writes 6", kind: "service", detail: { why: "A computes 5 + 1 and stores 6." } },
+          { id: "write-b", label: "B writes 6", kind: "service", detail: { why: "B also computes 5 + 1 and overwrites 6; the expected final count was 7." } },
+          { id: "result", label: "Final count = 6", kind: "external", detail: { why: "One of the two increments is missing. A mutex or atomic read-modify-write prevents this interleaving." } }
+        ],
+        edges: [
+          { from: "initial", to: "read-a", label: "A" },
+          { from: "initial", to: "read-b", label: "B" },
+          { from: "read-a", to: "write-a", label: "increment" },
+          { from: "read-b", to: "write-b", label: "increment" },
+          { from: "write-a", to: "result" },
+          { from: "write-b", to: "result", label: "last write wins" }
+        ]
+      },
       body: `
 A **race condition** is a bug where the result depends on the timing of operations on shared mutable state. The classic case is a **lost update**: \`count += 1\` is really three steps (read, add, write). Two threads can both read 5, both write 6, and one increment vanishes.
 

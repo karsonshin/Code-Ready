@@ -10,6 +10,23 @@ OR.cs.push({
     {
       id: "acid",
       title: "ACID",
+      caption: "A money transfer illustrates atomicity: commit both changes together, or roll back if the second step fails.",
+      diagram: {
+        title: "An atomic transfer transaction",
+        nodes: [
+          { id: "begin", label: "Begin transfer", kind: "client", detail: { why: "The application groups the related account updates into one transaction." } },
+          { id: "debit", label: "Debit account A", kind: "db", detail: { why: "The first update is not exposed as a completed transfer before the transaction commits." } },
+          { id: "credit", label: "Credit account B", kind: "db", detail: { why: "The matching credit must succeed for the transfer to be complete." } },
+          { id: "commit", label: "Commit both", kind: "service", detail: { why: "Commit makes the transaction’s changes durable according to the database’s configured guarantees." } },
+          { id: "rollback", label: "Roll back", kind: "service", detail: { why: "If an operation fails before commit, rollback prevents a half-transfer." } }
+        ],
+        edges: [
+          { from: "begin", to: "debit" },
+          { from: "debit", to: "credit", label: "if successful" },
+          { from: "credit", to: "commit" },
+          { from: "debit", to: "rollback", label: "if a step fails" }
+        ]
+      },
       body: `
 A **transaction** is a group of operations treated as one unit. ACID names what a transactional database promises:
 
