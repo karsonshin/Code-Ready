@@ -142,6 +142,13 @@
         (t.practice || []).forEach(function (q) { add({ src: 'cs', group: src[1] + ':' + t.id, title: src[2] + t.title, label: 'Practice question', href: href, text: plain(q.q) + ' Answer: ' + plain(q.choices[q.answer]) + '. ' + plain(q.explain), boost: 0.7 }); });
       });
     });
+    // Extra notes from data/plus, attached to a topic or track.
+    Object.keys(OR.plus || {}).forEach(function (id) {
+      var isTopic = !!OR.topicMeta(id);
+      (OR.plus[id] || []).forEach(function (x) {
+        add({ src: 'cs', group: isTopic ? id : 'cs:' + id, title: 'More hints: ' + x.title, label: x.title, href: isTopic ? '#/topic/' + id : '#/cs/' + id, text: plain(x.body), boost: 1.0 });
+      });
+    });
     // Authored Quick Learn bites: their learn cards are short, self-contained explanations.
     (OR.bites || []).forEach(function (b) {
       var txt = (b.cards || []).filter(function (c) { return c.t === 'learn'; }).map(function (c) { return c.title + '. ' + plain(c.body); }).join('\n\n');

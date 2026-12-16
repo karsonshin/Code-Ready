@@ -469,7 +469,8 @@ with sync_playwright() as p:
                 go(pg, hash, sel)
                 if mobile: no_overflow(pg, f"{theme}/{name}")
                 if mobile and name == "brainrot":
-                    ok(pg.evaluate("() => Math.abs(document.querySelector('[data-br-feed]').clientHeight - document.querySelector('.br-card').offsetHeight) <= 2"), f"{theme}/mobile/brainrot: card fills feed viewport")
+                    ok(pg.evaluate("() => document.querySelector('.br-card').offsetHeight >= document.querySelector('[data-br-feed]').clientHeight - 2"), f"{theme}/mobile/brainrot: card at least fills the feed")
+                    ok(pg.evaluate("() => { const c=document.querySelector('.br-card-content'); return getComputedStyle(c).overflowY === 'visible'; }"), f"{theme}/mobile/brainrot: post text has no scroll box of its own")
                     ok(pg.evaluate("() => { const f=document.querySelector('[data-br-feed]'), h=document.querySelector('.br-head'), a=document.querySelector('.br-actions'); return f.getBoundingClientRect().right <= innerWidth + 1 && h.getBoundingClientRect().right <= innerWidth + 1 && a.getBoundingClientRect().right <= f.getBoundingClientRect().right + 1; }"), f"{theme}/mobile/brainrot: header and card actions fit viewport")
                 pg.screenshot(path=os.path.join(OUT, theme, f"{label}-{name}.png"), full_page=True)
             ctx.close()

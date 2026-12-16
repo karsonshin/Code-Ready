@@ -10,7 +10,7 @@
     ['cues', 'Recognition cues'], ['intuition', 'Intuition'], ['breakdown', 'Break it down'], ['think', 'Build the intuition'],
     ['visual', 'See it run'], ['template', 'Template'],
     ['complexity', 'Complexity'], ['variations', 'Variations'], ['worked', 'Worked problems'], ['practice', 'Practice set'],
-    ['drills', 'Drills, with how to solve them'], ['mistakes', 'Common mistakes'], ['quiz', 'Quiz'], ['cards', 'Flashcards'], ['deeper', 'Go deeper'], ['next', 'Before and after']
+    ['drills', 'Drills, with how to solve them'], ['mistakes', 'Common mistakes'], ['plus', 'More hints and advice'], ['quiz', 'Quiz'], ['cards', 'Flashcards'], ['deeper', 'Go deeper'], ['next', 'Before and after']
   ];
   var ROI = { high: [3, 'High'], medium: [2, 'Medium'], low: [1, 'Low'] };
 
@@ -108,6 +108,7 @@
     add('cards', cards.length && '<p class="muted">' + OR.plural(cards.length, 'card') + ' from this topic join your spaced-repetition deck.</p><div class="tp-cards">' +
       cards.map(function (c) { return '<details class="tp-card"><summary>' + OR.inline(c.front) + '</summary><div class="prose">' + OR.md(c.back) + '</div></details>'; }).join('') +
       '</div><a class="btn" href="#/flashcards/' + id + '">' + OR.icon('cards', 'icon-sm') + 'Study these ' + cards.length + ' cards</a>');
+    add('plus', ((OR.plus || {})[id] || []).map(function (x) { return '<details class="tp-card"><summary>' + OR.inline(x.title) + '</summary><div class="prose">' + OR.md(x.body) + '</div></details>'; }).join(''));
     add('deeper', (t.deeper || []).length && '<ul class="deeper">' + t.deeper.filter(function (d) { return /^https?:\/\//.test(d.url); }).map(function (d) {
       return '<li><a href="' + esc(d.url) + '" target="_blank" rel="noopener noreferrer">' + esc(d.title) + OR.icon('external', 'icon-sm') + '</a>' + (d.time ? '<span class="faint">' + esc(d.time) + '</span>' : '') + (d.note ? '<p>' + OR.inline(d.note) + '</p>' : '') + '</li>';
     }).join('') + '</ul>');
@@ -138,7 +139,7 @@
 
       main.innerHTML = '<div class="page tp">' +
         '<header class="tp-head"><span class="bib-tag tp-bib">' + String(n).padStart(2, '0') + '</span><div class="tp-headline"><h1 class="page-title display">' + esc(meta.title) + '</h1>' +
-          '<p class="tp-hook">' + OR.inline(t && t.hook ? t.hook : meta.blurb) + '</p></div>' +
+          '<p class="tp-hook">' + OR.inline(t && t.hook ? t.hook : meta.blurb) + '</p>' + OR.tldrHTML(id) + '</div>' +
           '<dl class="tp-meta"><div><dt>Phase</dt><dd><a href="#/topics">' + esc(phase.name) + '</a></dd></div><div><dt>Study time</dt><dd class="num">about ' + meta.hours + ' h</dd></div>' +
           '<div><dt>Interview frequency</dt><dd>' + roiHTML(meta.roi) + '</dd></div><div><dt>Mastery</dt><dd><span class="mbar" data-level="' + lv.id + '"><span style="width:' + Math.round(m.score * 100) + '%"></span></span> ' + lv.label + '</dd></div></dl></header>' +
         '<div class="tp-reader">' + OR.learningTools.readingHTML() + '</div>' +

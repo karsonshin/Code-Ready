@@ -95,7 +95,7 @@
     var meta = [['Track', '<a href="' + o.home[1] + '">' + esc(o.home[0]) + '</a>'], ['Reading time', '<span class="num">about ' + t.minutes + ' min</span>']].concat(o.meta || []);
     var completionKey = o.completionKey || 'track:' + o.quizKey;
     main.innerHTML = '<div class="page csf tp">' +
-      '<header class="tp-head"><span class="bib-tag tp-bib">' + String(o.n).padStart(2, '0') + '</span><div class="tp-headline"><h1 class="page-title display">' + esc(t.title) + '</h1><p class="tp-hook">' + OR.inline(t.blurb) + '</p></div>' +
+      '<header class="tp-head"><span class="bib-tag tp-bib">' + String(o.n).padStart(2, '0') + '</span><div class="tp-headline"><h1 class="page-title display">' + esc(t.title) + '</h1><p class="tp-hook">' + OR.inline(t.blurb) + '</p>' + OR.tldrHTML(t.id) + '</div>' +
       '<dl class="tp-meta">' + meta.map(function (m) { return '<div><dt>' + esc(m[0]) + '</dt><dd>' + m[1] + '</dd></div>'; }).join('') + '</dl></header>' +
       '<div class="tp-reader">' + OR.learningTools.readingHTML() + '</div>' +
       '<div class="tp-layout"><nav class="tp-toc" aria-label="On this page"><ol>' + toc + '</ol></nav><div class="tp-body">' + (o.top || '') +
@@ -103,7 +103,7 @@
         return '<section class="tp-sec" id="csf-' + s.id + '" aria-labelledby="csf-h-' + s.id + '"><h2 class="tp-h" id="csf-h-' + s.id + '">' + esc(s.title) + '</h2><div class="prose">' + OR.md(s.body) + '</div>' +
           (s.diagram ? '<figure class="csf-visual"><div class="csf-diagram" data-diagram-index="' + i + '"></div>' + (s.caption ? '<figcaption>' + OR.inline(s.caption) + '</figcaption>' : '') + '</figure>' : '') +
           codeHTML(s) + '</section>';
-      }).join('') + (o.extra || '') +
+      }).join('') + (o.extra || '') + OR.plusHTML(t.id) +
       (hasQuiz ? '<section class="tp-sec" id="csf-quiz" aria-labelledby="csf-h-quiz"><h2 class="tp-h" id="csf-h-quiz">Mini-quiz</h2><div class="tp-quiz"></div></section>' : '') +
       '<section class="tp-sec" id="csf-cards" aria-labelledby="csf-h-cards"><h2 class="tp-h" id="csf-h-cards">Flashcards</h2><p class="muted">' + OR.plural((t.cards || []).length, 'card') + ' join your spaced-repetition deck under “' + esc(o.deck[1]) + '”.</p><div class="tp-cards">' +
       (t.cards || []).map(function (c) { return '<details class="tp-card"><summary>' + OR.inline(c.front) + '</summary><div class="prose">' + OR.md(c.back) + '</div></details>'; }).join('') +
