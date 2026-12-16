@@ -69,6 +69,10 @@
     'data-modeling': 'Decide what one row means, then arrange facts and dimensions around it.',
     'streaming': 'Process events as they arrive, handling lateness, order and duplicates.',
     'python-data': 'Use pandas or SQL tools for tables, and write loading code that survives bad input.',
+    'python-language': 'Python’s own tools (generators, decorators, comprehensions, tests) make code shorter and safer.',
+    'competitive-techniques': 'Contest tricks that also speed up interview answers: fast input, number theory, ranges and search.',
+    'classic-structures': 'What lives under the built-in list and string: memory, pointers, arrays and notations.',
+    'advanced-structures': 'Trees, heaps, graphs and files beyond the basics, and when each one is worth it.',
     // Certifications
     'databricks-de-associate': 'Know how to load, clean, schedule and govern data on Databricks; practise until your scores are steady.',
     'dp-700': 'Microsoft Fabric data engineering: ingest, transform, secure, monitor and tune.',
