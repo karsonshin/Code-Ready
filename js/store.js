@@ -41,6 +41,13 @@
       resume: {},
       coverLetters: [],
       resources: {},
+      brainrot: {
+        liked: [], saved: [], hidden: [], followed: [], interests: [], moreTopics: [], lessTopics: [],
+        learned: [], learnedOn: {}, seen: [], quizAnswers: {}, choices: {}, achievements: [],
+        xp: 0, streak: 0, lastLearnDate: '', goal: 5,
+        filters: { tab: 'for-you', category: 'all', difficulty: 'all', tone: 'all' },
+        position: { id: '', index: 0, at: 0 }
+      },
       drafts: {},
       place: null,
       scroll: {},
@@ -77,6 +84,52 @@
       spacing: OR.clamp(Math.round(Number(reading.spacing) || 160), 140, 210)
     };
     out.settings = s;
+    var ib = isObj(data.brainrot) ? data.brainrot : {}, db = d.brainrot;
+    function cleanStrings(value, maxLength) {
+      if (!Array.isArray(value)) return [];
+      var seen = {};
+      return value.filter(function (item) {
+        if (typeof item !== 'string' || !item || item.length > maxLength || seen[item]) return false;
+        seen[item] = true; return true;
+      }).slice(-500);
+    }
+    function cleanMap(value, mode) {
+      var result = {};
+      if (!isObj(value)) return result;
+      Object.keys(value).slice(0, 500).forEach(function (key) {
+        var item = value[key];
+        if (!/^[a-z0-9-]{1,80}$/.test(key)) return;
+        if (mode === 'date' && typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item)) result[key] = item;
+        else if (mode === 'number' && Number.isInteger(item) && item >= 0 && item < 100) result[key] = item;
+      });
+      return result;
+    }
+    var bf = isObj(ib.filters) ? ib.filters : {};
+    var bp = isObj(ib.position) ? ib.position : {};
+    var goal = Number(ib.goal);
+    out.brainrot = {
+      liked: cleanStrings(ib.liked, 80), saved: cleanStrings(ib.saved, 80), hidden: cleanStrings(ib.hidden, 80),
+      followed: cleanStrings(ib.followed, 80), interests: cleanStrings(ib.interests, 80),
+      moreTopics: cleanStrings(ib.moreTopics, 80), lessTopics: cleanStrings(ib.lessTopics, 80),
+      learned: cleanStrings(ib.learned, 80), learnedOn: cleanMap(ib.learnedOn, 'date'),
+      seen: cleanStrings(ib.seen, 80), quizAnswers: cleanMap(ib.quizAnswers, 'number'),
+      choices: cleanMap(ib.choices, 'number'), achievements: cleanStrings(ib.achievements, 80),
+      xp: Number.isInteger(ib.xp) ? OR.clamp(ib.xp, 0, 1000000000) : db.xp,
+      streak: Number.isInteger(ib.streak) ? OR.clamp(ib.streak, 0, 100000) : db.streak,
+      lastLearnDate: typeof ib.lastLearnDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ib.lastLearnDate) ? ib.lastLearnDate : '',
+      goal: [3, 5, 10].indexOf(goal) >= 0 ? goal : db.goal,
+      filters: {
+        tab: ['for-you', 'following', 'discover', 'saved'].indexOf(bf.tab) >= 0 ? bf.tab : db.filters.tab,
+        category: typeof bf.category === 'string' && bf.category.length <= 80 ? bf.category : db.filters.category,
+        difficulty: ['all', 'starter', 'intermediate', 'deep'].indexOf(bf.difficulty) >= 0 ? bf.difficulty : db.filters.difficulty,
+        tone: ['all', 'playful', 'thoughtful'].indexOf(bf.tone) >= 0 ? bf.tone : db.filters.tone
+      },
+      position: {
+        id: typeof bp.id === 'string' && /^[a-z0-9-]{0,80}$/.test(bp.id) ? bp.id : '',
+        index: Number.isInteger(bp.index) ? OR.clamp(bp.index, 0, 1000000) : 0,
+        at: Number.isInteger(bp.at) ? bp.at : 0
+      }
+    };
     // Problem records must carry a known status.
     Object.keys(out.problems).forEach(function (n) {
       var p = out.problems[n];

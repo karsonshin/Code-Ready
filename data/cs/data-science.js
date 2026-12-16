@@ -9,6 +9,19 @@
       {
         id: 'descriptive',
         title: 'Descriptive statistics: center, spread, shape',
+        caption: 'In this lesson’s salary example, one extreme value moves the mean much more than the median.',
+        diagram: {
+          title: 'Why median and mean can tell different stories',
+          nodes: [
+            { id: 'sample', label: '10 salaries; one at 250k', kind: 'client', detail: { why: 'The sample is right-skewed because one value is much larger than the rest.' } },
+            { id: 'mean', label: 'Mean: 80.6k', kind: 'service', detail: { why: 'The mean uses every value, so the 250k salary pulls it upward.' } },
+            { id: 'median', label: 'Median: 62k', kind: 'service', detail: { why: 'The median is based on rank and is less affected by one extreme value.' } }
+          ],
+          edges: [
+            { from: 'sample', to: 'mean', label: 'average' },
+            { from: 'sample', to: 'median', label: 'middle value' }
+          ]
+        },
         body: `
 **Descriptive statistics** summarize a pile of numbers with a few values, so you can talk about the data before modelling it. ([Summary statistics](https://en.wikipedia.org/wiki/Summary_statistics).) Every analytics interview assumes you can pick the right summary and explain why.
 

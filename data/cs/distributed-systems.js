@@ -24,6 +24,21 @@ Start with the user-facing operation and identify which components it depends on
     {
       id: "partial-failure",
       title: "Partial failure: the defining challenge",
+      caption: "One possible failure: a write commits, but its response is lost. A timeout alone cannot tell the caller whether the operation happened.",
+      diagram: {
+        title: "A committed write with an uncertain response",
+        nodes: [
+          { id: "client", label: "Client request", kind: "client", detail: { why: "The caller sends an operation and waits for a response within its deadline." } },
+          { id: "service", label: "Application service", kind: "service", detail: { why: "The service may continue working even if the caller stops waiting." } },
+          { id: "database", label: "Database commits", kind: "db", detail: { why: "The write may already be durable before a connection or response fails." } },
+          { id: "timeout", label: "Response lost / timeout", kind: "external", detail: { why: "The caller knows it did not receive a timely response, not whether the remote operation failed or committed." } }
+        ],
+        edges: [
+          { from: "client", to: "service", label: "request" },
+          { from: "service", to: "database", label: "write" },
+          { from: "database", to: "timeout", label: "reply may be lost" }
+        ]
+      },
       body: `
 In a single process, a crash may stop all work at once. In a distributed system, one service can fail while others continue. A request may reach a server whose response never returns; a database may commit a write just as the client connection drops; a network partition may separate two healthy groups of machines.
 

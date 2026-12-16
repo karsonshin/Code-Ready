@@ -180,7 +180,7 @@
   /* ---------- Navigation model ---------- */
   var NAV = [
     { items: [['today', 'Today', '#/', 'today'], ['plan', 'Plan', '#/plan', 'plan'], ['progress', 'Progress', '#/progress', 'progress']] },
-    { label: 'Learn', items: [['assistant', 'AI tutor', '#/assistant', 'ai'], ['learn', 'Quick Learn', '#/learn', 'zap'], ['topics', 'Topics', '#/topics', 'topics'], ['conceptMap', 'Concept map', '#/concept-map', 'grid'], ['roadmap', 'Roadmap', '#/roadmap', 'roadmap'], ['patterns', 'Patterns', '#/patterns', 'grid'], ['viz', 'Visualizers', '#/viz', 'viz'], ['algorithms', 'Algorithms', '#/algorithms', 'target'], ['tech', 'Tech pulse', '#/tech', 'flag'], ['cheatsheets', 'Cheat sheets', '#/cheatsheets', 'sheet']] },
+    { label: 'Learn', items: [['assistant', 'AI tutor', '#/assistant', 'ai'], ['learn', 'Quick Learn', '#/learn', 'zap'], ['brainrot', 'Brainrot', '#/brainrot', 'bulb'], ['topics', 'Topics', '#/topics', 'topics'], ['conceptMap', 'Concept map', '#/concept-map', 'grid'], ['roadmap', 'Roadmap', '#/roadmap', 'roadmap'], ['patterns', 'Patterns', '#/patterns', 'grid'], ['viz', 'Visualizers', '#/viz', 'viz'], ['algorithms', 'Algorithms', '#/algorithms', 'target'], ['tech', 'Tech pulse', '#/tech', 'flag'], ['cheatsheets', 'Cheat sheets', '#/cheatsheets', 'sheet']] },
     { label: 'Practice', items: [['daily', 'Daily Signal', '#/daily', 'zap'], ['problems', 'Problems', '#/problems', 'problems'], ['detective', 'Pattern Detective', '#/detective', 'detective'], ['review', 'Review queue', '#/review', 'review'], ['flashcards', 'Flashcards', '#/flashcards', 'cards'], ['playground', 'Playground', '#/playground', 'code'], ['mock', 'Mock interview', '#/mock', 'mock']] },
     { label: 'Beyond code', items: [['systemDesign', 'System design', '#/system-design', 'system'], ['behavioral', 'Behavioral', '#/behavioral', 'behavioral'], ['cs', 'CS fundamentals', '#/cs', 'cpu'], ['gened', 'General Education', '#/general-education', 'library'], ['certs', 'Certifications', '#/certs', 'badge'], ['skills', 'My stack', '#/skills', 'layers']] },
     { label: 'Get hired', items: [['resume', 'Resume studio', '#/resume', 'resume'], ['pipeline', 'Pipeline', '#/pipeline', 'columns'], ['career', 'Career & offers', '#/career', 'briefcase'], ['resources', 'Resources', '#/resources', 'library']] }
@@ -255,7 +255,7 @@
     ['/cs', 'cs'], ['/cs/:id', 'cs'],
     ['/certs', 'certs'], ['/certs/:id', 'certs'], ['/certs/:id/:mode', 'certs'], ['/skills', 'skills'], ['/skills/:id', 'skills'],
     ['/projects', 'projects'], ['/projects/:id', 'projects'],
-    ['/learn', 'learn'], ['/learn/:id', 'learn'], ['/learn/:id/:mode', 'learn'], ['/patterns', 'patterns'],
+    ['/learn', 'learn'], ['/learn/:id', 'learn'], ['/learn/:id/:mode', 'learn'], ['/brainrot', 'brainrot'], ['/patterns', 'patterns'],
     ['/career', 'career'], ['/career/:id', 'career'],
     ['/resume', 'resume'], ['/resume/:tab', 'resume'], ['/resume/:tab/:id', 'resume'],
     ['/pipeline', 'pipeline'], ['/resources', 'resources'], ['/settings', 'settings'], ['/wellbeing', 'wellbeing'],

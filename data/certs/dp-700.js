@@ -50,6 +50,23 @@ The audience profile says you should be able to transform data with **SQL, PySpa
       },
       {
         id: 'fabric-foundations', title: 'OneLake, Delta tables, capacities, and lakehouse vs warehouse vs eventhouse',
+        caption: 'A simplified Fabric map: workspaces organize items, OneLake provides a shared data foundation, and each item type has suitable query tools.',
+        diagram: {
+          title: 'Fabric tenant, workspace, items, and data',
+          nodes: [
+            { id: 'tenant', label: 'Tenant', kind: 'external', detail: { why: 'An organization’s Fabric boundary; OneLake is tenant-wide.' } },
+            { id: 'workspace', label: 'Workspace', kind: 'service', detail: { why: 'A collaborative container for Fabric items, assigned to a capacity and configured with roles and settings.' } },
+            { id: 'item', label: 'Fabric item', kind: 'service', detail: { why: 'Items include lakehouses, warehouses, eventhouses, pipelines, notebooks, and other workload objects.' } },
+            { id: 'onelake', label: 'OneLake data', kind: 'storage', detail: { why: 'OneLake is the unified logical data lake; item types still expose different storage and query behavior.' } },
+            { id: 'tools', label: 'Spark · T-SQL · KQL', kind: 'client', detail: { why: 'Choose tools according to the item and task: Spark for lakehouse engineering, T-SQL for relational analytics, and KQL for event-focused analysis.' } }
+          ],
+          edges: [
+            { from: 'tenant', to: 'workspace', label: 'contains' },
+            { from: 'workspace', to: 'item', label: 'organizes' },
+            { from: 'item', to: 'onelake', label: 'stores / references data' },
+            { from: 'onelake', to: 'tools', label: 'access depends on item' }
+          ]
+        },
         body: `
 [OneLake](https://learn.microsoft.com/en-us/fabric/onelake/onelake-overview) is the single, tenant-wide data lake under every Fabric item. It's built on Azure Data Lake Storage (ADLS) Gen2, so tools that speak the ADLS API can read it. The path runs tenant, then workspace, then item, then folders. A lakehouse has two top folders:
 

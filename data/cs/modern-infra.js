@@ -10,6 +10,23 @@ OR.cs.push({
     {
       id: "containers",
       title: "Containers: namespaces, cgroups and layers",
+      caption: "An image packages user-space files; a container runs as a process with isolation and limits while sharing the host kernel.",
+      diagram: {
+        title: "From container image to running process",
+        nodes: [
+          { id: "dockerfile", label: "Dockerfile", kind: "client", detail: { why: "Build instructions describe the base image, dependencies, files, user, and startup command." } },
+          { id: "image", label: "Layered image", kind: "storage", detail: { why: "Read-only filesystem layers are packaged and can be reused by images that share them." } },
+          { id: "registry", label: "Image registry", kind: "external", detail: { why: "A registry stores and distributes image content, ideally addressed by an immutable digest for releases." } },
+          { id: "process", label: "Container process", kind: "service", detail: { why: "The runtime starts an ordinary host process with namespaces for visibility and cgroups for resource limits." } },
+          { id: "kernel", label: "Shared host kernel", kind: "external", detail: { why: "Unlike a virtual machine, a container does not boot its own kernel." } }
+        ],
+        edges: [
+          { from: "dockerfile", to: "image", label: "build" },
+          { from: "image", to: "registry", label: "publish" },
+          { from: "registry", to: "process", label: "pull and run" },
+          { from: "process", to: "kernel", label: "system calls" }
+        ]
+      },
       body: `
 A **container** is an ordinary process (or group of processes) on a shared Linux kernel, started with a restricted view of the machine. It is not a small virtual machine: there is no second kernel. A **virtual machine** (VM) emulates hardware and runs its own kernel, so it is heavier but isolates more strongly.
 

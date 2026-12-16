@@ -11,6 +11,8 @@
 
 .csf .tp-sec > .prose { max-width: var(--measure); }
 .csf .md-code { overflow-x: auto; }
+.csf-visual, .gened-visual { margin: var(--s-5) 0 0; min-width: 0; }
+.csf-visual figcaption, .gened-visual figcaption { margin-top: var(--s-3); color: var(--ink-2); font-size: var(--text-sm); max-width: var(--measure); }
 
 .csf-tally { color: var(--ink-2); font-size: var(--text-sm); }
 .csf-exs { display: grid; gap: var(--s-8); margin-top: var(--s-6); }
