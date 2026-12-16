@@ -7,35 +7,6 @@
     experiment: 'Visual experiment', compare: 'Quick comparison', quiz: 'Guess before reveal',
     rabbit: 'Rabbit hole', meme: 'Meme learning', minute: 'One-minute university', choice: 'Choose your path'
   };
-  var VISUALS = {
-    network: '<path d="M22 56 52 24 83 56 113 28 144 58 174 31 208 55"/><circle cx="22" cy="56" r="7"/><circle cx="52" cy="24" r="7"/><circle cx="83" cy="56" r="7"/><circle cx="113" cy="28" r="7"/><circle cx="144" cy="58" r="7"/><circle cx="174" cy="31" r="7"/><circle cx="208" cy="55" r="7"/>',
-    nodes: '<path d="M42 70 82 35 128 70 177 31M42 70l44 38 42-38 49 34"/><circle cx="42" cy="70" r="13"/><circle cx="82" cy="35" r="11"/><circle cx="128" cy="70" r="15"/><circle cx="177" cy="31" r="10"/><circle cx="86" cy="108" r="10"/><circle cx="177" cy="104" r="12"/>',
-    lock: '<rect x="57" y="58" width="118" height="76" rx="14"/><path d="M81 58V44a35 35 0 0 1 70 0v14M116 88v20"/><circle cx="116" cy="86" r="7"/>',
-    table: '<path d="M34 30h164v108H34zM34 59h164M34 88h164M86 30v108M142 30v108"/><path d="M49 45h22M101 74h25M153 103h28"/>',
-    layers: '<path d="m116 24 82 38-82 40-82-40zM34 82l82 40 82-40M34 104l82 40 82-40"/><path d="m94 57 22 11 22-11"/>',
-    queue: '<path d="M30 43h156M30 82h156M30 121h156"/><rect x="40" y="28" width="43" height="29" rx="7"/><rect x="93" y="67" width="43" height="29" rx="7"/><rect x="145" y="106" width="43" height="29" rx="7"/>',
-    tree: '<path d="M116 33v35M116 68 70 106M116 68l47 38M70 106v24M163 106v24"/><rect x="88" y="18" width="56" height="30" rx="8"/><rect x="43" y="105" width="54" height="30" rx="8"/><rect x="136" y="105" width="54" height="30" rx="8"/>',
-    cycle: '<path d="M177 51a68 68 0 0 0-112-15L48 54M48 54V28M48 54h26M55 105a68 68 0 0 0 112 15l17-18M184 102v26M184 102h-26"/><path d="M116 54v29l22 13"/>',
-    chart: '<path d="M31 134h174M44 120l39-38 31 20 57-62"/><path d="M151 40h20v20"/><circle cx="83" cy="82" r="5"/><circle cx="114" cy="102" r="5"/>',
-    grid: '<rect x="41" y="28" width="53" height="46" rx="8"/><rect x="139" y="28" width="53" height="46" rx="8"/><rect x="41" y="100" width="53" height="46" rx="8"/><rect x="139" y="100" width="53" height="46" rx="8"/><path d="M94 51h45M67 74v26M165 74v26M94 123h45"/>',
-    branch: '<path d="M55 44v72M55 69h72a27 27 0 0 0 27-27M55 91h69a27 27 0 0 1 27 27"/><circle cx="55" cy="39" r="10"/><circle cx="55" cy="121" r="10"/><circle cx="160" cy="37" r="10"/><circle cx="160" cy="123" r="10"/>',
-    pipeline: '<rect x="25" y="53" width="46" height="50" rx="9"/><rect x="88" y="53" width="46" height="50" rx="9"/><rect x="151" y="53" width="46" height="50" rx="9"/><path d="M71 78h17M134 78h17"/><path d="m81 71 8 7-8 7m63-14 8 7-8 7"/>',
-    blocks: '<rect x="38" y="42" width="60" height="34" rx="8"/><rect x="124" y="42" width="60" height="34" rx="8"/><rect x="81" y="102" width="60" height="34" rx="8"/><path d="M98 59h26M68 76l32 26m48-26-32 26"/>',
-    search: '<circle cx="94" cy="78" r="43"/><path d="m125 109 40 35M77 78h34M94 61v34"/><path d="M53 34h25M53 122h25"/>',
-    graph: '<path d="M48 117V72h47V38h58v38h37v41h-48v-27H96v27z"/><circle cx="48" cy="117" r="8"/><circle cx="48" cy="72" r="8"/><circle cx="95" cy="72" r="8"/><circle cx="95" cy="38" r="8"/><circle cx="153" cy="38" r="8"/><circle cx="153" cy="76" r="8"/><circle cx="190" cy="76" r="8"/><circle cx="190" cy="117" r="8"/>',
-    stack: '<path d="M116 28v91M116 60 69 98M116 78l49 38"/><rect x="76" y="20" width="80" height="34" rx="8"/><rect x="35" y="96" width="68" height="34" rx="8"/><rect x="132" y="116" width="68" height="34" rx="8"/>',
-    tokens: '<rect x="27" y="47" width="49" height="41" rx="10"/><rect x="89" y="47" width="49" height="41" rx="10"/><rect x="151" y="47" width="49" height="41" rx="10"/><path d="M77 68h12m49 0h12M37 111h151M61 111l9 9m-9-9 9-9"/>',
-    calendar: '<rect x="39" y="36" width="154" height="108" rx="12"/><path d="M39 66h154M75 26v21M157 26v21"/><path d="M69 91h17M110 91h17M151 91h17M69 117h17M110 117h17"/>',
-    brain: '<path d="M112 40a25 25 0 0 0-46 13 27 27 0 0 0-7 51 24 24 0 0 0 40 27l13-10zM120 40a25 25 0 0 1 46 13 27 27 0 0 1 7 51 24 24 0 0 1-40 27l-13-10zM116 40v81"/><path d="M82 61v15m-18 17 18 2m39-34 20 10m21 19-17 5m-61 25-2-17m56 17 5-18"/>',
-    wing: '<path d="M30 106c54-45 109-63 177-68-38 39-77 66-131 87l-46-19z"/><path d="M40 107 183 46M88 122l30-43M136 94l18-29"/><path d="M35 134h170"/>',
-    wave: '<path d="M24 84h24l13-39 24 78 24-78 24 78 24-78 13 39h29"/><path d="M29 135h174"/>',
-    battery: '<rect x="54" y="42" width="118" height="92" rx="12"/><path d="M172 69h16v38h-16M82 69v38m24-38v38m24-38v38"/><path d="m114 51-16 38h21l-10 34 31-48h-22l12-24z"/>',
-    clock: '<circle cx="116" cy="84" r="57"/><path d="M116 49v37l27 17"/><path d="M92 20h48"/>',
-    orbit: '<circle cx="116" cy="84" r="13"/><ellipse cx="116" cy="84" rx="86" ry="33"/><ellipse cx="116" cy="84" rx="86" ry="33" transform="rotate(58 116 84)"/><circle cx="189" cy="61" r="7"/>',
-    choice: '<path d="M116 29v34M116 63 67 104M116 63l49 41"/><rect x="75" y="19" width="82" height="38" rx="10"/><rect x="28" y="103" width="78" height="38" rx="10"/><rect x="127" y="103" width="78" height="38" rx="10"/>',
-    lab: '<path d="M91 28h50M103 28v43l-40 61a10 10 0 0 0 8 15h90a10 10 0 0 0 8-15l-40-61V28"/><path d="M80 111h73M93 93h46"/>',
-    contrast: '<circle cx="116" cy="84" r="57"/><path d="M116 27a57 57 0 0 0 0 114z"/>'
-  };
   var CATEGORY_WHY = {
     Technology: 'Connect the moving parts and ask where delay, failure, or trust boundaries can appear.',
     Cybersecurity: 'Use this mental model to reason about what is protected, what is not, and which assumptions matter.',
@@ -90,9 +61,32 @@
     html += '<li><a href="#/learn">Continue in Quick Learn ' + OR.icon('arrow-right', 'icon-sm') + '</a></li>';
     return html || '<li>Explore this idea in Quick Learn.</li>';
   }
+  function graphicSVG(kind) {
+    var lines = {
+      flow: '<path d="M24 75h272m-12-9 12 9-12 9"/>',
+      lookup: '<path d="M28 75h264m-12-9 12 9-12 9M65 45v60m95-60v60m95-60v60"/>',
+      compare: '<path d="M160 24v102M54 75h212M54 75l9-7m-9 7 9 7m203-7-9-7m9 7-9 7"/>',
+      cycle: '<path d="M97 30a54 54 0 0 1 77 0m7 7-7-7 9-5M223 68a54 54 0 0 1-28 68m-8-3 8 3-1-9M125 135a54 54 0 0 1-45-24m0-9 0 9 9-2M63 76a54 54 0 0 1 25-41m9 1-9-1 2 9"/>',
+      layers: '<path d="M160 14v122m-7-8 7 8 7-8m-7-26 7 8 7-8m-7-26 7 8 7-8m-7-26 7 8 7-8"/>',
+      plot: '<path d="M40 24v102h250M55 108l58-25 55 11 76-57 34 8"/><circle cx="55" cy="108" r="4"/><circle cx="113" cy="83" r="4"/><circle cx="168" cy="94" r="4"/><circle cx="244" cy="37" r="4"/>',
+      tree: '<path d="M160 34v32M160 66 66 112m94-46 94 46m-188 0v19m94-19v19m94-19v19"/>',
+      network: '<path d="m60 48 94 28 103-31M60 48l19 69 75-41 56 48 47-79m-178 72 16 21 115-14"/>',
+      matrix: '<path d="M64 34v82m96-82v82m96-82v82M38 61h244M38 89h244"/>'
+    };
+    return '<svg class="br-graphic-lines" viewBox="0 0 320 150" preserveAspectRatio="none" aria-hidden="true" focusable="false"><g>' + (lines[kind] || lines.flow) + '</g></svg>';
+  }
   function visualHTML(post) {
-    var mark = VISUALS[post.visual] || VISUALS.nodes;
-    return '<svg class="br-visual" viewBox="0 0 232 168" role="img" aria-label="Illustration for ' + escapeAttr(post.hook) + '" focusable="false"><g>' + mark + '</g></svg>';
+    var graphic = post.graphic;
+    if (!graphic || !Array.isArray(graphic.nodes) || !graphic.nodes.length) throw new Error('Brainrot post is missing its custom graphic: ' + post.id);
+    var kind = /^(flow|lookup|compare|cycle|layers|plot|tree|network|matrix)$/.test(graphic.kind) ? graphic.kind : 'flow';
+    var nodes = graphic.nodes.map(function (node, index) {
+      return '<button type="button" class="br-graphic-node' + (index === 0 ? ' is-active' : '') + '" data-br-action="graphic-step" data-post="' + escapeAttr(post.id) + '" data-step="' + index + '" aria-pressed="' + (index === 0) + '"><span>' + String(index + 1).padStart(2, '0') + '</span><strong>' + OR.esc(node.label) + '</strong></button>';
+    }).join('');
+    return '<figure class="br-card-art br-graphic br-graphic-' + kind + '" data-br-graphic data-post="' + escapeAttr(post.id) + '">' +
+      '<figcaption class="br-graphic-heading"><span>INTERACTIVE MODEL · SELECT A NODE</span><strong>' + OR.esc(graphic.title) + '</strong></figcaption>' +
+      '<div class="br-diagram" data-layout="' + kind + '">' + graphicSVG(kind) + '<div class="br-graphic-nodes">' + nodes + '</div></div>' +
+      '<div class="br-graphic-foot"><p data-br-graphic-detail aria-live="polite">' + OR.esc(graphic.nodes[0].note) + '</p><div class="br-graphic-controls"><span data-br-graphic-progress>Step 1 / ' + graphic.nodes.length + '</span><button type="button" class="br-graphic-next" data-br-action="graphic-next" data-post="' + escapeAttr(post.id) + '" aria-label="Advance the diagram">Next: ' + OR.esc(graphic.nodes[1] ? graphic.nodes[1].label : 'Start again') + ' →</button></div></div>' +
+      '</figure>';
   }
   function quizHTML(post) {
     if (!post.quiz) return '';
@@ -115,7 +109,9 @@
   function postHTML(post, index, cycle) {
     var b = state(), liked = contains(b.liked, post.id), saved = contains(b.saved, post.id), learned = contains(b.learned, post.id);
     var following = contains(b.followed, post.category), canSpeak = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
-    var type = TYPE_LABELS[post.type] || 'Quick idea', details = CATEGORY_WHY[post.category] || CATEGORY_WHY.Technology;
+    var type = TYPE_LABELS[post.type] || 'Quick idea', details = post.why || CATEGORY_WHY[post.category] || CATEGORY_WHY.Technology;
+    var readingText = [post.body, post.why, post.example, post.challenge, post.reveal].join(' ');
+    var readSeconds = Math.max(30, Math.ceil(readingText.split(/\s+/).length / 3));
     var content = post.type === 'myth'
       ? '<div class="br-myth"><span><small>Fast take</small>' + OR.esc(post.hook) + '</span><span><small>More accurate</small>' + OR.esc(post.takeaway) + '</span></div>'
       : '';
@@ -123,12 +119,13 @@
     if (post.quiz) content += quizHTML(post);
     if (post.choices) content += choiceHTML(post);
     return '<article class="br-card br-type-' + escapeAttr(post.type) + '" data-br-card data-post-id="' + escapeAttr(post.id) + '" data-index="' + index + '" data-cycle="' + cycle + '" data-category="' + escapeAttr(post.category) + '" tabindex="-1">' +
-      '<div class="br-card-art" aria-hidden="true"><span class="br-art-index">' + String(index + 1).padStart(2, '0') + '</span><span class="br-art-category">' + OR.esc(post.category) + '</span>' + visualHTML(post) + '<span class="br-art-word">' + OR.esc(post.visual.replace(/-/g, ' ')) + '</span></div>' +
-      '<div class="br-card-content"><div class="br-post-meta"><span class="br-format">' + OR.esc(type) + '</span><span class="br-claim">' + OR.esc(post.claim === 'fact' ? 'Fact' : post.claim === 'hypothesis' ? 'Hypothesis' : post.type === 'quiz' ? 'Knowledge check' : 'Mental model') + '</span><span>' + OR.esc(post.difficulty) + '</span><span>' + Math.max(10, Math.min(45, post.readSeconds || 20)) + ' sec</span></div>' +
+      visualHTML(post) +
+      '<div class="br-card-content"><div class="br-post-meta"><span class="br-format">' + OR.esc(type) + '</span><span class="br-claim">' + OR.esc(post.claim === 'fact' ? 'Fact' : post.claim === 'hypothesis' ? 'Hypothesis' : post.type === 'quiz' ? 'Knowledge check' : 'Mental model') + '</span><span>' + OR.esc(post.difficulty) + '</span><span>' + readSeconds + ' sec read</span></div>' +
       '<h2>' + OR.esc(post.hook) + '</h2><p class="br-post-body">' + OR.esc(post.body) + '</p>' + content +
+      '<section class="br-learning-lab"><div><span class="br-lab-label">WHY YOU SHOULD CARE</span><p>' + OR.esc(details) + '</p></div><div><span class="br-lab-label">PICTURE IT</span><p>' + OR.esc(post.example) + '</p></div><div class="br-lab-challenge"><span class="br-lab-label">YOUR TURN</span><p>' + OR.esc(post.challenge) + '</p><details class="br-answer-reveal"><summary>Reveal the reasoning</summary><p>' + OR.esc(post.reveal) + '</p></details></div></section>' +
       masteryHTML(post) + '<p class="br-takeaway"><strong>Keep this:</strong> ' + OR.esc(post.takeaway) + '</p>' +
       '<div class="br-byline"><span>' + OR.esc(post.creator || 'Offer Ready') + '</span><span>·</span><span>Sources in the deeper panel</span></div>' +
-      '<details class="br-deeper"><summary>Open the rabbit hole ' + OR.icon('chevron-down', 'icon-sm') + '</summary><div class="br-depth-body"><p><strong>Why it matters:</strong> ' + OR.esc(details) + '</p><p><strong>Try this:</strong> Explain the idea in your own words, then check whether the assumptions still hold in a real example.</p>' + relatedHTML(post) + '<h3>References and next steps</h3><ul class="br-sources">' + sourceHTML(post) + '</ul></div></details>' +
+      '<details class="br-deeper"><summary>Open the rabbit hole ' + OR.icon('chevron-down', 'icon-sm') + '</summary><div class="br-depth-body"><p><strong>Go deeper:</strong> The linked lesson explores edge cases and implementation details that this picture leaves out.</p>' + relatedHTML(post) + '<h3>References and next steps</h3><ul class="br-sources">' + sourceHTML(post) + '</ul></div></details>' +
       '</div><aside class="br-actions" aria-label="Post actions">' +
       '<button type="button" class="br-action' + (liked ? ' is-active' : '') + '" data-br-action="like" data-post="' + escapeAttr(post.id) + '" aria-pressed="' + liked + '" aria-label="' + (liked ? 'Unlike' : 'Like') + '"><span class="br-action-icon">♥</span><span>' + (liked ? 'Liked' : 'Like') + '</span></button>' +
       '<button type="button" class="br-action' + (saved ? ' is-active' : '') + '" data-br-action="save" data-post="' + escapeAttr(post.id) + '" aria-pressed="' + saved + '" aria-label="' + (saved ? 'Remove saved post' : 'Save post') + '">' + OR.icon('library') + '<span>' + (saved ? 'Saved' : 'Save') + '</span></button>' +
@@ -463,6 +460,23 @@
         panel.outerHTML = choiceHTML(post);
       }
     }
+    function selectGraphicStep(button, index) {
+      var figure = button.closest('[data-br-graphic]');
+      var post = figure && OR.brainrotPosts.filter(function (item) { return item.id === figure.dataset.post; })[0];
+      if (!post || !post.graphic.nodes[index]) return;
+      var nodes = figure.querySelectorAll('.br-graphic-node');
+      nodes.forEach(function (node, nodeIndex) {
+        var active = nodeIndex === index;
+        node.classList.toggle('is-active', active);
+        node.setAttribute('aria-pressed', active);
+      });
+      figure.querySelector('[data-br-graphic-detail]').textContent = post.graphic.nodes[index].note;
+      figure.querySelector('[data-br-graphic-progress]').textContent = 'Step ' + (index + 1) + ' / ' + nodes.length;
+      var next = figure.querySelector('.br-graphic-next');
+      var nextIndex = index + 1 < nodes.length ? index + 1 : 0;
+      next.textContent = (index + 1 < nodes.length ? 'Next: ' + post.graphic.nodes[nextIndex].label : 'Start again') + ' →';
+      next.setAttribute('aria-label', index + 1 < nodes.length ? 'Go to diagram step ' + (nextIndex + 1) : 'Restart the diagram');
+    }
     function act(button) {
       var action = button.dataset.brAction, postId = button.dataset.post;
       var post = postId && OR.brainrotPosts.filter(function (item) { return item.id === postId; })[0];
@@ -472,6 +486,13 @@
       else if (action === 'share' && post) share(post);
       else if (action === 'quiz' && post) answerQuiz(postId, Number(button.dataset.choice));
       else if (action === 'path' && post) choosePath(postId, Number(button.dataset.choice));
+      else if (action === 'graphic-step' && post) selectGraphicStep(button, Number(button.dataset.step));
+      else if (action === 'graphic-next' && post) {
+        var figure = button.closest('[data-br-graphic]');
+        var active = figure && figure.querySelector('.br-graphic-node.is-active');
+        var nodes = figure && figure.querySelectorAll('.br-graphic-node');
+        if (nodes && nodes.length) selectGraphicStep(button, (Number(active && active.dataset.step) + 1) % nodes.length);
+      }
       else if (action === 'follow') {
         var category = button.dataset.category;
         update(function (b) {
