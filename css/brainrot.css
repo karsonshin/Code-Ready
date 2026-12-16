@@ -167,69 +167,56 @@ body[data-view="brainrot"] .rail { height: 100vh; height: 100dvh; }
 .br-empty h2 { font-size: var(--text-lg); }
 .br-empty p { margin: 5px 0 12px; color: var(--ink-2); font-size: var(--text-sm); }
 
+.br-filter-toggle { display: none; }
 @media (max-width: 760px) {
-  .br-head { padding: 8px 12px 7px; }
-  .br-eyebrow { font-size: 8px; }
-  .br-head h1 { font-size: 26px; }
-  .br-subtitle { max-width: 235px; font-size: 11px; line-height: 1.25; }
-  .br-ql-link { min-height: 40px; padding: 0 9px; font-size: 11px; }
-  .br-insights { flex-wrap: nowrap; gap: 5px 11px; margin-top: 7px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; font-size: 10px; }
-  .br-insights::-webkit-scrollbar, .br-selects::-webkit-scrollbar { display: none; }
-  .br-insights strong { font-size: 12px; }
-  .br-goal { flex: none; white-space: nowrap; }
-  .br-goal .select { min-height: 28px; }
+  /* Phones: one column, the card grows with its text (the feed scrolls, never a box inside a card). */
+  .br-head { padding: 8px 12px; }
+  .br-eyebrow, .br-subtitle { display: none; }
+  .br-head h1 { font-size: 24px; }
+  .br-head-title { gap: 8px; }
+  .br-head-title > div { flex: 1; }
+  .br-filter-toggle { display: inline-flex; }
+  .br-ql-link, .br-filter-toggle { min-height: 40px; padding: 0 10px; font-size: 13px; }
+  .br-page:not(.br-open) .br-insights, .br-page:not(.br-open) .br-selects, .br-page:not(.br-open) .br-interests { display: none; }
+  .br-insights { gap: 8px 14px; margin-top: 8px; font-size: 13px; }
+  .br-insights strong { font-size: 15px; }
   .br-progress-track { margin-top: 6px; }
-  .br-controls { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 5px; margin-top: 7px; }
-  .br-tabs { width: 100%; max-width: 100%; justify-content: space-between; overflow-x: auto; }
-  .br-tabs button { flex: none; min-height: 28px; padding: 3px 9px; font-size: 10px; }
-  .br-selects { flex-wrap: wrap; gap: 7px; width: 100%; }
-  .br-selects label { flex: none; gap: 3px; font-size: 9px; white-space: nowrap; }
-  .br-selects .select { min-height: 30px; max-width: 130px; padding-left: 7px; font-size: 11px; }
-  .br-interests { align-self: center; justify-self: start; margin-left: 0; }
-  .br-card { grid-template-columns: minmax(0, 1fr) 52px; grid-template-rows: minmax(230px, 44%) minmax(0, 1fr); grid-template-areas: "art actions" "content actions"; gap: 7px; padding: 9px 10px calc(9px + env(safe-area-inset-bottom)); }
-  .br-card-art { grid-area: art; gap: 7px; padding: 12px; border-radius: 18px; }
-  .br-graphic-heading { gap: 4px; }
-  .br-graphic-heading > span { font-size: 7px; }
-  .br-graphic-heading > strong { font-size: 15px; }
-  .br-diagram { min-height: 82px; }
-  .br-graphic-nodes { gap: 5px; }
-  .br-diagram[data-layout="layers"] .br-graphic-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
-  .br-graphic-node { min-height: 35px; gap: 3px; padding: 5px 6px; border-radius: 8px; }
-  .br-graphic-node > span { font-size: 7px; }
-  .br-graphic-node > strong { font-size: 9px; }
-  .br-graphic-foot { gap: 5px; }
-  .br-graphic-foot > p { min-height: 27px; font-size: 9px; }
-  .br-graphic-controls > span { font-size: 8px; }
-  .br-graphic-next { min-height: 28px; padding: 4px 8px; font-size: 9px; }
-  .br-card-content { grid-area: content; padding: 5px 3px 8px 0; }
-  .br-post-meta { gap: 4px; font-size: 8px; }
-  .br-post-meta > span { padding: 3px 6px; }
-  .br-card-content h2 { margin: 8px 0 6px; font-size: clamp(19px, 5.2vw, 27px); }
-  .br-post-body { font-size: 13px; line-height: 1.48; }
-  .br-learning-lab { gap: 7px; margin-top: 10px; }
-  .br-learning-lab > div { padding: 8px 9px; }
-  .br-learning-lab p { font-size: 12px; }
-  .br-lab-label { font-size: 8px; }
-  .br-takeaway { margin-top: 8px; padding: 7px 9px; font-size: 11px; }
-  .br-topic-mastery { margin-top: 7px; }
-  .br-byline { margin-top: 6px; font-size: 9px; }
-  .br-actions { grid-area: actions; gap: 7px; }
-  .br-action { min-width: 48px; min-height: 46px; font-size: 8px; }
-  .br-action .icon { width: 19px; height: 19px; }
-  .br-more-actions summary { width: 38px; height: 38px; }
-  .br-more-actions > div { right: 42px; width: 166px; }
-  .br-myth { gap: 5px; margin-top: 7px; }
-  .br-myth span { padding: 7px; font-size: 10px; }
-  .br-quiz { margin-top: 8px; padding: 8px; }
-  .br-quiz-options { gap: 5px; margin-top: 6px; }
-  .br-quiz-option { min-height: 40px; padding: 6px; font-size: 10px; }
-  .br-depth-body { font-size: 11px; }
+  .br-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+  .br-tabs { width: 100%; justify-content: space-between; }
+  .br-tabs button { min-height: 36px; padding: 4px 10px; font-size: 13px; }
+  .br-selects label { font-size: 13px; }
+  .br-selects .select { min-height: 40px; max-width: 150px; font-size: 16px; }
+  .br-interests { justify-self: start; margin-left: 0; font-size: 14px; }
+  .br-interest { min-height: 40px; font-size: 14px; }
   .br-interest-list { left: 10px; right: 10px; }
-}
-@media (max-width: 360px) {
-  .br-head-title { gap: 6px; }
-  .br-ql-link span { display: none; }
-  .br-selects .select { max-width: 122px; }
+  .br-feed { scroll-snap-type: none; }
+  .br-card { display: flex; flex-direction: column; gap: 12px; height: auto; flex: 0 0 auto; padding: 14px 14px 18px; }
+  .br-card-art { flex: none; gap: 10px; padding: 16px; border-radius: 18px; overflow: visible; }
+  .br-graphic-heading > span { font-size: 11px; }
+  .br-graphic-heading > strong { font-size: 20px; line-height: 1.2; }
+  .br-diagram { min-height: 0; }
+  .br-diagram[data-layout] .br-graphic-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .br-graphic-node { min-height: 52px; padding: 8px 10px; }
+  .br-graphic-node > span, .br-graphic-controls > span { font-size: 11px; }
+  .br-graphic-node > strong { font-size: 14px; }
+  .br-graphic-foot > p { min-height: 0; font-size: 15px; }
+  .br-graphic-next { min-height: 40px; font-size: 14px; }
+  .br-card-content { overflow: visible; padding: 0; }
+  .br-post-meta { font-size: 11px; }
+  .br-card-content h2 { margin: 12px 0 8px; font-size: 24px; line-height: 1.18; }
+  .br-post-body { font-size: 17px; line-height: 1.6; color: var(--ink); }
+  .br-learning-lab p, .br-takeaway, .br-quiz-question, .br-connection { font-size: 15px; line-height: 1.55; }
+  .br-lab-label, .br-quiz-label, .br-myth small { font-size: 11px; }
+  .br-myth { grid-template-columns: minmax(0, 1fr); }
+  .br-myth span, .br-quiz-feedback, .br-depth-body, .br-depth-body h3, .br-deeper summary, .br-answer-reveal summary { font-size: 15px; }
+  .br-quiz-options { grid-template-columns: minmax(0, 1fr); }
+  .br-quiz-option { min-height: 48px; font-size: 15px; }
+  .br-byline, .br-topic-mastery { font-size: 12px; }
+  .br-actions { flex-direction: row; flex-wrap: wrap; justify-content: space-between; gap: 4px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .br-action { min-width: 52px; min-height: 52px; font-size: 11px; }
+  .br-action .icon { width: 22px; height: 22px; }
+  .br-more-actions summary { width: 44px; height: 44px; }
+  .br-more-actions > div { right: 0; bottom: 48px; width: 180px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .br-feed { scroll-behavior: auto; }
