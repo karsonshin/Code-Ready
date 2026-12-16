@@ -13,7 +13,7 @@ Double-click `index.html` to open it. It works offline from `file://`, with no s
 - **General Education** contains practical foundations in math, statistics, hardware, HCI, physics, digital media/game design, and economics/finance. Each lesson explains why it matters and how it relates to CS.
 - **CS Fundamentals** now includes student-focused lessons on software engineering, languages and compilers, the web platform, cybersecurity, cryptography, blockchain, and distributed systems, alongside operating systems, networking, databases, infrastructure, and AI.
 - **Concept map** is an interactive, zoomable graph connecting curriculum topics, CS tracks, certifications, resume skills, projects, and General Education; completed lessons are highlighted.
-- **Brainrot** is a separate, local-first short-form discovery feed with 74 sourced posts, varied formats, topic filters, saved ideas, quizzes, share links, narration where supported, and optional XP/streak goals. Its likes, follows, interests, learned posts, and reading position persist in the existing backup-friendly state. Quick Learn remains a separate structured study flow.
+- **Brainrot** is a separate, local-first discovery feed with 74 sourced posts, interactive post-specific diagrams, worked examples, curiosity challenges, varied formats, topic filters, saved ideas, quizzes, share links, narration where supported, and optional XP/streak goals. Its likes, follows, interests, learned posts, and reading position persist in the existing backup-friendly state. Quick Learn remains a separate structured study flow.
 - **Explain it back** saves a short learner-written explanation next to a model answer.
 - **Daily Signal** is an offline five-question check-in drawn only from questions and flashcards you have already encountered. An in-progress round survives refresh, and a shareable result code lets two people compare the same day's score without an account or leaderboard server.
 - **Reading view** works offline and saves text-size, line-spacing, and distraction-free preferences on this device.
@@ -22,7 +22,7 @@ Double-click `index.html` to open it. It works offline from `file://`, with no s
 
 Content is plain data in classic `<script>` files, because `file://` blocks `fetch()` and ES modules. Add each new file to `index.html` with `<script defer src="...">`, above `js/views/stubs.js`.
 
-Brainrot cards live in `data/brainrot.js` as `OR.brainrotPosts`; each card has a category, format, difficulty, claim type, short explanation, takeaway, original SVG visual key, source references, and a deeper lesson link. The route and interactions are in `js/views/brainrot.js`, with responsive feed styles in `css/brainrot.css`. Add new source entries to the shared source catalog and preserve unique post IDs.
+Brainrot cards live in `data/brainrot.js` as `OR.brainrotPosts`; each post pairs its hook and explanation with a custom interactive graphic, why-it-matters context, a concrete example, a challenge and answer, sources, and a deeper lesson link. The route and interactions are in `js/views/brainrot.js`, with responsive feed styles in `css/brainrot.css`. Add a unique graphic title and labeled, explained nodes for every post, add new source entries to the shared source catalog, and preserve unique post IDs.
 
 ### Problems: `data/problems.js` (generated)
 
