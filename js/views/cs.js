@@ -101,7 +101,7 @@
       '<div class="tp-layout"><nav class="tp-toc" aria-label="On this page"><ol>' + toc + '</ol></nav><div class="tp-body">' + (o.top || '') +
       secs.map(function (s, i) {
         return '<section class="tp-sec" id="csf-' + s.id + '" aria-labelledby="csf-h-' + s.id + '"><h2 class="tp-h" id="csf-h-' + s.id + '">' + esc(s.title) + '</h2><div class="prose">' + OR.md(s.body) + '</div>' +
-          (s.diagram ? '<figure class="csf-visual"><div class="csf-diagram" data-diagram-index="' + i + '"></div>' + (s.caption ? '<figcaption>' + OR.inline(s.caption) + '</figcaption>' : '') + '</figure>' : '') +
+          (s.diagram || s.mount ? '<figure class="csf-visual"><div class="csf-diagram" data-diagram-index="' + i + '"></div>' + (s.caption ? '<figcaption>' + OR.inline(s.caption) + '</figcaption>' : '') + '</figure>' : '') +
           codeHTML(s) + '</section>';
       }).join('') + (o.extra || '') + OR.plusHTML(t.id) +
       (hasQuiz ? '<section class="tp-sec" id="csf-quiz" aria-labelledby="csf-h-quiz"><h2 class="tp-h" id="csf-h-quiz">Mini-quiz</h2><div class="tp-quiz"></div></section>' : '') +
@@ -115,10 +115,10 @@
     OR.learningTools.bind(root);
     var diagramCleanups = [];
     secs.forEach(function (s, i) {
-      if (!s.diagram) return;
+      if (!s.diagram && !s.mount) return;
       var host = OR.$('.csf-diagram[data-diagram-index="' + i + '"]', root);
       try {
-        var diagram = OR.diagram(host, s.diagram);
+        var diagram = s.mount ? s.mount(host) : OR.diagram(host, s.diagram);
         if (diagram && diagram.destroy) diagramCleanups.push(diagram.destroy);
       } catch (e) {
         console.error(e);
