@@ -44,8 +44,8 @@ class Order:
       classes: { title: 'Order system', classes: [
         { id: 'o', name: 'Order', fields: ['- id: str', '- status: Status'], methods: ['+ total(): int', '+ pay(m): bool'], detail: { why: 'The thing a customer places. It owns its lines and decides when it can be paid.' } },
         { id: 'l', name: 'OrderLine', fields: ['- qty: int'], methods: ['+ subtotal(): int'], detail: { why: 'Quantity belongs to the pairing of an order and a product, not to either one.' } },
-        { id: 'p', name: 'Product', fields: ['- name: str', '- price: int'], methods: [], detail: { why: 'Exists whether or not anyone orders it.' } },
         { id: 'm', name: 'PaymentMethod', kind: 'interface', fields: [], methods: ['+ charge(c): bool'], detail: { why: 'Lets a new payment type be added without editing Order.' } },
+        { id: 'p', name: 'Product', fields: ['- name: str', '- price: int'], methods: [], detail: { why: 'Exists whether or not anyone orders it.' } },
         { id: 'c', name: 'Card', fields: [], methods: ['+ charge(c): bool'], detail: { why: 'One concrete way to pay.' } },
         { id: 'w', name: 'Wallet', fields: [], methods: ['+ charge(c): bool'], detail: { why: 'Another, interchangeable with Card.' } }
       ], relations: [
