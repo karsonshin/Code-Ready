@@ -26,7 +26,7 @@
       '<p class="tn-link"><a href="' + esc(e.url) + '" target="_blank" rel="noopener noreferrer">Read the original at ' + esc(domain(e.url)) + OR.icon('external', 'icon-sm') + '</a></p></article>';
   }
 
-  /* Daily feed: data/tech/feed.js, refreshed each morning; headlines and excerpts remain source-authored. */
+  /* Feed: data/tech/feed.js, refreshed on each deploy; headlines and excerpts remain source-authored. */
   function feedHTML() {
     var f = OR.techFeed; if (!f || !(f.items || []).length) return '';
     return '<section class="section tn-feed-section" aria-labelledby="tn-f"><div class="tn-feed-head"><div><h2 class="section-title" id="tn-f">Today’s feed</h2>' +

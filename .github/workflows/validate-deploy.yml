@@ -37,6 +37,10 @@ jobs:
           node tools/check_tech.js
       - name: Run browser integration tests
         run: python tools/check_engine.py
+      - name: Refresh Tech pulse feed for this deploy (not committed)
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        run: python tools/fetch_feed.py
       - name: Build offline cache manifest
         run: python tools/build-sw.py
       - name: Configure GitHub Pages
