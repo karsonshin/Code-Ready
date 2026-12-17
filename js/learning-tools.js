@@ -13,7 +13,7 @@
       (c.view === 'skills' && c.params.id) ||
       (c.view === 'projects' && c.params.id) ||
       (c.view === 'learn' && c.params.id) ||
-      (c.view === 'gened' && c.params.id) || c.view === 'patterns';
+      (c.view === 'gened' && c.params.id) || (c.view === 'theory' && c.params.id) || c.view === 'patterns';
   }
 
   OR.learningTools = {

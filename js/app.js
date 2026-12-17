@@ -190,7 +190,7 @@
     { items: [['today', 'Today', '#/', 'today'], ['plan', 'Plan', '#/plan', 'plan'], ['progress', 'Progress', '#/progress', 'progress']] },
     { label: 'Learn', items: [['assistant', 'AI tutor', '#/assistant', 'ai'], ['learn', 'Quick Learn', '#/learn', 'zap'], ['brainrot', 'Brainrot', '#/brainrot', 'bulb'], ['topics', 'Topics', '#/topics', 'topics'], ['conceptMap', 'Concept map', '#/concept-map', 'grid'], ['roadmap', 'Roadmap', '#/roadmap', 'roadmap'], ['patterns', 'Patterns', '#/patterns', 'grid'], ['viz', 'Visualizers', '#/viz', 'viz'], ['algorithms', 'Algorithms', '#/algorithms', 'target'], ['tech', 'Tech pulse', '#/tech', 'flag'], ['cheatsheets', 'Cheat sheets', '#/cheatsheets', 'sheet']] },
     { label: 'Practice', items: [['daily', 'Daily Signal', '#/daily', 'zap'], ['problems', 'Problems', '#/problems', 'problems'], ['detective', 'Pattern Detective', '#/detective', 'detective'], ['review', 'Review queue', '#/review', 'review'], ['flashcards', 'Flashcards', '#/flashcards', 'cards'], ['playground', 'Playground', '#/playground', 'code'], ['mock', 'Mock interview', '#/mock', 'mock']] },
-    { label: 'Beyond code', items: [['systemDesign', 'System design', '#/system-design', 'system'], ['behavioral', 'Behavioral', '#/behavioral', 'behavioral'], ['cs', 'CS fundamentals', '#/cs', 'cpu'], ['gened', 'General Education', '#/general-education', 'library'], ['certs', 'Certifications', '#/certs', 'badge'], ['skills', 'My stack', '#/skills', 'layers']] },
+    { label: 'Beyond code', items: [['systemDesign', 'System design', '#/system-design', 'system'], ['behavioral', 'Behavioral', '#/behavioral', 'behavioral'], ['cs', 'CS fundamentals', '#/cs', 'cpu'], ['theory', 'Theory & design', '#/theory', 'bulb'], ['gened', 'General Education', '#/general-education', 'library'], ['certs', 'Certifications', '#/certs', 'badge'], ['skills', 'My stack', '#/skills', 'layers']] },
     { label: 'Get hired', items: [['resume', 'Resume studio', '#/resume', 'resume'], ['pipeline', 'Pipeline', '#/pipeline', 'columns'], ['career', 'Career & offers', '#/career', 'briefcase'], ['resources', 'Resources', '#/resources', 'library']] }
   ];
   var FOOT = [['wellbeing', 'Wellbeing', '#/wellbeing', 'leaf'], ['settings', 'Settings', '#/settings', 'settings']];
@@ -260,7 +260,7 @@
     ['/mock', 'mock'], ['/mock/:mode', 'mock'],
     ['/system-design', 'systemDesign'], ['/system-design/:id', 'systemDesign'], ['/system-design/:id/:section', 'systemDesign'],
     ['/behavioral', 'behavioral'], ['/behavioral/:tab', 'behavioral'],
-    ['/cs', 'cs'], ['/cs/:id', 'cs'],
+    ['/cs', 'cs'], ['/cs/:id', 'cs'], ['/theory', 'theory'], ['/theory/:id', 'theory'],
     ['/certs', 'certs'], ['/certs/:id', 'certs'], ['/certs/:id/:mode', 'certs'], ['/skills', 'skills'], ['/skills/:id', 'skills'],
     ['/projects', 'projects'], ['/projects/:id', 'projects'],
     ['/learn', 'learn'], ['/learn/:id', 'learn'], ['/learn/:id/:mode', 'learn'], ['/brainrot', 'brainrot'], ['/patterns', 'patterns'],

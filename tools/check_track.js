@@ -2,9 +2,9 @@
 // skill pages (OR.skills, data/skills) and the patterns playbook (OR.cs too). Structure, quiz answers, card ids, section lengths.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 let bad = 0;
-const MIN = { cs: [12, 10, 15], certs: [12, 10, 15], skills: [6, 6, 8], patterns: [12, 10, 15], gened: [10, 10, 15] }; // sections, quiz, cards
+const MIN = { cs: [12, 10, 15], certs: [12, 10, 15], skills: [6, 6, 8], patterns: [12, 10, 15], gened: [10, 10, 15], theory: [8, 8, 12] }; // sections, quiz, cards
 for (const f of process.argv.slice(2).map(x => path.resolve(x))) {
-  const OR = { cs: [], certs: [], skills: [], patterns: [], gened: [] }, ctx = { window: { OR }, OR, console }; vm.createContext(ctx);
+  const OR = { cs: [], certs: [], skills: [], patterns: [], gened: [], theory: [] }, ctx = { window: { OR }, OR, console }; vm.createContext(ctx);
   try { vm.runInContext(fs.readFileSync(f, 'utf8'), ctx); } catch (e) { console.log('  does not load: ' + e.message); bad++; continue; }
   const say = m => { bad++; console.log(`  ${path.basename(f)}: ${m}`); };
   const quizOk = (q, i, where) => { const a = [].concat(q.answer); if (!q.q || !q.explain || (q.choices || []).length < 3 || a.some(x => !(x >= 0 && x < q.choices.length))) say(`${where} ${i} is malformed`); };
