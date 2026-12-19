@@ -1,4 +1,4 @@
-/* AI tutor: side drawer (bottom sheet on phones), chat, and the ask-about-selection menu and pill. */
+/* Tutor: side drawer (bottom sheet on phones), chat, and the ask-about-selection menu and pill. */
 .ai { display: flex; flex-direction: column; min-height: 0; height: 100%; background: var(--surface); color: var(--ink); }
 .ai-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); }
 .ai-title { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }

@@ -1,4 +1,4 @@
-/* Offer Ready: the knowledge base behind the AI tutor.
+/* Offer Ready: the knowledge base behind the Tutor.
    Everything the tutor knows comes from this app's own content: lessons (including extras), cheat sheets, the problem bank,
    system design, CS fundamentals and flashcards. This file turns that content into small passages ("chunks"), ranks them
    against a question (BM25 plus topic-name boosts and synonyms), and can compose an answer straight from the top passages

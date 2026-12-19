@@ -1,4 +1,4 @@
-/* Offer Ready: the AI tutor.
+/* Offer Ready: the Tutor.
    A chat that answers coding, data structure, algorithm, system design and CS questions from this app's own lessons (js/kb.js).
    The lessons are always the source: the exact passages are shown with every answer. When the on-device model is switched on
    (js/localai.js, runs in this browser, nothing leaves it) it also rewrites those passages as a short teacher-style explanation.
@@ -184,8 +184,8 @@
   /* ---------- Chat DOM, drawer, page ---------- */
   function build() {
     if (root) return;
-    root = document.createElement('section'); root.className = 'ai'; root.setAttribute('aria-label', 'AI tutor');
-    root.innerHTML = '<header class="ai-head"><div class="ai-title">' + OR.icon('ai') + '<strong>AI tutor</strong><span class="ai-mode" id="ai-mode"></span></div>' +
+    root = document.createElement('section'); root.className = 'ai'; root.setAttribute('aria-label', 'Tutor');
+    root.innerHTML = '<header class="ai-head"><div class="ai-title">' + OR.icon('ai') + '<strong>Tutor</strong><span class="ai-mode" id="ai-mode"></span></div>' +
       '<div class="ai-tools"><button class="icon-btn" type="button" data-ai="settings" aria-label="Tutor settings" title="Settings">' + OR.icon('settings', 'icon-sm') + '</button>' +
       '<button class="icon-btn" type="button" data-ai="clear" aria-label="Start a new chat" title="New chat">' + OR.icon('trash', 'icon-sm') + '</button>' +
       '<button class="icon-btn ai-close" type="button" data-ai="close" aria-label="Close the tutor">' + OR.icon('x', 'icon-sm') + '</button></div></header>' +
@@ -258,10 +258,10 @@
 
   /* The #/assistant page: the same chat, full width (handy on a phone) */
   OR.views.assistant = {
-    title: function () { return 'AI tutor'; },
+    title: function () { return 'Tutor'; },
     render: function (main) {
       build(); OR.assistant.close();
-      main.innerHTML = '<div class="page ai-page"><div class="page-head"><div><h1 class="page-title display">AI tutor</h1><p class="page-lede">Ask about anything you are learning. Answers come from your own lessons.</p></div></div><div id="ai-host"></div></div>';
+      main.innerHTML = '<div class="page ai-page"><div class="page-head"><div><h1 class="page-title display">Tutor</h1><p class="page-lede">Ask about anything you are learning. Answers come from your own lessons.</p></div></div><div id="ai-host"></div></div>';
       OR.$('#ai-host', main).appendChild(root); paintLog(true);
       return function () { if (drawer) drawer.appendChild(root); };
     }

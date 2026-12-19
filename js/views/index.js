@@ -31,7 +31,7 @@
         if (L !== last && L) { html += '<li class="ix-letter" aria-hidden="true">' + esc(L) + '</li>'; last = L; }
         html += rowHTML(e);
       });
-      listEl.innerHTML = html || '<li class="empty"><p>Nothing matches “' + esc(input.value) + '”. Try a shorter word, or ask the AI tutor.</p></li>';
+      listEl.innerHTML = html || '<li class="empty"><p>Nothing matches “' + esc(input.value) + '”. Try a shorter word, or ask the Tutor.</p></li>';
       OR.setQuery({ q: input.value.trim(), cat: cat });
     }
     input.addEventListener('input', paint);
