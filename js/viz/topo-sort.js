@@ -1,4 +1,4 @@
-/* Offer Ready: topological sort visualizer (Kahn's algorithm, the lesson's template).
+/* Code Ready: topological sort visualizer (Kahn's algorithm, the lesson's template).
    Input: an edge list such as "0>1 0>2 1>3" (a>b means a must come before b). Frames are snapshots;
    frame steps match the template's #@build/#@seed/#@take/#@relax/#@release/#@done marks. The "cycle"
    step (an order that comes up short) lights the #@done line. */

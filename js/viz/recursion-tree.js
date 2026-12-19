@@ -1,4 +1,4 @@
-/* Offer Ready: recursion-tree visualizer (fib(n), plain vs memoized).
+/* Code Ready: recursion-tree visualizer (fib(n), plain vs memoized).
    Frames are precomputed snapshots (node states, call stack, cache), so stepping back just paints an earlier frame.
    Frame steps match the template's #@call/#@hit/#@base/#@split/#@ret marks, which light up in sync. */
 (function () {

@@ -1,4 +1,4 @@
-/* Offer Ready: linked-list visualizer styles (.ll-*). Nodes keep fixed columns; only arrows and badges change. */
+/* Code Ready: linked-list visualizer styles (.ll-*). Nodes keep fixed columns; only arrows and badges change. */
 .ll { --cell: 42px; display: grid; gap: var(--s-4); overflow-x: auto; padding: 2px 3px 6px; }
 .ll-row { display: flex; align-items: flex-start; width: max-content; }
 .ll-col { display: grid; justify-items: center; gap: 6px; width: var(--cell); }

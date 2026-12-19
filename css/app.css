@@ -1,4 +1,4 @@
-/* Offer Ready: components and layout. Values come from css/tokens.css. */
+/* Code Ready: components and layout. Values come from css/tokens.css. */
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -542,9 +542,9 @@ dialog::backdrop { background: var(--scrim); }
   font-size: var(--text-sm); animation: rise var(--dur-2) var(--ease-out);
 }
 .toast .icon { color: var(--rail-accent); }
-.toast[data-tone="error"] .icon { color: #ff8b99; }
-.toast[data-tone="ok"] .icon { color: #62d7ad; }
-.toast button { margin-left: auto; color: #b6beff; background: none; border: 0; font-weight: 600; font-size: var(--text-sm); }
+.toast[data-tone="error"] .icon { color: var(--danger); }
+.toast[data-tone="ok"] .icon { color: var(--ok); }
+.toast button { margin-left: auto; color: var(--accent-soft-ink); background: none; border: 0; font-weight: 600; font-size: var(--text-sm); }
 @media (max-width: 760px) { .toasts { left: var(--s-3); right: var(--s-3); bottom: calc(var(--tab-h) + var(--s-3)); justify-items: stretch; } .toast { max-width: none; } }
 .banner {
   display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); margin-bottom: var(--s-6);

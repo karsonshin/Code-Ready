@@ -1,4 +1,4 @@
-/* Offer Ready: review queue (#/review).
+/* Code Ready: review queue (#/review).
    Solved problems come back for cold re-solves after 1, 3, 7, 14 and 30 days. "Needed help" resets
    a problem to the first step; five clean re-solves graduate it. */
 (function () {

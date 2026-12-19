@@ -1,4 +1,4 @@
-/* Offer Ready: System design module.
+/* Code Ready: System design module.
    Routes: #/system-design (index), #/system-design/fundamentals/:page, #/system-design/framework,
    #/system-design/calculator, #/system-design/:case[/:section], and low-level-design problems under the same
    #/system-design/:id[/:section] shape. Content is data (data/sd/*.js, schema in README.md and data/sd/schema.md):

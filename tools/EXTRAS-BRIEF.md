@@ -1,6 +1,6 @@
-# Brief: writing lesson extras for Offer Ready
+# Brief: writing lesson extras for Code Ready
 
-You are writing new teaching material for "Offer Ready", a personal interview-prep app at D:\Projects\dsaGod (static HTML/JS, no build step). The learner is a new-grad software engineer whose main language is Python. They are half comfortable with data structures, NOT comfortable with algorithms or LeetCode, and they study fast, so explanations must be intuitive, concrete and step by step: small numbers traced by hand, plain words, define every term the first time it is used.
+You are writing new teaching material for "Code Ready", a personal interview-prep app at D:\Projects\dsaGod (static HTML/JS, no build step). The learner is a new-grad software engineer whose main language is Python. They are half comfortable with data structures, NOT comfortable with algorithms or LeetCode, and they study fast, so explanations must be intuitive, concrete and step by step: small numbers traced by hand, plain words, define every term the first time it is used.
 
 For each assigned topic id ID, create/overwrite ONLY `D:\Projects\dsaGod\data\extras\ID.js` (a stub exists; replace it). Do not edit any other file. First READ `data/topics/ID.js` fully (hook, intuition, template, worked, practice with solutions, quiz, flashcards) and the "A topic lesson" schema in README.md, so your material is consistent and does not repeat it. If the existing lesson contains something you believe is factually wrong, do NOT silently contradict it: list it in your final report. A finished example to match in depth and tone: `data/extras/sliding-window.js`.
 

@@ -1,4 +1,4 @@
-/* Offer Ready: interval-DP visualizer (burst balloons, dp[l][r] filled by increasing length).
+/* Code Ready: interval-DP visualizer (burst balloons, dp[l][r] filled by increasing length).
    Frames are precomputed snapshots of the table, so stepping back just paints an earlier frame.
    Frame steps match the template's #@pick/#@try/#@best marks, which light up in sync. */
 (function () {

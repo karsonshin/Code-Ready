@@ -1,4 +1,4 @@
-/* Offer Ready: Algorithm catalog (#/algorithms, #/algorithms/<id>).
+/* Code Ready: Algorithm catalog (#/algorithms, #/algorithms/<id>).
    Every algorithm and data-structure entry in the answer bank (data/qa), grouped by category, with search. Opening a card shows the
    tested implementation in the language you picked (Python first), why it works, its cost, links into the lessons, a visualizer when
    one exists, and a button that asks the tutor. Cards build their body when opened, so a thousand entries stay fast. */

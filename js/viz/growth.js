@@ -1,4 +1,4 @@
-/* Offer Ready: growth-curve visualizer (Big-O lesson; reused by the competitive programming starter).
+/* Code Ready: growth-curve visualizer (Big-O lesson; reused by the competitive programming starter).
    Pick n, then step through the six common complexity classes. Every frame is a snapshot, so stepping back
    just repaints. Frame steps match the template's #@const/#@log/#@linear/#@nlogn/#@quad/#@exp marks.
    Step counts follow the template exactly: log = floor(log2 n), n log n = n * floor(log2 n). */

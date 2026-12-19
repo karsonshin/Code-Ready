@@ -1,4 +1,4 @@
-/* Offer Ready: tree traversal visualizer styles. Reuses .va-read and .va-kv from app.css. */
+/* Code Ready: tree traversal visualizer styles. Reuses .va-read and .va-kv from app.css. */
 .tt-tree { position: relative; width: 100%; max-width: 34rem; margin: 0 auto; }
 .tt-edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .tt-edges line { stroke: var(--line-strong, var(--ink-3)); stroke-width: 1.5; }

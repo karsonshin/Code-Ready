@@ -1,4 +1,4 @@
-/* Offer Ready: sorting-race visualizer. Five sorts run on the same digits, one tick per comparison or element move.
+/* Code Ready: sorting-race visualizer. Five sorts run on the same digits, one tick per comparison or element move.
    Each sort is traced once into snapshots (so stepping back is just painting an earlier frame). The template beside
    the visualizer is merge sort: its compare/take/rest lines light up while the merge lane is running. */
 (function () {

@@ -1,4 +1,4 @@
-/* Offer Ready: the Tutor.
+/* Code Ready: the Tutor.
    A chat that answers coding, data structure, algorithm, system design and CS questions from this app's own lessons (js/kb.js).
    The lessons are always the source: the exact passages are shown with every answer. When the on-device model is switched on
    (js/localai.js, runs in this browser, nothing leaves it) it also rewrites those passages as a short teacher-style explanation.
@@ -107,7 +107,7 @@
   /* ---------- Asking ---------- */
   function pageContext() {
     var h = location.hash || '', m = h.match(/^#\/topic\/([a-z0-9-]+)/), topic = m && OR.topicMeta(m[1]) ? m[1] : null;
-    return { topic: topic, title: topic ? OR.topicMeta(topic).title : (document.title || '').replace(/ · Offer Ready$/, '') };
+    return { topic: topic, title: topic ? OR.topicMeta(topic).title : (document.title || '').replace(/ · Code Ready$/, '') };
   }
   var SYSTEM = 'You rewrite text for a beginner. Rewrite the PASSAGE in simple words and short sentences. Keep every fact and number. Do not add anything that is not in the PASSAGE. ' +
     'Explain any technical word using only words from the passage. Write at most 6 sentences.';

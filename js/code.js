@@ -1,4 +1,4 @@
-/* Offer Ready: code display and editing.
+/* Code Ready: code display and editing.
    An offline highlighter (tok-* classes), the four-language code block that follows the global
    language toggle, a textarea editor (line gutter, tab indent, auto-indent), and the code panel
    that pairs the editor with the runner and its test results.

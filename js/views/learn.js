@@ -1,4 +1,4 @@
-/* Offer Ready: Quick Learn (#/learn, #/learn/:id).
+/* Code Ready: Quick Learn (#/learn, #/learn/:id).
    Bite-sized interactive lessons for spare moments, built for a phone: one card at a time, big tap targets, swipe to move.
    Two lengths: 10 minutes and 30 minutes. Sources:
      1. authored bites (data/quick/*.js, OR.bites): learn / check / order / match / fill / code / recap cards;

@@ -1,4 +1,4 @@
-/* Offer Ready: Resume studio (#/resume). Tokens from tokens.css; the paper sheet is intentionally black on white. */
+/* Code Ready: Resume studio (#/resume). Tokens from tokens.css; the paper sheet is intentionally black on white. */
 .rz > * { min-width: 0; }
 .rz-tabs { display: flex; gap: var(--s-1); border-bottom: 1px solid var(--line); margin-bottom: var(--s-8); overflow-x: auto; scrollbar-width: thin; }
 .rz-tabs a { padding: var(--s-3) var(--s-4); color: var(--ink-2); font-weight: 600; font-size: var(--text-sm); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }

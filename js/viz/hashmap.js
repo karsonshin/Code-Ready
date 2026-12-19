@@ -1,4 +1,4 @@
-/* Offer Ready: hash-map visualizer (Two Sum, complement search). The lesson template's marks are
+/* Code Ready: hash-map visualizer (Two Sum, complement search). The lesson template's marks are
    visit / need / look / found / store. Each frame is a snapshot, so stepping back repaints an earlier one.
    Reusable: frames(nums, target) is the pure builder; paint/mount only draw it. */
 (function () {

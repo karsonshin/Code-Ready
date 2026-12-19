@@ -1,4 +1,4 @@
-/* Offer Ready: string DP visualizer. Cells reuse .va-cell from app.css; this lays out the table and its arrows. */
+/* Code Ready: string DP visualizer. Cells reuse .va-cell from app.css; this lays out the table and its arrows. */
 .dps { --cell: 40px; --gap: 4px; }
 .dps-in { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-2); }
 .dps-in > div { display: grid; gap: var(--s-1); }

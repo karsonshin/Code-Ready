@@ -1,4 +1,4 @@
-/* Offer Ready: step player for every visualizer (the owner's pick: Timeline control bar, 2026-10-02).
+/* Code Ready: step player for every visualizer (the owner's pick: Timeline control bar, 2026-10-02).
    A visualizer supplies frames and a paint function; the player owns playback, the timeline, speed and keys. */
 (function () {
   'use strict';

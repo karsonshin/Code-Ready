@@ -1,6 +1,6 @@
 {
   "appId": "com.offerready.app",
-  "appName": "Offer Ready",
+  "appName": "Code Ready",
   "webDir": "www",
   "ios": { "contentInset": "never", "backgroundColor": "#151922" }
 }

@@ -1,4 +1,4 @@
-/* Offer Ready: Plan view, not-found, and placeholders for surfaces still being built.
+/* Code Ready: Plan view, not-found, and placeholders for surfaces still being built.
    Each placeholder disappears when its real view file registers the same name. */
 (function () {
   'use strict';
@@ -75,7 +75,7 @@
       title: function () { return d[0]; },
       render: function (main) {
         main.innerHTML = '<div class="page empty"><h1 class="empty-title display">' + esc(d[0]) + '</h1><p>' + esc(d[2]) + '</p>' +
-          '<p class="faint">This part of Offer Ready arrives in build phase ' + d[1] + '.</p><a class="btn" href="#/">Back to Today</a></div>';
+          '<p class="faint">This part of Code Ready arrives in build phase ' + d[1] + '.</p><a class="btn" href="#/">Back to Today</a></div>';
       }
     };
   });

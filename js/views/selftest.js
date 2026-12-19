@@ -1,4 +1,4 @@
-/* Offer Ready: hidden self-test (#/selftest). Runs every practice solution that has test cases through the
+/* Code Ready: hidden self-test (#/selftest). Runs every practice solution that has test cases through the
    in-browser runner and reports pass/fail. JavaScript runs offline; Python needs Pyodide (internet). */
 (function () {
   'use strict';

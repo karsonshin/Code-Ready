@@ -1,4 +1,4 @@
-/* Offer Ready: cloud sync through a private GitHub repository you own.
+/* Code Ready: cloud sync through a private GitHub repository you own.
    Progress is one JSON file (offer-ready/state.json) and stored documents are another (offer-ready/docs.json), written with the
    GitHub Contents API using a fine-grained token that you paste on each device. The token lives only in that browser
    (localStorage, never in a backup). Every device that connects to the same repo sees the same history: each change is

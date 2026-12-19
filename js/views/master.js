@@ -1,4 +1,4 @@
-/* Offer Ready: CS Master (#/cs-master). One long page with the minimum a CS major, software engineer, data engineer or AI/ML engineer
+/* Code Ready: CS Master (#/cs-master). One long page with the minimum a CS major, software engineer, data engineer or AI/ML engineer
    needs to know, by topic: definitions, analogies, tables, algorithms, trade-offs and tips. Content: data/master/*.js (OR.master).
    Each section: { id, order, title, roles: 'cs swe de ml', body: markdown, deeper: [[label, href]] }. */
 (function () {

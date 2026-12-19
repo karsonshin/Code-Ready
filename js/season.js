@@ -1,4 +1,4 @@
-/* Offer Ready: the Season Chart (signature component).
+/* Code Ready: the Season Chart (signature component).
    One bar per week from the first day to offer day: planned hours outlined, logged hours filled,
    phase bands behind, today's marker, offer-day flag, and a pace strip on the same x-axis.
    Scrub with pointer or arrow keys; Enter opens the week in the plan. */

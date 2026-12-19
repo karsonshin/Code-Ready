@@ -1,4 +1,4 @@
-/* Offer Ready: bit manipulation visualizer. 8-bit numbers you can edit (decimal, 0b binary, or click and key the bits).
+/* Code Ready: bit manipulation visualizer. 8-bit numbers you can edit (decimal, 0b binary, or click and key the bits).
    Three modes: operators and tricks (AND, OR, XOR, NOT, shifts, n&(n-1), n&-n), Kernighan popcount, and XOR single number.
    Each frame is a snapshot, so stepping back just paints an earlier frame. Popcount and XOR frames carry a `mark` that matches the
    template's #@loop/#@clear/#@count and #@xloop/#@fold lines, which light up in sync. */

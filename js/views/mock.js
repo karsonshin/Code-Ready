@@ -1,4 +1,4 @@
-/* Offer Ready: Mock interview room (#/mock). A 45-minute timed session with five phases, a problem picked from
+/* Code Ready: Mock interview room (#/mock). A 45-minute timed session with five phases, a problem picked from
    your weakest topic (or any medium), and a self-scoring rubric. The running session lives in drafts['mock:run']
    so a reload keeps the clock; finished sessions go to store.mocks (date, lc, scores, total out of 20). */
 (function () {

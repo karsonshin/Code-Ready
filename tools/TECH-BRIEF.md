@@ -1,6 +1,6 @@
-# Brief: the Tech Pulse digest for Offer Ready
+# Brief: the Tech Pulse digest for Code Ready
 
-Offer Ready (D:\Projects\dsaGod) is a study app for a new-grad software engineer preparing for interviews. A page called "Tech pulse" shows short, accurate summaries of CURRENT tech articles so the learner stays up to date on what is happening in the industry. Today is 2026-10-11. You research one area and write one data file.
+Code Ready (D:\Projects\dsaGod) is a study app for a new-grad software engineer preparing for interviews. A page called "Tech pulse" shows short, accurate summaries of CURRENT tech articles so the learner stays up to date on what is happening in the industry. Today is 2026-10-11. You research one area and write one data file.
 
 ## How to work
 

@@ -1,4 +1,4 @@
-/* Offer Ready: Visualizers (#/viz, #/viz/:topic). Index of every topic's visualizer; each opens on its own, the
+/* Code Ready: Visualizers (#/viz, #/viz/:topic). Index of every topic's visualizer; each opens on its own, the
    same one the lesson's "See it run" shows (without the template-line sync, which lives in the lesson). */
 (function () {
   'use strict';

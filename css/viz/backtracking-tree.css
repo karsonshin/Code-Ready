@@ -1,4 +1,4 @@
-/* Offer Ready: backtracking-tree visualizer styles (reuses .va-input, .va-row, .va-cell, .va-read, .va-kv from app.css). */
+/* Code Ready: backtracking-tree visualizer styles (reuses .va-input, .va-row, .va-cell, .va-read, .va-kv from app.css). */
 .va-presets .chip[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-soft-ink); border-color: var(--accent-line); }
 .bt { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; gap: var(--s-5); align-items: start; }
 .bt-tree { overflow-x: auto; scrollbar-width: thin; padding-bottom: var(--s-2); }

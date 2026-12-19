@@ -1,4 +1,4 @@
-/* Offer Ready: resource library (#/resources). Reuses .pb-filters, .pb-search, .pb-count, .chip from app.css. */
+/* Code Ready: resource library (#/resources). Reuses .pb-filters, .pb-search, .pb-count, .chip from app.css. */
 .rs-only { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--text-sm); color: var(--ink-2); cursor: pointer; min-height: 38px; }
 .rs-cat { margin-top: var(--s-10); }
 .rs-cat-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4); padding-bottom: var(--s-2); border-bottom: 2px solid var(--ink); }

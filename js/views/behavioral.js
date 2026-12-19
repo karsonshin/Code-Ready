@@ -1,4 +1,4 @@
-/* Offer Ready: Behavioral studio (#/behavioral, #/behavioral/:tab).
+/* Code Ready: Behavioral studio (#/behavioral, #/behavioral/:tab).
    Tabs: method (STAR(L)), stories (story bank + coverage grid), questions (bank + Amazon LPs + story links),
    practice (2-minute timer + self-check rubric), ask (questions for your interviewer).
    Persists in store keys `stories`, `storyLinks`, and drafts['behavioral:log'] (practice log). Content: data/behavioral.js. */

@@ -1,4 +1,4 @@
-/* Offer Ready: minimum spanning tree visualizer (Kruskal, with a toggle to Prim).
+/* Code Ready: minimum spanning tree visualizer (Kruskal, with a toggle to Prim).
    The input is an edge list such as "A-B:4 A-C:1". Kruskal sorts the edges and asks union-find about each one:
    accept (different groups) or skip (same group, it would close a cycle). Prim grows one tree and keeps a heap of edges
    leaving it. Every frame is a snapshot, so stepping back repaints an earlier one. Steps match the lesson template's

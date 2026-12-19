@@ -1,4 +1,4 @@
-# Offer Ready
+# Code Ready
 
 Double-click `index.html` to open it. It works offline from `file://`, with no server or install. The first run asks four questions and builds your plan.
 

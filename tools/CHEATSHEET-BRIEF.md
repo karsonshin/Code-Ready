@@ -1,6 +1,6 @@
-# Brief: writing cheat sheets for Offer Ready
+# Brief: writing cheat sheets for Code Ready
 
-Offer Ready is a personal interview-prep app at D:\Projects\dsaGod (static HTML/JS). The learner is a new-grad software engineer whose main language is **Python**, studying fast for coding, system design and behavioral interviews. Cheat sheets are printable, dense, accurate quick references. Read these first:
+Code Ready is a personal interview-prep app at D:\Projects\dsaGod (static HTML/JS). The learner is a new-grad software engineer whose main language is **Python**, studying fast for coding, system design and behavioral interviews. Cheat sheets are printable, dense, accurate quick references. Read these first:
 
 - `js/views/cheatsheets.js`: the helper kit `h` your `render(h)` receives: `h.m(text)` inline markup (`code`, **bold**, `[[topic-id]]` and `[[topic-id|label]]` link to lessons, `{{lc}}` links to problems, `<br>`), `h.T(head, rows, {cls,label})` table, `h.list(items)`, `h.sec(title, body)`, `h.code(src)` monospace snippet block (plain text, no markup), `h.cols(a, b, ...)` side-by-side blocks. Topic ids are in `data/curriculum.js`; problem numbers must exist in `data/problems.js`.
 - `data/cheatsheets/s1-bigo.js` and `s3-patterns.js`: finished examples of the format (`OR.cheatsheets.push({ n, id, title, blurb, keywords, pages?, render })`).

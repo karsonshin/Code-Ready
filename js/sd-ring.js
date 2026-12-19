@@ -1,4 +1,4 @@
-/* Offer Ready: consistent hashing ring visualizer (used by the "Consistent hashing" fundamentals page).
+/* Code Ready: consistent hashing ring visualizer (used by the "Consistent hashing" fundamentals page).
    OR.sd.viz.ring.mount(host) builds the frames and plays them with OR.player. The ring has 360 positions (degrees).
    Story: three servers, keys land on the next server clockwise, then server D joins and server B leaves.
    Each frame compares against plain "hash mod N" so the saving is visible. */

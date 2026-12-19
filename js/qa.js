@@ -1,4 +1,4 @@
-/* Offer Ready: the answer bank engine.
+/* Code Ready: the answer bank engine.
    data/qa/*.js hold hand-written, code-verified answers (OR.qa). A question is matched to the closest entries by comparing it with
    each entry's phrasings, title and tags (word overlap plus BM25 over those fields), and the best entry is shown as the direct answer
    with its code. No model is involved: an answer is exactly what was written and tested.

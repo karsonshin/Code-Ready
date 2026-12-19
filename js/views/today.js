@@ -1,4 +1,4 @@
-/* Offer Ready: Today (Home).
+/* Code Ready: Today (Home).
    Persuade hero (start tonight), tonight's three items, the Season Chart, resume + logbook. */
 (function () {
   'use strict';
@@ -11,7 +11,7 @@
     var h = OR.store.health(), st = OR.store.get(), out = '';
     if (!h.ok) out += '<div class="banner" data-tone="danger" role="alert">' + OR.icon('warning') + '<div><strong>Progress can’t be saved in this window.</strong> ' + esc(h.lastError) + ' Export a backup before you close it.</div><button class="btn btn-sm" data-act="export">Export now</button></div>';
     else if (h.full) out += '<div class="banner" data-tone="danger" role="alert">' + OR.icon('warning') + '<div><strong>Browser storage is full.</strong> Recent changes may not be saved. Export a backup, then delete old documents in the Resume studio to free space.</div><button class="btn btn-sm" data-act="export">Export now</button></div>';
-    if (h.corruptKey) out += '<div class="banner" data-tone="warn" role="alert">' + OR.icon('warning') + '<div><strong>Saved progress couldn’t be read, so Offer Ready started fresh.</strong> The unreadable copy was kept. Download it before you dismiss this.</div><button class="btn btn-sm" data-act="download-unreadable">Download copy</button><button class="btn btn-sm btn-ghost" data-act="dismiss-unreadable">Dismiss</button></div>';
+    if (h.corruptKey) out += '<div class="banner" data-tone="warn" role="alert">' + OR.icon('warning') + '<div><strong>Saved progress couldn’t be read, so Code Ready started fresh.</strong> The unreadable copy was kept. Download it before you dismiss this.</div><button class="btn btn-sm" data-act="download-unreadable">Download copy</button><button class="btn btn-sm btn-ghost" data-act="dismiss-unreadable">Dismiss</button></div>';
     if (withBackupNudge && h.ok) {
       var days = Object.keys(st.activity).length, last = st.settings.lastExport;
       var since = last ? Math.floor((Date.now() - last) / 86400000) : null;

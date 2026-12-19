@@ -1,4 +1,4 @@
-/* Offer Ready: resource library (#/resources).
+/* Code Ready: resource library (#/resources).
    Every link from the owner's DSA-Kit README (data/resources.js, generated), searchable and
    filterable, with a persisted "done" tick. Done state lives in store.resources[url] = true, so
    a link listed under two headings is one tick. Filters live in the query string. */

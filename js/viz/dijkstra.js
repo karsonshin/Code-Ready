@@ -1,4 +1,4 @@
-/* Offer Ready: Dijkstra visualizer (weighted graph, priority queue, distance table, relaxations, path rebuild).
+/* Code Ready: Dijkstra visualizer (weighted graph, priority queue, distance table, relaxations, path rebuild).
    Runs the lesson template's dijkstra(): pop the smallest (d, node), skip it if stale, relax each edge, push improvements.
    Edge list syntax: A-B:4 is a two-way road, A>B:4 is one-way. Each frame is a snapshot, so stepping back repaints an earlier one.
    Frame steps match the template's #@init/#@pop/#@stale/#@relax/#@update marks. Styles: css/viz/dijkstra.css (.dj-*). */

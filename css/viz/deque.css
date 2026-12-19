@@ -1,4 +1,4 @@
-/* Offer Ready: deque / ring-queue visualizer styles (.dq-*; cells and pointers reuse .va-* from app.css). */
+/* Code Ready: deque / ring-queue visualizer styles (.dq-*; cells and pointers reuse .va-* from app.css). */
 .dq-k { flex: none; width: 4.5rem; }
 .dq-ring { padding-top: 2px; }
 .va-ptr[data-p="h"] { color: var(--accent-text); }

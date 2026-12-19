@@ -1,4 +1,4 @@
-/* Offer Ready: Concept index and Compare. Tokens only, so light and dark follow the theme. */
+/* Code Ready: Concept index and Compare. Tokens only, so light and dark follow the theme. */
 .ix-search { margin-block: var(--s-4); }
 .ix-list { list-style: none; padding: 0; margin: var(--s-3) 0 0; display: grid; gap: var(--s-2); }
 .ix-letter { font: 760 var(--text-xl)/1 var(--font-ui); color: var(--accent); margin-top: var(--s-4); }

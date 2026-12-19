@@ -1,4 +1,4 @@
-/* Offer Ready: matrix visualizer. Two modes:
+/* Code Ready: matrix visualizer. Two modes:
    "Spiral" (four shrinking boundaries; step names match the template's #@top/#@right/#@bottom/#@left/#@shrink/#@guard marks) and
    "Rotate" (transpose, then reverse each row; its code is in the lesson's Variations, so no template line lights).
    Each frame is a snapshot, so stepping back is just painting an earlier frame. */

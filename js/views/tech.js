@@ -1,4 +1,4 @@
-/* Offer Ready: Tech pulse (#/tech).
+/* Code Ready: Tech pulse (#/tech).
    Two parts. (1) The digest: short summaries of current tech articles, each written from the cited article (data/tech/*.js, OR.tech.items),
    with why it matters, the terms a new grad may not know, and how it connects to interview topics. It is as fresh as the last time
    it was written, and says so. (2) Live headlines from the Hacker News front page, fetched in the browser when online (one

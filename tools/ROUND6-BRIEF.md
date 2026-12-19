@@ -1,4 +1,4 @@
-# Brief: round 6 (student-friendly content) for Offer Ready
+# Brief: round 6 (student-friendly content) for Code Ready
 
 Read `tools/ROUND5-BRIEF.md` first: the track format, the teaching rules, the resume facts and the verification rules all still apply. This brief adds the student layer.
 

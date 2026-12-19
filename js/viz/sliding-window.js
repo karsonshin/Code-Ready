@@ -1,4 +1,4 @@
-/* Offer Ready: sliding-window visualizer (longest substring without a repeat, the lesson's template).
+/* Code Ready: sliding-window visualizer (longest substring without a repeat, the lesson's template).
    Each frame is a snapshot of the run, so stepping back is just painting an earlier frame. Frame steps
    match the template's #@expand/#@check/#@shrink/#@record marks, which light up in sync. */
 (function () {

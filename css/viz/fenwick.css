@@ -1,4 +1,4 @@
-/* Offer Ready: Fenwick tree visualizer styles (namespaced .fw-). Reuses .va-input, .va-read and .va-presets from app.css. */
+/* Code Ready: Fenwick tree visualizer styles (namespaced .fw-). Reuses .va-input, .va-read and .va-presets from app.css. */
 .fw { --gap: 3px; --bar-h: 34px; display: grid; gap: var(--s-2); padding: 2px 3px; min-width: 0; }
 .fw-lbl { font: 600 var(--text-2xs)/1 var(--font-mono); font-stretch: var(--stretch-mono); }
 .fw-bars, .fw-arr { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--gap); min-width: 0; }

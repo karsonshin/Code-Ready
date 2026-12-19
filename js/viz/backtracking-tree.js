@@ -1,4 +1,4 @@
-/* Offer Ready: backtracking-tree visualizer (choose / explore / unchoose on subsets or permutations).
+/* Code Ready: backtracking-tree visualizer (choose / explore / unchoose on subsets or permutations).
    Frames are precomputed snapshots (tree node states, path, recorded answers), so stepping back just paints an earlier frame.
    Frame steps match the template's #@record/#@prune/#@choose/#@explore/#@unchoose marks, which light up in sync. */
 (function () {

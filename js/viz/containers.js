@@ -1,4 +1,4 @@
-/* Offer Ready: containers visualizer (the lesson's template: count in a hash map, sort with a comparator, take k).
+/* Code Ready: containers visualizer (the lesson's template: count in a hash map, sort with a comparator, take k).
    Each frame is a snapshot. Steps match the template's #@count/#@sort/#@take marks. A cost readout compares the
    sort the template uses with a size-k heap and a bucket pass for the same input. */
 (function () {

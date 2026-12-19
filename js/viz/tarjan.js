@@ -1,4 +1,4 @@
-/* Offer Ready: Tarjan low-link visualizer (bridges and articulation points on an undirected graph).
+/* Code Ready: Tarjan low-link visualizer (bridges and articulation points on an undirected graph).
    Input: an edge list such as "0-1 1-2 2-0 1-3" (nodes 0 to 7, up to 14 edges; repeated pairs are parallel cables).
    Each frame is a snapshot of the DFS (discovery time and low-link per node, edge kinds, bridges, cut points), so stepping
    back repaints an earlier one. Steps match the lesson template's marks: visit / skip / back / tree / lift / bridge / cut.

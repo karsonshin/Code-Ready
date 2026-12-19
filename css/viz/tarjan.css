@@ -1,4 +1,4 @@
-/* Offer Ready: Tarjan low-link visualizer styles. Prefix tj-. Colours from tokens, so light and dark both work. Chips reuse .va-kv. */
+/* Code Ready: Tarjan low-link visualizer styles. Prefix tj-. Colours from tokens, so light and dark both work. Chips reuse .va-kv. */
 .tj { gap: var(--s-3); }
 .tj-svg { display: block; width: 100%; max-width: 30rem; margin: 0 auto; height: auto; }
 .tj-e { fill: none; stroke: var(--line-strong, var(--ink-3)); stroke-width: 1.75; transition: stroke var(--dur-2) var(--ease-out), stroke-width var(--dur-2) var(--ease-out); }

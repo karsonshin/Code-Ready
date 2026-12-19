@@ -1,4 +1,4 @@
-/* Offer Ready: union-find visualizer styles. Prefix uf-. Colours from tokens, so light and dark both work. */
+/* Code Ready: union-find visualizer styles. Prefix uf-. Colours from tokens, so light and dark both work. */
 .uf { gap: var(--s-4); }
 .uf-lab { font-size: var(--text-2xs); }
 .uf-arr { flex-wrap: wrap; }

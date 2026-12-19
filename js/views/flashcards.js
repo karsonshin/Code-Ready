@@ -1,4 +1,4 @@
-/* Offer Ready: flashcards (#/flashcards, #/flashcards/:deck).
+/* Code Ready: flashcards (#/flashcards, #/flashcards/:deck).
    One spaced-repetition deck built from every topic's cards plus the global decks (OR.flashcards,
    grouped by card.deck). Due cards first, then new ones up to the daily new-card limit.
    Keys: Space or Enter flips, 1 to 4 grades (Again, Hard, Good, Easy). */

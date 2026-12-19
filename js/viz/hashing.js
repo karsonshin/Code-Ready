@@ -1,4 +1,4 @@
-/* Offer Ready: hash-table internals visualizer (separate chaining with doubling resize).
+/* Code Ready: hash-table internals visualizer (separate chaining with doubling resize).
    The lesson template's marks are hash / scan / append / load / resize / rehash. Each frame is a snapshot,
    so stepping back repaints an earlier one. frames(keys, size) is the pure builder; paint/mount only draw it. */
 (function () {

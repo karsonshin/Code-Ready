@@ -1,4 +1,4 @@
-/* Offer Ready: Concept index (#/index, #/index/:id) and Compare (#/compare, #/compare/a~b~c). Built for quick lookup:
+/* Code Ready: Concept index (#/index, #/index/:id) and Compare (#/compare, #/compare/a~b~c). Built for quick lookup:
    every term has a plain definition, an analogy and a tiny example; compare puts related terms side by side with their trade-offs.
    Data and engine: data/index/*.js and js/index.js. */
 (function () {

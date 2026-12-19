@@ -1,4 +1,4 @@
-/* Offer Ready: finishing layer, loaded last.
+/* Code Ready: finishing layer, loaded last.
    1. Calmer surfaces: lists are ruled rows instead of a wall of boxed cards; gradients, blur and pill shapes are gone.
    2. Phone and tablet comfort (iOS Safari included): inputs never trigger zoom, tap targets reach 44px, tables scroll on their own,
       phone layouts respect the notch and home indicator, and the new Concept index, Compare and CS Master pages reflow properly. Tokens only. */
@@ -101,3 +101,45 @@ a, button, summary, [role="button"], .chip { -webkit-tap-highlight-color: transp
 .page { padding-inline: max(0px, env(safe-area-inset-left)) max(0px, env(safe-area-inset-right)); }
 @media (hover: none) { .csf-card:hover, .ql-item:hover, .ix-row:hover { background: none; } .csf-card:active, .ql-item:active, .ix-row:active { background: var(--surface-2); } }
 @media (prefers-reduced-motion: reduce) { .m-sec, .m-toc { scroll-behavior: auto; } }
+
+/* ---------- Warm paper and ink: type ----------
+   Headings are set in the serif already used for reading; the interface (labels, buttons, tables, nav) stays in the sans. */
+.display, .page-title, .section-title, .empty-title, .m-sec-head h2, .tp-headline h1, .ql-h, .prose h2, .prose h3, .ix-one h1 {
+  font-family: var(--font-read); font-weight: 600; letter-spacing: -0.012em; font-stretch: 100%; line-height: 1.12;
+}
+.bib { font-weight: 700; letter-spacing: -0.01em; }
+.brand-word { font-family: var(--font-read); font-weight: 650; letter-spacing: -0.01em; font-stretch: 100%; }
+::selection { background: var(--selection); }
+.page-lede, .prose { color: var(--ink); }
+.page-lede { color: var(--ink-2); }
+
+/* ---------- Hover definitions inside lessons (js/glossary-hover.js) ---------- */
+.gl { text-decoration: underline dotted var(--accent-line); text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: help; border-radius: 2px; }
+.gl:hover, .gl:focus-visible, .gl[aria-expanded="true"] { background: var(--accent-wash); outline: none; }
+.gl-pop { position: fixed; z-index: 90; width: min(22rem, calc(100vw - 24px)); padding: var(--s-4); background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--r-3); box-shadow: var(--shadow-2); font: 400 var(--text-sm)/1.5 var(--font-ui); }
+.gl-pop[hidden] { display: none; }
+.gl-pop strong.gl-t { display: block; font: 600 var(--text-md)/1.2 var(--font-read); margin-bottom: var(--s-1); }
+.gl-pop p { margin: 0 0 var(--s-2); }
+.gl-pop .gl-ana { color: var(--ink-2); }
+.gl-pop .gl-links { display: flex; gap: var(--s-4); margin: var(--s-2) 0 0; }
+.gl-pop .gl-links a { color: var(--accent-text); min-height: 32px; display: inline-flex; align-items: center; }
+@media (pointer: coarse) { .gl { text-decoration-style: solid; text-decoration-color: var(--accent-line); } .gl-pop .gl-links a { min-height: 44px; } }
+
+/* ---------- Learning paths ---------- */
+.pth-grid { display: block; border-top: 1px solid var(--line-strong); }
+.pth-card { display: grid; gap: var(--s-2); padding: var(--s-5) var(--s-1); border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+.pth-card:hover { background: var(--surface-2); }
+.pth-card h2 { margin: 0; font: 600 var(--text-xl)/1.15 var(--font-read); }
+.pth-card p { margin: 0; color: var(--ink-2); font-size: var(--text-sm); max-width: 70ch; }
+.pth-bar { height: 6px; background: var(--surface-3); border-radius: var(--r-1); overflow: hidden; max-width: 28rem; }
+.pth-bar span { display: block; height: 100%; background: var(--accent); }
+.pth-meta { font-size: var(--text-xs); color: var(--ink-3); }
+.pth-steps { list-style: none; margin: var(--s-4) 0 0; padding: 0; border-top: 1px solid var(--line-strong); counter-reset: s; }
+.pth-step { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s-3); align-items: center; padding: var(--s-3) var(--s-1); border-bottom: 1px solid var(--line); }
+.pth-step input { width: 22px; height: 22px; margin: 0; }
+.pth-step label { display: block; min-height: 44px; display: flex; align-items: center; }
+.pth-step a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.pth-step a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pth-kind { font-size: var(--text-xs); color: var(--ink-3); }
+.pth-step[data-done="true"] a { color: var(--ink-3); text-decoration: line-through; text-decoration-thickness: 1px; }
+.pth-note { color: var(--ink-2); font-size: var(--text-sm); margin: var(--s-1) 0 0; }

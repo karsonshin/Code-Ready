@@ -1,4 +1,4 @@
-/* Offer Ready: grid search visualizer (graphs lesson): BFS (queue) or DFS (stack) on a grid you edit.
+/* Code Ready: grid search visualizer (graphs lesson): BFS (queue) or DFS (stack) on a grid you edit.
    Click or use the arrow keys plus Enter/Space to draw walls and to move the start (S) and end (E). Every edit re-runs.
    Frames are snapshots, so stepping back is painting an earlier frame. Frame steps match the template's
    #@init/#@take/#@push/#@goal/#@path/#@none marks. Neighbours are tried up, right, down, left. */

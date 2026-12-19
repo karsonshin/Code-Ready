@@ -1,4 +1,4 @@
-/* Offer Ready: quiz engine.
+/* Code Ready: quiz engine.
    question: { kind: 'concept' | 'complexity' | 'pattern' | 'bug', q: md, code?: string, lang?: 'py',
                choices: [md], answer: index | [indices] (several right answers), explain: md }
    Answers autosave as you go (state.quizzes[key]); finishing records the topic's best score,

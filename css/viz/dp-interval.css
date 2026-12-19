@@ -1,4 +1,4 @@
-/* Offer Ready: interval-DP visualizer styles (reuses .va-input, .va-presets from app.css). */
+/* Code Ready: interval-DP visualizer styles (reuses .va-input, .va-presets from app.css). */
 .dpi { display: grid; gap: var(--s-4); max-width: 30rem; }
 .dpi-arr { display: flex; gap: 4px; flex-wrap: wrap; }
 .dpi-a { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 2rem; padding: 4px 6px; border: 1px solid var(--line); border-radius: var(--r-1); background: var(--surface); font-family: var(--font-mono); font-stretch: var(--stretch-mono); }

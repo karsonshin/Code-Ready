@@ -1,4 +1,4 @@
-/* Offer Ready: segment tree visualizer (a tree of range sums over up to 8 numbers).
+/* Code Ready: segment tree visualizer (a tree of range sums over up to 8 numbers).
    Builds the tree, then runs the typed operations (`update i v`, `query l r`) the way the lesson template does.
    Each frame is a snapshot, so stepping back just paints an earlier frame. Frame steps match the template's
    #@leaf/#@pull/#@udown/#@uleaf/#@upull/#@prune/#@cover/#@split marks. Styles: css/viz/segment-tree.css (.seg-*). */

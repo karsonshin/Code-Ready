@@ -1,4 +1,4 @@
-/* Offer Ready: jump-game visualizer styles. Prefix jg-. Colours from tokens, so light and dark both work. */
+/* Code Ready: jump-game visualizer styles. Prefix jg-. Colours from tokens, so light and dark both work. */
 .jg { gap: var(--s-2); }
 .jg-lab { font-size: var(--text-2xs); margin: 0; }
 .jg-wrap { overflow-x: auto; padding-bottom: 2px; }

@@ -1,4 +1,4 @@
-/* Offer Ready: jump-game visualizer (farthest reach, with range ends for Jump Game II).
+/* Code Ready: jump-game visualizer (farthest reach, with range ends for Jump Game II).
    Marks: scan / stuck / reach / jump / done, matching the lesson template. Each frame is a snapshot,
    so stepping back repaints an earlier one. frames(nums, ii) is the pure builder; paint/mount only draw it. */
 (function () {

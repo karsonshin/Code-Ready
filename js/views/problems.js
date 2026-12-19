@@ -1,4 +1,4 @@
-/* Offer Ready: problem browser (#/problems) and the shared problem helpers.
+/* Code Ready: problem browser (#/problems) and the shared problem helpers.
    Filters live in the query string, so reload and back keep them. Rows re-render in place. */
 (function () {
   'use strict';

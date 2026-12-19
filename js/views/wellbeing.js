@@ -1,4 +1,4 @@
-/* Offer Ready: Wellbeing. Short and practical: session length, rest days, sleep, burnout, after a rejection. */
+/* Code Ready: Wellbeing. Short and practical: session length, rest days, sleep, burnout, after a rejection. */
 (function () {
   'use strict';
   var OR = window.OR, esc = OR.esc;

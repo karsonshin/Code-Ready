@@ -1,4 +1,4 @@
-/* Offer Ready: CS Master. Tokens only. */
+/* Code Ready: CS Master. Tokens only. */
 .m-layout { display: grid; gap: var(--s-6); margin-top: var(--s-5); }
 .m-toc { font-size: var(--text-sm); }
 .m-toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-1); }

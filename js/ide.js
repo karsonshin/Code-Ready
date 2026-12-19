@@ -1,4 +1,4 @@
-/* Offer Ready: IDE-grade editor (Monaco, the engine behind VS Code), vendored in vendor/monaco and loaded lazily.
+/* Code Ready: IDE-grade editor (Monaco, the engine behind VS Code), vendored in vendor/monaco and loaded lazily.
    Adds VS Code-style colors, autocomplete with method suggestions and docs, snippets, and rename-all (F2).
    It works from file:// (no web workers, no fetch). If Monaco can't load, OR.ide.load() rejects and the
    plain textarea editor in code.js stays in use. */

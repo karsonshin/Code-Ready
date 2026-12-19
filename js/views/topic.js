@@ -1,4 +1,4 @@
-/* Offer Ready: topic lesson (#/topic/:id, #/topic/:id/:section).
+/* Code Ready: topic lesson (#/topic/:id, #/topic/:id/:section).
    Renders a data/topics/<id>.js file (schema in README.md) in the fixed teaching order: cues,
    intuition, visualizer, template, complexity, variations, worked problems, practice, mistakes,
    quiz, flashcards, go deeper, prerequisites. Sections without content are skipped. Topics with no

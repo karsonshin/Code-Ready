@@ -1,4 +1,4 @@
-/* Offer Ready: General Education (#/general-education, #/general-education/:id). */
+/* Code Ready: General Education (#/general-education, #/general-education/:id). */
 (function () {
   'use strict';
   var OR = window.OR, esc = OR.esc;

@@ -1,4 +1,4 @@
-# Brief: ingesting an outside study repo into Offer Ready
+# Brief: ingesting an outside study repo into Code Ready
 
 Source: `D:\Projects\dsaGod\Data-Structures-and-Algorithms-Python-master` (git-ignored; never edit or commit it). PDF text is already extracted to the folder named in your prompt, with `===== PAGE n =====` markers. If a page refers to a figure or looks garbled, Read the PDF itself with `pages`.
 

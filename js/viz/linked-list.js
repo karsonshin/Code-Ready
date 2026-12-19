@@ -1,4 +1,4 @@
-/* Offer Ready: linked-list visualizer (iterative reversal with prev / cur / next).
+/* Code Ready: linked-list visualizer (iterative reversal with prev / cur / next).
    Each frame is a snapshot, so stepping back just paints an earlier frame. Frame steps match the template's
    #@save/#@link/#@advance/#@done marks. A "skip the save" switch replays the classic bug. Node positions stay fixed;
    only the arrows between them change, which is the point: reversal is pointer surgery, not moving nodes.

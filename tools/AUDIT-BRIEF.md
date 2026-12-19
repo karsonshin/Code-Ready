@@ -1,6 +1,6 @@
-# Brief: accuracy audit of Offer Ready lesson content
+# Brief: accuracy audit of Code Ready lesson content
 
-Offer Ready (D:\Projects\dsaGod, static HTML/JS) teaches a new-grad software engineer (main language Python) for coding, system design and behavioral interviews. An in-app Tutor will answer questions using ONLY this content as its source of truth, so every statement in it must be correct. Your job is to AUDIT assigned content for factual errors and fix them in place.
+Code Ready (D:\Projects\dsaGod, static HTML/JS) teaches a new-grad software engineer (main language Python) for coding, system design and behavioral interviews. An in-app Tutor will answer questions using ONLY this content as its source of truth, so every statement in it must be correct. Your job is to AUDIT assigned content for factual errors and fix them in place.
 
 ## What to check (be a skeptical senior engineer)
 

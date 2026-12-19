@@ -1,4 +1,4 @@
-/* Offer Ready: sorting-race visualizer styles. */
+/* Code Ready: sorting-race visualizer styles. */
 .sr { --sc: 28px; --sg: 4px; display: grid; gap: var(--s-3); }
 .sr-lane { display: grid; gap: 4px; padding-bottom: var(--s-2); border-bottom: 1px solid var(--line); }
 .sr-lane:last-child { border-bottom: 0; }

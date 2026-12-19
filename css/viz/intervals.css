@@ -1,4 +1,4 @@
-/* Offer Ready: intervals visualizer styles. Prefix iv-. Bars move with transform only (translateX + scaleX of a
+/* Code Ready: intervals visualizer styles. Prefix iv-. Bars move with transform only (translateX + scaleX of a
    full-track-width element, so percentages are of the track), never width or left. Colours from tokens. */
 .iv { --lab: 62px; --row: 30px; display: grid; gap: var(--s-2); padding: 2px 3px; min-width: 0; }
 .iv-lane, .iv-axis { display: flex; align-items: center; height: var(--row); }

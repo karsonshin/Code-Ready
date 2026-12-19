@@ -1,4 +1,4 @@
-/* Offer Ready: circular-buffer queue visualizer (queues lesson).
+/* Code Ready: circular-buffer queue visualizer (queues lesson).
    Input: a capacity and a list of operations. A word enqueues, "-" dequeues. Frames are snapshots; frame steps match
    the template's #@full/#@enqueue/#@empty/#@dequeue/#@advance marks. head = oldest item, tail = next free slot. */
 (function () {

@@ -1,4 +1,4 @@
-/* Offer Ready: back-of-envelope estimator for the system design module.
+/* Code Ready: back-of-envelope estimator for the system design module.
    Pure math, no DOM, so tools/test_estimate.js can load it in node. In the browser it becomes OR.sd.estimate.
    Units are decimal (1 KB = 1,000 B, 1 GB = 10^9 B) because interview estimates round to powers of ten;
    a year is 365 days and a day is 86,400 s. Every row carries its formula with the numbers filled in. */

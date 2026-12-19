@@ -1,4 +1,4 @@
-/* Offer Ready: DP on trees visualizer styles. Reuses .va-read and .va-kv from app.css. */
+/* Code Ready: DP on trees visualizer styles. Reuses .va-read and .va-kv from app.css. */
 .tdp-tree { position: relative; width: 100%; max-width: 36rem; margin: 0 auto; }
 .tdp-edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .tdp-edges line { stroke: var(--line-strong, var(--ink-3)); stroke-width: 1.5; }

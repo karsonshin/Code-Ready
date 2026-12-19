@@ -1,4 +1,4 @@
-/* Offer Ready: 1-D DP visualizer (climbing stairs, house robber, decode ways; bottom-up or top-down with a memo).
+/* Code Ready: 1-D DP visualizer (climbing stairs, house robber, decode ways; bottom-up or top-down with a memo).
    Each frame is a snapshot of the table, so stepping back is just painting an earlier frame. Frame steps match the
    template's #@base/#@next/#@one/#@two/#@fill/#@answer marks (decode ways), which light up in sync. In top-down
    mode, 'call' and 'hit' have no line in the bottom-up template, so no line is lit for them. */

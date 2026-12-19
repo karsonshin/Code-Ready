@@ -1,4 +1,4 @@
-/* Offer Ready: sieve visualizer styles. Prefix sv-. Colours from tokens; state changes use colour and opacity only. */
+/* Code Ready: sieve visualizer styles. Prefix sv-. Colours from tokens; state changes use colour and opacity only. */
 .sv { display: grid; gap: var(--s-3); padding: 2px 3px; min-width: 0; }
 .sv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 6px; }
 .sv-cell { display: grid; place-items: center; min-height: 34px; border: 1px solid var(--line); border-radius: var(--r-1, 4px); background: var(--surface, transparent);

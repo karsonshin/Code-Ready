@@ -1,4 +1,4 @@
-/* Offer Ready: shell behaviour that is not a view: the sidebar width.
+/* Code Ready: shell behaviour that is not a view: the sidebar width.
    Drag the handle on the sidebar's right edge (or use the arrow keys on it) to any width from icons-only up to 440px. At about 150px and
    above the option names show; below it the sidebar becomes a strip of icons. Double-click the handle, press Home, or use the
    button at the top of the sidebar to switch between names and icons. The width is kept per device. */

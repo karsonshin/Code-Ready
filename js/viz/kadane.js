@@ -1,4 +1,4 @@
-/* Offer Ready: Kadane visualizer (maximum subarray, the lesson's template).
+/* Code Ready: Kadane visualizer (maximum subarray, the lesson's template).
    Each frame is a snapshot of the run, so stepping back is just painting an earlier frame. Frame steps
    match the template's #@check/#@extend/#@restart/#@record marks, which light up in sync. */
 (function () {

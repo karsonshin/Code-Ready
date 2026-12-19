@@ -1,4 +1,4 @@
-/* Offer Ready: monotonic-stack visualizer (the lesson's template: next greater value for every position).
+/* Code Ready: monotonic-stack visualizer (the lesson's template: next greater value for every position).
    Each frame is a snapshot, so stepping back repaints an earlier frame. Frame steps match the template's
    #@read/#@check/#@pop/#@push/#@end marks, which light up in sync. */
 (function () {

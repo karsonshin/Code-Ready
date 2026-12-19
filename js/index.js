@@ -1,4 +1,4 @@
-/* Offer Ready: the concept index and comparison engine (no DOM except compareHTML, which only builds strings).
+/* Code Ready: the concept index and comparison engine (no DOM except compareHTML, which only builds strings).
    Data: OR.glossary = [[id, term, category, definition, analogy, example, { aka, vs, see }]]  (data/index/*.js)
          OR.compare  = [[id, title, [glossary ids], [[dimension, value per item...]], [pick-it-when per item], tip]]  (data/index/compare-*.js)
    OR.idx.find(text) -> ranked entries;  OR.idx.lookup(name) -> one entry or null;  OR.idx.parseCompare(question) -> [entries] or null;
