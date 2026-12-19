@@ -166,3 +166,16 @@ a, button, summary, [role="button"], .chip { -webkit-tap-highlight-color: transp
   .is-dragging-nav .rail a { cursor: grabbing; }
 }
 .rail a.nav-link { -webkit-user-drag: element; }
+
+/* Interface helpers (js/toolkit.js) */
+.read-bar { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--accent, #6aa5ff); transform: scaleX(0); transform-origin: left; z-index: 60; pointer-events: none; }
+.is-focus .rail, .is-focus .topbar, .is-focus .tabbar { display: none !important; }
+.is-focus .app { --rail-cur: 0px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "main"; }
+.is-focus .app > main { max-width: 780px; margin-inline: auto; }
+.note-pad { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: min(340px, calc(100vw - 32px)); background: var(--surface, #1c2230); border: 1px solid var(--line, #2c3446); border-radius: 8px; box-shadow: 0 8px 28px rgba(0,0,0,.35); z-index: 70; }
+.note-pad[hidden] { display: none; }
+.note-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--line, #2c3446); font-size: 13px; }
+.note-pad textarea { display: block; width: 100%; min-height: 160px; resize: vertical; border: 0; background: transparent; color: inherit; padding: 10px; font: 16px/1.5 var(--font-ui); box-sizing: border-box; }
+.kb-list { display: grid; gap: 6px; margin: 0 0 12px; }
+.kb-list > div { display: flex; gap: 12px; align-items: baseline; }
+.kb-list dt { min-width: 110px; } .kb-list dd { margin: 0; }

@@ -87,7 +87,8 @@
           splitHTML() +
           '<section class="section"><h2 class="section-title" id="mk-now"></h2><p id="mk-say"></p></section>' +
           '<section class="section"><h2 class="section-title">The question</h2><div class="prose">' + (st ? OR.md(st.q + '\n\n' + st.ex) : '<p>Open it on <a href="https://leetcode.com/problems/' + esc(p.slug) + '/" target="_blank" rel="noopener">LeetCode</a>.</p>') + '</div>' +
-          '<p class="muted">Code in the <a href="#/playground" target="_blank" rel="noopener">Playground</a> or on LeetCode in another tab. The clock keeps running here.</p></section>' +
+          '</section>' +
+          '<section class="section"><h2 class="section-title">Your code</h2><div id="mk-panel"></div></section>' +
           '<div class="btn-row"><button class="btn" data-act="end">Finish and score</button><button class="btn btn-ghost" data-act="abort">Abandon</button></div></div>';
         function paint() {
           var sec = Math.floor((Date.now() - r.start) / 1000), left = TOTAL * 60 - sec, i = phaseAt(Math.max(0, sec));
@@ -97,6 +98,8 @@
           OR.$('#mk-now', main).textContent = PHASES[i].name + ' (' + PHASES[i].min + ' min)';
           OR.$('#mk-say', main).textContent = PHASES[i].say;
         }
+        var x = (OR.problemExtras && OR.problemExtras(p.lc)) || {};
+        OR.codePanel(OR.$('#mk-panel', main), { key: 'mock:code:' + p.lc, starter: x.starter || { py: 'class Solution:\n    def solve(self):\n        pass\n', js: 'function solve() {\n  \n}\n' }, tests: x.tests });
         paint(); tick = setInterval(paint, 1000);
         OR.$('[data-act="end"]', main).onclick = function () { stop(); score(r, p); };
         OR.$('[data-act="abort"]', main).onclick = function () {
