@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Code Ready">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="theme-color" content="#221f1a">
+<meta name="theme-color" content="#151922">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/resume.css">
@@ -118,6 +118,7 @@
     <div class="topbar-spacer"></div>
     <div class="stopwatch" id="stopwatch" data-state="idle"></div>
     <div class="seg lang-seg" id="lang-seg" role="radiogroup" aria-label="Code language"></div>
+    <button class="icon-btn split-btn" type="button" id="split-btn" data-act="split" aria-pressed="false" aria-label="Split view: open a second window" title="Open a second window (Ctrl \)"></button>
     <button class="icon-btn ai-btn" type="button" id="ai-btn" data-act="ai" aria-label="Ask the Tutor (Ctrl J)" title="Ask the Tutor (Ctrl J)"><svg class="icon" aria-hidden="true"><use href="#i-ai"/></svg></button>
     <button class="icon-btn" type="button" id="theme-btn" data-act="theme" aria-label="Theme"></button>
   </header>
@@ -579,6 +580,7 @@
 <script defer src="data/paths.js"></script>
 <script defer src="js/views/paths.js"></script>
 <script defer src="js/glossary-hover.js"></script>
+<script defer src="js/split.js"></script>
 <script defer src="js/quick-index.js"></script>
 <script defer src="js/kb.js"></script>
 <script defer src="js/qa.js"></script>
