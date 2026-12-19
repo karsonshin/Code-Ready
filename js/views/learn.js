@@ -166,7 +166,7 @@
     var sources = [];
     bites().forEach(function (b) { if (sources.indexOf(b.source) < 0) sources.push(b.source); });
     sources.sort();
-    main.innerHTML = '<div class="page ql"><header class="ql-hero"><div><h1 class="page-title display">Quick Learn</h1><p class="page-lede">Learn one thing in ' + (mins === 30 ? 'half an hour' : 'ten minutes') + '. Tap through cards, answer as you go, ask the tutor when something is unclear.</p></div>' +
+    main.innerHTML = '<div class="page ql"><header class="ql-hero"><div><h1 class="page-title display">Quick Learn</h1><p class="page-lede">Learn one thing in ' + (mins === 30 ? 'half an hour' : 'ten minutes') + '. Tap through cards, answer as you go, ask the tutor when something is unclear.</p><p class="ql-master"><a class="btn btn-primary" href="#/cs-master">' + OR.icon('cpu', 'icon-sm') + 'CS Master: everything on one page</a> <a class="btn" href="#/index">' + OR.icon('search', 'icon-sm') + 'Concept index</a></p></div>' +
       '<div class="ql-stats"><span><strong class="num">' + streak() + '</strong> day streak</span><span><strong class="num">' + today + '</strong> today</span><span><strong class="num">' + nDone + '</strong> learned</span></div></header>' +
       '<div class="seg ql-mode" role="radiogroup" aria-label="Length"><button type="button" role="radio" aria-checked="' + (mins === 10) + '" data-m="10">10 minutes</button><button type="button" role="radio" aria-checked="' + (mins === 30) + '" data-m="30">30 minutes</button></div>' +
       '<section aria-labelledby="ql-up"><div class="ql-row-head"><h2 class="section-title" id="ql-up">Up next for you</h2><button class="btn btn-sm" type="button" id="ql-surprise">' + OR.icon('zap', 'icon-sm') + 'Surprise me</button></div>' +

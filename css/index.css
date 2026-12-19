@@ -1,0 +1,30 @@
+/* Offer Ready: Concept index and Compare. Tokens only, so light and dark follow the theme. */
+.ix-search { margin-block: var(--s-4); }
+.ix-list { list-style: none; padding: 0; margin: var(--s-3) 0 0; display: grid; gap: var(--s-2); }
+.ix-letter { font: 760 var(--text-xl)/1 var(--font-ui); color: var(--accent); margin-top: var(--s-4); }
+.ix-row { border: 1px solid var(--line); border-radius: var(--r-2); background: var(--surface); padding: var(--s-3) var(--s-4); display: grid; gap: var(--s-1); }
+.ix-row-head { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: baseline; }
+.ix-term { font: 740 var(--text-lg)/1.2 var(--font-ui); color: var(--ink); text-decoration: none; }
+.ix-term:hover { color: var(--accent); }
+.ix-cat { font-size: var(--text-xs); color: var(--ink-3); border: 1px solid var(--line); border-radius: 99px; padding: 0 var(--s-2); }
+.ix-cmp { margin-inline-start: auto; font-size: var(--text-xs); }
+.ix-def, .ix-ana { margin: 0; font-size: var(--text-sm); color: var(--ink); max-width: 75ch; }
+.ix-ana { color: var(--ink-2); }
+.ix-ana span { font-weight: 700; color: var(--accent); }
+.ix-one { max-width: 46rem; }
+.ix-card { border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); padding: var(--s-4) var(--s-5); margin-block: var(--s-3); }
+.ix-card h2 { font: 700 var(--text-xs)/1 var(--font-ui); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin: 0 0 var(--s-2); }
+.ix-card p { margin: 0; font-size: var(--text-md, 1rem); line-height: 1.55; }
+.ix-card-ana { background: var(--accent-wash); border-color: var(--accent-line); }
+.cmp-pick { display: grid; gap: var(--s-3); margin-block: var(--s-4); }
+.cmp-chosen { display: inline-flex; gap: var(--s-2); align-items: center; }
+.cmp-x { border: 0; background: none; color: var(--ink-2); cursor: pointer; font-size: 1.1em; line-height: 1; padding: 0 2px; }
+.cmp-hits { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.cmp-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); }
+.cmp { border-collapse: collapse; width: 100%; min-width: 34rem; font-size: var(--text-sm); }
+.cmp th, .cmp td { padding: var(--s-3) var(--s-4); text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.cmp thead th { font: 740 var(--text-md, 1rem)/1.2 var(--font-ui); background: var(--accent-wash); position: sticky; top: 0; }
+.cmp tbody th { width: 9rem; font-weight: 700; color: var(--ink-2); background: var(--bg); }
+.cmp tbody tr:last-child th, .cmp tbody tr:last-child td { border-bottom: 0; }
+.cmp-tip, .cmp-note { margin-top: var(--s-3); font-size: var(--text-sm); color: var(--ink-2); max-width: 75ch; }
+.ai-cmp .cmp { min-width: 26rem; }
