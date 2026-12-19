@@ -1,4 +1,4 @@
-/* Offer Ready: first run. Four questions, a live season preview, then the plan. */
+/* Code Ready: first run. Four questions, a live season preview, then the plan. */
 (function () {
   'use strict';
   var OR = window.OR, esc = OR.esc;
@@ -52,7 +52,7 @@
       };
       main.innerHTML = '<div class="onboard">' +
         '<div class="onboard-intro">' +
-          '<span class="brand"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="5" width="28" height="22" rx="3" fill="var(--accent)"/><circle cx="7" cy="10" r="1.6" fill="var(--bg)"/><circle cx="25" cy="10" r="1.6" fill="var(--bg)"/><rect x="8" y="15" width="16" height="3" rx="1" fill="var(--accent-ink)"/><rect x="8" y="20" width="10" height="2.5" rx="1" fill="var(--accent-ink)" opacity=".7"/></svg><span class="brand-word">Offer Ready</span></span>' +
+          '<span class="brand"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="5" width="28" height="22" rx="3" fill="var(--accent)"/><circle cx="7" cy="10" r="1.6" fill="var(--bg)"/><circle cx="25" cy="10" r="1.6" fill="var(--bg)"/><rect x="8" y="15" width="16" height="3" rx="1" fill="var(--accent-ink)"/><rect x="8" y="20" width="10" height="2.5" rx="1" fill="var(--accent-ink)" opacity=".7"/></svg><span class="brand-word">Code Ready</span></span>' +
           '<h1 class="onboard-title display">Let’s plan your season.</h1>' +
           '<p class="page-lede">Four answers, about a minute. Everything stays on this computer, and you can change any of it later in Settings.</p>' +
           '<form class="onboard-form" id="ob-form" novalidate>' +

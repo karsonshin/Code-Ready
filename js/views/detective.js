@@ -1,4 +1,4 @@
-/* Offer Ready: Pattern Detective (#/detective).
+/* Code Ready: Pattern Detective (#/detective).
    Shows an original problem statement and asks which pattern solves it, before any hint. Cases come from
    each lesson's `detective` entries; unseen cases come first, then ones you last got wrong. Accuracy is
    kept per pattern in store.detective. */

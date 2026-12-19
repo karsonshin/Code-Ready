@@ -1,4 +1,4 @@
-/* Offer Ready: segment tree visualizer styles. Array cells reuse .va-cell from app.css. */
+/* Code Ready: segment tree visualizer styles. Array cells reuse .va-cell from app.css. */
 .seg-tree { position: relative; width: 100%; max-width: 40rem; margin: 0 auto 1.25rem; }
 .seg-edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .seg-edges line { stroke: var(--line-strong, var(--ink-3)); stroke-width: 1.5; transition: opacity var(--dur-2) var(--ease-out), stroke var(--dur-2) var(--ease-out); }

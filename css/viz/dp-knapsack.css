@@ -1,4 +1,4 @@
-/* Offer Ready: knapsack visualizer styles (.dpk-*). Inputs and readouts reuse .va-input, .va-presets, .va-read, .va-kv. */
+/* Code Ready: knapsack visualizer styles (.dpk-*). Inputs and readouts reuse .va-input, .va-presets, .va-read, .va-kv. */
 .va-presets .chip[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-soft-ink); border-color: var(--accent-line); }
 .dpk-fields { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: end; }
 .dpk-fields > div { display: grid; gap: var(--s-1); min-width: 0; }

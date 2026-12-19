@@ -1,4 +1,4 @@
-/* Offer Ready: LRU cache visualizer (design-ds lesson).
+/* Code Ready: LRU cache visualizer (design-ds lesson).
    Input: capacity (1 to 4) and an operation list such as "put 1 1, put 2 2, get 1, put 3 3".
    Shows the hash map (key -> node) and the doubly linked list in recency order: the front (next to HEAD) is the most recent,
    the node next to TAIL is the one evicted. A touched node is lifted out, then dropped in at the front.

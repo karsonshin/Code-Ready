@@ -1,4 +1,4 @@
-/* Offer Ready: KMP visualizer. First the failure (LPS) table is built by sliding the pattern under itself,
+/* Code Ready: KMP visualizer. First the failure (LPS) table is built by sliding the pattern under itself,
    then the search slides the pattern along the text and, on a mismatch, jumps to lps[matched-1] instead of restarting.
    Frames are snapshots. Frame steps map to template marks via MARK: bfall / bextend / bset (build), jump / match / cmp / found (search).
    A frame shows one comparison: top[a] against pat[q], with the pattern drawn at offset a - q. */

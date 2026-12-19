@@ -1,4 +1,4 @@
-/* Offer Ready: 1-D DP visualizer styles (reuses .va-input, .va-row, .va-cell, .va-read from app.css). The shared pattern is .dp-*. */
+/* Code Ready: 1-D DP visualizer styles (reuses .va-input, .va-row, .va-cell, .va-read from app.css). The shared pattern is .dp-*. */
 .va-presets .chip[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-soft-ink); border-color: var(--accent-line); }
 .dp-presets { display: contents; }
 .dp-scroll { overflow-x: auto; scrollbar-width: thin; padding-bottom: var(--s-2); }

@@ -1,4 +1,4 @@
-/* Offer Ready: heap visualizer (a min-heap drawn as a tree and as an array).
+/* Code Ready: heap visualizer (a min-heap drawn as a tree and as an array).
    Inserts every value with sift-up, then extracts the minimum repeatedly with sift-down: the lesson template's heap_sorted.
    Each frame is a snapshot, so stepping back just paints an earlier frame. Frame steps match the template's
    #@append/#@up/#@swapup/#@root/#@move/#@child/#@down/#@swapdown marks. Styles: css/viz/heap.css (.hp-*). */

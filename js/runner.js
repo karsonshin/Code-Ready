@@ -1,4 +1,4 @@
-/* Offer Ready: code runner.
+/* Code Ready: code runner.
    JavaScript runs in a fresh Web Worker per run (built from a Blob, so it works from file://),
    killed after a time limit. Python runs in Pyodide inside a long-lived worker, lazy-loaded from
    jsDelivr on the first Python run; a timeout kills that worker and the next run reloads it.

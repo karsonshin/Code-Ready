@@ -1,4 +1,4 @@
-/* Offer Ready: bit manipulation visualizer styles (.bit-*). Inputs and presets reuse .va-input, .va-presets, .va-read. */
+/* Code Ready: bit manipulation visualizer styles (.bit-*). Inputs and presets reuse .va-input, .va-presets, .va-read. */
 .bit-ctl { display: grid; gap: var(--s-3); }
 .bit-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); font-size: var(--text-xs); }
 .bit-chips .chip[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-soft-ink); border-color: var(--accent-line); }

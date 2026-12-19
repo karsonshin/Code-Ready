@@ -1,4 +1,4 @@
-/* Offer Ready: bitmask DP visualizer styles (.bm-*). Inputs and readouts reuse .va-input, .va-presets, .va-read. */
+/* Code Ready: bitmask DP visualizer styles (.bm-*). Inputs and readouts reuse .va-input, .va-presets, .va-read. */
 .bm-fields { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: end; }
 .bm-fields > div { display: grid; gap: var(--s-1); min-width: 0; flex: 1 1 14rem; max-width: 26rem; }
 .bm { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: 2px 3px; }

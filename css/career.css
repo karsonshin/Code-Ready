@@ -1,4 +1,4 @@
-/* Offer Ready: Career & offers and Wellbeing. Uses tokens only. */
+/* Code Ready: Career & offers and Wellbeing. Uses tokens only. */
 .cr-page > * + *, .wb-page > * + * { margin-top: var(--s-6); }
 .cr-page .page-head, .wb-page .page-head { margin-bottom: var(--s-4); }
 .cr-prose, .wb-prose { max-width: var(--measure); }

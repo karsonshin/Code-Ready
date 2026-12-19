@@ -1,4 +1,4 @@
-/* Offer Ready: planning engine.
+/* Code Ready: planning engine.
    Season generator (timeline + weekly hours -> weekly blocks), mastery, pace, streaks,
    weekly hours and tonight's three items. Shared by Today, Plan, Roadmap and Progress. */
 (function () {

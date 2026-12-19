@@ -1,4 +1,4 @@
-/* Offer Ready: minimum spanning tree visualizer styles. Chips reuse .va-kv from app.css. */
+/* Code Ready: minimum spanning tree visualizer styles. Chips reuse .va-kv from app.css. */
 .ms-svg { display: block; width: 100%; max-width: 30rem; margin: 0 auto; height: auto; }
 .ms-e line { stroke: var(--line-strong, var(--ink-3)); stroke-width: 1.75; transition: stroke var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out); }
 .ms-e text { font: 600 11px/1 var(--font-mono); fill: var(--ink-2, var(--ink)); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }

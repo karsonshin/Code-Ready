@@ -1,4 +1,4 @@
-/* Offer Ready: grid DP visualizer. Two modes on a grid you edit (numbers are step costs, x is a wall):
+/* Code Ready: grid DP visualizer. Two modes on a grid you edit (numbers are step costs, x is a wall):
    "Min path sum" (each cell = own cost + cheaper of the two cells it can come from) and
    "Unique paths" (each cell = paths from above + paths from the left). Cells fill row by row, each with a
    "pull" frame (the two source cells, arrows pointing in) and a "fill" frame, then the answer is traced back

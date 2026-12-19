@@ -1,4 +1,4 @@
-/* Offer Ready: prefix-sum visualizer (subarray sum equals k, the lesson's template).
+/* Code Ready: prefix-sum visualizer (subarray sum equals k, the lesson's template).
    Each frame is a snapshot, so stepping back is just painting an earlier frame. Frame steps match the
    template's #@add/#@look/#@store marks. A "hit" frame is a look-up that found matches (same template line). */
 (function () {

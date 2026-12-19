@@ -1,4 +1,4 @@
-/* Offer Ready: hand-placed SVG figures (state machines, activity, use case, sequence) and the three theory
+/* Code Ready: hand-placed SVG figures (state machines, activity, use case, sequence) and the three theory
    simulators (DFA runner, Turing machine, truth table). Colors come from tokens via css/theory.css. */
 (function () {
   'use strict';

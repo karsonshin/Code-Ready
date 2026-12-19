@@ -1,4 +1,4 @@
-/* Offer Ready: Resume studio (#/resume/:tab/:id).
+/* Code Ready: Resume studio (#/resume/:tab/:id).
    Tabs: Guide, Builder (live one-page preview, print to PDF), Documents (PDFs in IndexedDB + cover letters),
    Companies (records with URL autofill that works offline). Also exposes OR.resumeUI for the Pipeline view.
    Data: store.resume, store.coverLetters, store.companies, and OR.docs (IndexedDB). */
@@ -395,7 +395,7 @@
       var body = OR.$('#rz-d-body'); if (!body) return;
       var total = docs.reduce(function (t, d) { return t + (d.size || 0); }, 0);
       var letters = st().coverLetters.slice().sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); });
-      OR.$('#rz-d-banner').innerHTML = avail ? '' : '<div class="banner" data-tone="warn">' + OR.icon('warning') + '<div><strong>PDF storage isn’t available in this browser window.</strong> ' + esc(err) + ' This usually means private or incognito mode, or storage blocked in the browser’s settings. Cover letters below still work, because they are saved with your other progress. To keep PDFs, open Offer Ready in a normal window.</div></div>';
+      OR.$('#rz-d-banner').innerHTML = avail ? '' : '<div class="banner" data-tone="warn">' + OR.icon('warning') + '<div><strong>PDF storage isn’t available in this browser window.</strong> ' + esc(err) + ' This usually means private or incognito mode, or storage blocked in the browser’s settings. Cover letters below still work, because they are saved with your other progress. To keep PDFs, open Code Ready in a normal window.</div></div>';
       var groups = {}, order = [];
       docs.forEach(function (d) { var k = UI.company(d.companyId) ? d.companyId : ''; if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(d); });
       order.sort(function (a, b) { return !a ? 1 : !b ? -1 : UI.companyName(a).localeCompare(UI.companyName(b)); });

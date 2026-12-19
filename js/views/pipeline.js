@@ -1,4 +1,4 @@
-/* Offer Ready: Pipeline (#/pipeline). A kanban of every application, stored in state.pipeline.
+/* Code Ready: Pipeline (#/pipeline). A kanban of every application, stored in state.pipeline.
    Drag and drop, with keyboard-accessible move buttons. Cards link to companies (state.companies),
    stored PDFs (OR.docs) and cover letters (state.coverLetters). Uses OR.resumeUI from resume.js. */
 (function () {

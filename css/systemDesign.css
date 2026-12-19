@@ -1,4 +1,4 @@
-/* Offer Ready: System design module (js/views/systemDesign.js). Reuses the topic lesson layout (.tp-*) and tokens. */
+/* Code Ready: System design module (js/views/systemDesign.js). Reuses the topic lesson layout (.tp-*) and tokens. */
 .sd-crumbs { display: flex; gap: var(--s-2); align-items: center; margin-bottom: var(--s-4); font-size: var(--text-sm); color: var(--ink-3); }
 .sd-crumbs a { color: var(--ink-2); }
 .sd-sec { margin-top: var(--s-10); }

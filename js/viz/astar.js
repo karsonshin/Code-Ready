@@ -1,4 +1,4 @@
-/* Offer Ready: A* visualizer. A*, Dijkstra and greedy best-first search on a grid you edit, with a Manhattan-distance heuristic.
+/* Code Ready: A* visualizer. A*, Dijkstra and greedy best-first search on a grid you edit, with a Manhattan-distance heuristic.
    The point of the page: A* returns the same shortest path as Dijkstra but looks at far fewer cells, because the heuristic pulls
    the search toward the goal. Greedy best-first looks at even fewer but can return a longer path.
    Click or use the arrow keys plus Enter/Space to draw walls and move the start (S) and end (E); every edit re-runs.

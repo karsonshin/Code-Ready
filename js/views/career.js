@@ -1,4 +1,4 @@
-/* Offer Ready: Career & offers. Index (#/career) and pages (#/career/:id). Content in data/career.js.
+/* Code Ready: Career & offers. Index (#/career) and pages (#/career/:id). Content in data/career.js.
    Persists inside the existing `drafts` namespace: career:offers, career:fields, career:checks. */
 (function () {
   'use strict';

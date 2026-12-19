@@ -1,4 +1,4 @@
-/* Offer Ready: knapsack visualizer (1-D max-value DP, the lesson's template), with a 0/1 vs unbounded toggle.
+/* Code Ready: knapsack visualizer (1-D max-value DP, the lesson's template), with a 0/1 vs unbounded toggle.
    Each frame is a snapshot of the run, so stepping back is just painting an earlier frame. Frame steps match the
    template's #@item/#@loop/#@cell marks, which light up in sync. The only difference between the modes is the
    direction of the capacity loop, and the "uses" line under each cell shows what that direction does. */

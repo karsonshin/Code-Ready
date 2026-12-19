@@ -1,4 +1,4 @@
-/* Offer Ready: Daily Signal, a repeatable five-question learning check-in. */
+/* Code Ready: Daily Signal, a repeatable five-question learning check-in. */
 (function () {
   'use strict';
   var OR = window.OR, esc = OR.esc, ROUND_SIZE = 5;

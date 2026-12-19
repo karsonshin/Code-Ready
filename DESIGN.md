@@ -1,5 +1,5 @@
 ---
-name: Offer Ready
+name: Code Ready
 description: A nightly interview-prep studio drawn as an athletic training log, with the whole prep season charted to offer day.
 colors:
   timing-blue: "#2b3fe0"
@@ -157,13 +157,13 @@ components:
     rounded: "{rounded.lg}"
 ---
 
-# Design System: Offer Ready
+# Design System: Code Ready
 
 ## Overview
 
 **Creative North Star: "The Training Block"**
 
-Offer Ready treats interview prep as an athletic training season, not a backlog. A coach's periodization log sets the grammar: one season, a weekly load, a race day. The owner opens it at night and sees the day and phase, the distance to offer day, and tonight's three items with times. The surface refuses the category default of a sidebar plus a grid of topic cards with progress bars. Structure comes from hairline rules, tabular numerals and shape-coded marks instead of card chrome.
+Code Ready treats interview prep as an athletic training season, not a backlog. A coach's periodization log sets the grammar: one season, a weekly load, a race day. The owner opens it at night and sees the day and phase, the distance to offer day, and tonight's three items with times. The surface refuses the category default of a sidebar plus a grid of topic cards with progress bars. Structure comes from hairline rules, tabular numerals and shape-coded marks instead of card chrome.
 
 The voice is precise and instrument-like, with a textbook warmth in the reading pages. Graphite neutrals tinted cool carry everything. One timing-blue accent is reserved for action, selection and the live week. Numbers are the hero: LeetCode numbers and week counts are set as race-bib numerals in condensed Archivo, and every place data lives uses tabular figures. Radii are small, like instrument bezels.
 

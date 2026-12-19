@@ -1,4 +1,4 @@
-/* Offer Ready: intervals visualizer. Two modes over the same bars on a number line:
+/* Code Ready: intervals visualizer. Two modes over the same bars on a number line:
    merge (sort by start, grow the current merged range) and the meeting-rooms sweep line (start/end events, room count).
    Marks (merge): sort / open / overlap / extend / push. Marks (sweep): events / esort / sweep / rooms / peak.
    Frames are snapshots built by the pure frames(ivs, mode); paint() builds the DOM once per input and then only

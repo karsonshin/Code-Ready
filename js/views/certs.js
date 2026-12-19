@@ -1,4 +1,4 @@
-/* Offer Ready: Certifications (#/certs, #/certs/:id, #/certs/:id/practice).
+/* Code Ready: Certifications (#/certs, #/certs/:id, #/certs/:id/practice).
    Guides come from data/certs/*.js (OR.certs): the track format (sections, quiz, cards) plus `exam` (official outline,
    domains with weights, tips, plan, labs) and `practice` (original exam-style questions tagged with a domain).
    Practice runs and scores live in drafts['cert:<id>'] so they back up and sync like everything else. */

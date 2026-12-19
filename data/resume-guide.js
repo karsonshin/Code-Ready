@@ -1,4 +1,4 @@
-/* Offer Ready: resume guide content and cover-letter templates (all original wording).
+/* Code Ready: resume guide content and cover-letter templates (all original wording).
    Rendered by js/views/resume.js. Prose strings go through OR.md / OR.inline. */
 (function () {
   'use strict';

@@ -1,4 +1,4 @@
-/* Offer Ready: Pipeline kanban (#/pipeline). */
+/* Code Ready: Pipeline kanban (#/pipeline). */
 .pl > * { min-width: 0; }
 .pl-due-panel { margin-bottom: var(--s-6); }
 .pl-due-list li { flex-wrap: wrap; }

@@ -1,4 +1,4 @@
-/* Offer Ready: LIS visualizer. Default view animates the patience-sorting tails array with a binary-search
+/* Code Ready: LIS visualizer. Default view animates the patience-sorting tails array with a binary-search
    placement for each value (append or replace); a toggle shows the O(n^2) dp row instead.
    Each frame is a snapshot, so stepping back is just painting an earlier frame. Tails steps match the template's
    #@next/#@range/#@probe/#@right/#@left/#@append/#@replace/#@done marks. The dp view lights only #@next and #@done

@@ -1,4 +1,4 @@
-/* Offer Ready: DP on trees visualizer.
+/* Code Ready: DP on trees visualizer.
    Type a tree in level order (`3 2 3 null 3 null 1`). A post-order DFS fills in a pair for every node, built only from its children's pairs:
    house robber III gives (rob, skip); max path sum gives (best through the node, best going down from it). Frames are precomputed
    snapshots. Frame steps are the lesson template's #@marks: rnull/rleft/rright/take/skip/rret (robber), gnull/gleft/gright/through/down (path).

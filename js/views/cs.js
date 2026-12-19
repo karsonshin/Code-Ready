@@ -1,4 +1,4 @@
-/* Offer Ready: CS fundamentals refresher (#/cs, #/cs/:id).
+/* Code Ready: CS fundamentals refresher (#/cs, #/cs/:id).
    Tracks come from data/cs/*.js (OR.cs: lesson sections, mini-quiz, flashcards). Two special pages:
    #/cs/sql is the SQL practice set (OR.csSql: no database, the reference solution and the exact expected
    table are data; you self-check), and #/cs/quick is the searchable quick-hit list (OR.csQuick).

@@ -1,4 +1,4 @@
-/* Offer Ready: the on-device language model.
+/* Code Ready: the on-device language model.
    A small open model (Qwen2.5-0.5B-Instruct, 4-bit) that runs entirely in this browser on the graphics card through WebGPU, using the
    WebLLM runtime. Its files (runtime, GPU program, weights) are served by this site from the ai/ folder, so nothing is sent to any
    outside service and, once loaded, it works offline. It needs https (or localhost), so it does not run from a file:// copy.

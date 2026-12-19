@@ -1,4 +1,4 @@
-/* Offer Ready: Dijkstra visualizer styles (.dj-*). Table cells reuse .va-cell from app.css. */
+/* Code Ready: Dijkstra visualizer styles (.dj-*). Table cells reuse .va-cell from app.css. */
 .dj-ends { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; max-width: 28rem; }
 .dj-ends .input { width: 5.5rem; flex: none; }
 .dj-ends label { font: 600 var(--text-2xs)/1 var(--font-mono); font-stretch: var(--stretch-mono); color: var(--ink-3); }

@@ -16,7 +16,7 @@ One user: the owner, a new-grad software-engineering candidate whose primary int
 
 ## Product Purpose
 
-Offer Ready is a personal interview-prep studio. It takes the owner from their current level to passing coding, system design and behavioral rounds at high-paying tech companies, and then through the job search to a signed new-grad offer. The timeline starts on October 1, 2026, and the goal is a position secured by May 2027. Success: the owner opens it every day, always knows exactly what to do next, and finishes with an offer.
+Code Ready is a personal interview-prep studio. It takes the owner from their current level to passing coding, system design and behavioral rounds at high-paying tech companies, and then through the job search to a signed new-grad offer. The timeline starts on October 1, 2026, and the goal is a position secured by May 2027. Success: the owner opens it every day, always knows exactly what to do next, and finishes with an offer.
 
 ## Positioning
 
@@ -49,7 +49,7 @@ It's a studio for one owner, not a link directory or a problem list. Every topic
 
 ## Brand Commitments
 
-- Name: "Offer Ready". No existing logo or assets.
+- Name: "Code Ready". No existing logo or assets.
 - Voice: direct, practical and interview-real (what to say in the room, how interviewers score). Wellbeing guidance is practical, not preachy.
 - Binding visual constraints from the owner, recorded verbatim in intent and not expanded here:
   - It must not look like a generic Tailwind/shadcn dashboard or a GeeksforGeeks clone.

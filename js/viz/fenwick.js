@@ -1,4 +1,4 @@
-/* Offer Ready: Fenwick tree visualizer (the lesson's template: build, `update i v`, `prefix i`).
+/* Code Ready: Fenwick tree visualizer (the lesson's template: build, `update i v`, `prefix i`).
    Positions are 1-indexed. Each frame is a snapshot (array a, tree t), so stepping back repaints an earlier one.
    Frame steps match the template marks: build, upadd, upjump, downadd, downjump. */
 (function () {

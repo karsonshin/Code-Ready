@@ -1,4 +1,4 @@
-/* Offer Ready: tree traversal visualizer.
+/* Code Ready: tree traversal visualizer.
    Type a tree in level order (`1 2 3 null 4`) and watch preorder, inorder, postorder (the recursion's call stack) or
    level order (the BFS queue). Frames are precomputed snapshots, so stepping back paints an earlier one. Frame steps match the
    lesson template's #@null/#@left/#@right/#@pre/#@in/#@post (DFS) and #@level/#@deq/#@visit/#@enq (BFS) marks.

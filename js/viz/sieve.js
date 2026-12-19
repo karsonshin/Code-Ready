@@ -1,4 +1,4 @@
-/* Offer Ready: sieve visualizer. Two modes over the same player:
+/* Code Ready: sieve visualizer. Two modes over the same player:
    the Sieve of Eratosthenes on a number grid (primes below n, n up to 60), and Euclid's gcd on two numbers.
    Marks (sieve): init / bound / prime / cross / count. Marks (gcd): gloop / gstep / gdone.
    Frames are snapshots built by the pure frames(); paint() builds the DOM once per input and then only changes classes. */

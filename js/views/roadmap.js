@@ -1,4 +1,4 @@
-/* Offer Ready: Roadmap (#/roadmap). The prerequisite graph of every topic, laid out in columns by depth
+/* Code Ready: Roadmap (#/roadmap). The prerequisite graph of every topic, laid out in columns by depth
    (a topic sits one column right of its deepest prerequisite), colored by mastery. Hover or focus a topic to
    light its prerequisites and what it unlocks. The recommended order is the plan's own order below the graph. */
 (function () {

@@ -1,6 +1,6 @@
-# Brief: writing a new CS track for Offer Ready
+# Brief: writing a new CS track for Code Ready
 
-Offer Ready (D:\Projects\dsaGod, static HTML/JS) has "CS fundamentals" tracks (`#/cs/<id>`): readable lessons with a mini-quiz and flashcards. You write ONE new track as `data/cs/<id>.js`. Match the depth, voice and format of the existing tracks: read `data/cs/databases.js` (best example) and `data/cs/os.js` first. The learner is a new-grad software engineer (main language Python) who wants to be current and interview-ready. They want plain words, every new term defined where it first appears, small concrete examples, and accurate facts.
+Code Ready (D:\Projects\dsaGod, static HTML/JS) has "CS fundamentals" tracks (`#/cs/<id>`): readable lessons with a mini-quiz and flashcards. You write ONE new track as `data/cs/<id>.js`. Match the depth, voice and format of the existing tracks: read `data/cs/databases.js` (best example) and `data/cs/os.js` first. The learner is a new-grad software engineer (main language Python) who wants to be current and interview-ready. They want plain words, every new term defined where it first appears, small concrete examples, and accurate facts.
 
 ## File format
 

@@ -1,4 +1,4 @@
-/* Offer Ready: more Quick Learn bites, generated from the hand-written concept index, comparisons and CS Master (js/views/learn.js calls these).
+/* Code Ready: more Quick Learn bites, generated from the hand-written concept index, comparisons and CS Master (js/views/learn.js calls these).
    Every sentence shown comes from those files; the questions are built from them (a term's own definition or analogy is the right answer,
    other terms' are the wrong ones), so nothing here is invented. */
 (function () {

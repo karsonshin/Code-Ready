@@ -1,4 +1,4 @@
-/* Offer Ready: state.
+/* Code Ready: state.
    localStorage wrapper (guarded, with an in-memory fallback), export/import, resume tracking,
    activity log, flashcard SRS (SM-2 style), problem review queue, and an IndexedDB document store. */
 (function () {
@@ -362,9 +362,9 @@
     // Parse and validate without touching current state.
     parseBackup: function (text) {
       var obj;
-      try { obj = JSON.parse(text); } catch (e) { throw new Error('This file isn’t valid JSON, so it can’t be an Offer Ready backup.'); }
-      if (!isObj(obj) || obj.app !== 'offer-ready' || !isObj(obj.data)) throw new Error('This file isn’t an Offer Ready backup (it has no Offer Ready data inside).');
-      if (typeof obj.version === 'number' && obj.version > VERSION) throw new Error('This backup comes from a newer version of Offer Ready. Update the app files, then import again.');
+      try { obj = JSON.parse(text); } catch (e) { throw new Error('This file isn’t valid JSON, so it can’t be an Code Ready backup.'); }
+      if (!isObj(obj) || obj.app !== 'offer-ready' || !isObj(obj.data)) throw new Error('This file isn’t an Code Ready backup (it has no Code Ready data inside).');
+      if (typeof obj.version === 'number' && obj.version > VERSION) throw new Error('This backup comes from a newer version of Code Ready. Update the app files, then import again.');
       var state = sanitize(obj.data);
       var docs = Array.isArray(obj.docs) ? obj.docs.filter(function (d) { return isObj(d) && typeof d.id === 'string'; }) : [];
       return { state: state, docs: docs, exportedAt: obj.exportedAt || '', summary: store.summarize(state, docs.length) };

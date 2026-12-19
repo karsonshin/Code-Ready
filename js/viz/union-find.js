@@ -1,4 +1,4 @@
-/* Offer Ready: union-find visualizer (the lesson's DSU template, with each optimization switchable).
+/* Code Ready: union-find visualizer (the lesson's DSU template, with each optimization switchable).
    Marks: find / climb / compress / same / link / merge. Each frame is a snapshot of the parent array,
    so stepping back repaints an earlier one. frames(ops, n, opt) is the pure builder; paint/mount only draw it. */
 (function () {

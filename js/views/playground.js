@@ -1,4 +1,4 @@
-/* Offer Ready: code playground (#/playground). Scratch space that runs JavaScript offline and Python
+/* Code Ready: code playground (#/playground). Scratch space that runs JavaScript offline and Python
    through Pyodide. Each language's code autosaves. Problem-specific editors live on the problem pages. */
 (function () {
   'use strict';

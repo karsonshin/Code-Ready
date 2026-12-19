@@ -1,4 +1,4 @@
-/* Offer Ready: Cheat sheets (#/cheatsheets, #/cheatsheets/:id).
+/* Code Ready: Cheat sheets (#/cheatsheets, #/cheatsheets/:id).
    Seven one-page printable sheets. Content lives in data/cheatsheets/*.js, each pushing
    { n, id, title, blurb, render(h) } onto OR.cheatsheets; h is the helper kit built here. */
 (function () {
@@ -94,7 +94,7 @@
       (isLang ? '<div class="seg" role="group" aria-label="Columns"><button type="button" data-cs="all" aria-pressed="' + !oneLang + '">All four</button><button type="button" data-cs="one" aria-pressed="' + oneLang + '">' + esc(OR.langName(OR.lang())) + '</button></div>' : '') +
       '<button class="btn btn-primary" type="button" data-cs="print">' + OR.icon('file', 'icon-sm') + 'Print this sheet</button></div></div>' +
       '<article class="cs-sheet cs-' + s.id + (s.pages > 1 ? ' cs-multi' : '') + (isLang && oneLang ? ' cs-one' : '') + '" aria-label="' + esc(s.title) + '">' +
-      '<header class="cs-ph"><span class="cs-ph-n">' + String(s.n).padStart(2, '0') + '</span><h2>' + esc(s.title) + '</h2><span class="cs-ph-brand">Offer Ready cheat sheet</span></header>' +
+      '<header class="cs-ph"><span class="cs-ph-n">' + String(s.n).padStart(2, '0') + '</span><h2>' + esc(s.title) + '</h2><span class="cs-ph-brand">Code Ready cheat sheet</span></header>' +
       body + '</article>' +
       '<nav class="cs-pager no-print" aria-label="Other sheets">' +
       (prev ? '<a href="#/cheatsheets/' + prev.id + '">' + OR.icon('chevron-left', 'icon-sm') + esc(prev.title) + '</a>' : '<span></span>') +

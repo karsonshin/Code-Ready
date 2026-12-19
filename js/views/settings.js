@@ -1,4 +1,4 @@
-/* Offer Ready: Settings. Language, theme, motion, season, backup (export/import), reset. */
+/* Code Ready: Settings. Language, theme, motion, season, backup (export/import), reset. */
 (function () {
   'use strict';
   var OR = window.OR, esc = OR.esc;

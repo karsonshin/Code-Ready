@@ -1,4 +1,4 @@
-/* Offer Ready: two-string DP visualizer. Two modes over the same table:
+/* Code Ready: two-string DP visualizer. Two modes over the same table:
    "LCS" (step names match the template's #@init/#@match/#@skip/#@trace marks) and
    "Edit distance" (its code is in the lesson's Variations, so no template line lights).
    Each frame is a snapshot of the whole table, so stepping back is just painting an earlier frame. */

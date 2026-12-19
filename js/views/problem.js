@@ -1,4 +1,4 @@
-/* Offer Ready: problem detail (#/problem/:num).
+/* Code Ready: problem detail (#/problem/:num).
    Status, a problem timer (adds to the time logged for the problem), the hint ladder (the pattern,
    then written hints, then the solution), notes that autosave, and an editor that runs the tests. */
 (function () {

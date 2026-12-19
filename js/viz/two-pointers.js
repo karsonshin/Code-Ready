@@ -1,4 +1,4 @@
-/* Offer Ready: two-pointers visualizer. Two modes:
+/* Code Ready: two-pointers visualizer. Two modes:
    "Pair sum" (opposite ends on a sorted array; step names match the template's #@compare/#@found/#@moveL/#@moveR marks) and
    "Dedupe" (read/write pointers; its code is in the lesson's Variations, so no template line lights).
    Each frame is a snapshot, so stepping back is just painting an earlier frame. */

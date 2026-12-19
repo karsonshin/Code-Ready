@@ -1,4 +1,4 @@
-/* Offer Ready: automatic backup file (Chrome and Edge, File System Access API). The owner picks a .json file once;
+/* Code Ready: automatic backup file (Chrome and Edge, File System Access API). The owner picks a .json file once;
    the app rewrites it a few seconds after changes. Browser data can be cleared or tied to a moved folder, so this file
    is the safety net: Settings > Import backup restores from it. The handle lives in its own IndexedDB database. */
 (function () {
@@ -33,7 +33,7 @@
     supported: !!window.showSaveFilePicker,
     state: function () { return state; },
     enable: async function () {
-      handle = await window.showSaveFilePicker({ suggestedName: 'offer-ready-autobackup.json', types: [{ description: 'Offer Ready backup', accept: { 'application/json': ['.json'] } }] });
+      handle = await window.showSaveFilePicker({ suggestedName: 'offer-ready-autobackup.json', types: [{ description: 'Code Ready backup', accept: { 'application/json': ['.json'] } }] });
       await idb('readwrite', function (s) { return s.put(handle, 'file'); });
       state.on = true; await write();
     },

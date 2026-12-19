@@ -1,4 +1,4 @@
-/* Offer Ready: pure helpers for the resume studio and pipeline (no DOM, no network).
+/* Code Ready: pure helpers for the resume studio and pipeline (no DOM, no network).
    URL parser (company/role guesses from a pasted link), bullet hints, keyword matcher, plain-text export.
    Works in the browser (window.OR.rlib) and in node (module.exports) so tools/test_autofill.js can assert it. */
 (function () {

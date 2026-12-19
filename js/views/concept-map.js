@@ -1,4 +1,4 @@
-/* Offer Ready: interactive map of lesson and track relationships. */
+/* Code Ready: interactive map of lesson and track relationships. */
 (function () {
   'use strict';
   var OR = window.OR, esc = OR.esc;

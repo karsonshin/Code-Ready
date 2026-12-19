@@ -1,4 +1,4 @@
-# Offer Ready: build status
+# Code Ready: build status
 
 The resumable ledger for this multi-session build. Read this first in any new session, and update it at every phase boundary.
 

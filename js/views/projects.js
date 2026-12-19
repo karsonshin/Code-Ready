@@ -1,4 +1,4 @@
-/* Offer Ready: resume project walkthroughs. */
+/* Code Ready: resume project walkthroughs. */
 (function () {
   'use strict';
   var OR = window.OR, esc = OR.esc;

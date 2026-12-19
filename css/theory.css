@@ -1,4 +1,4 @@
-/* Offer Ready: Theory & design figures and simulators (js/theory.js). Tokens only, so light and dark follow the theme. */
+/* Code Ready: Theory & design figures and simulators (js/theory.js). Tokens only, so light and dark follow the theme. */
 .tf-scroll { overflow-x: auto; border-block: 1px solid var(--line); padding-block: var(--s-3); }
 .tf-svg { display: block; width: 100%; height: auto; margin-inline: auto; overflow: visible; }
 .tf-box { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.25; }

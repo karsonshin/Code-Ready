@@ -1,4 +1,4 @@
-/* Offer Ready: folds data/extras/<id>.js into the lesson for the same topic.
+/* Code Ready: folds data/extras/<id>.js into the lesson for the same topic.
    OR.extras[id] = { primer, breakdown, think, drills, how: { <leetcode number>: 'how the solution was found' } }.
    Kept in separate files so a lesson can gain material without rewriting its 60 to 100 KB file. */
 (function () {

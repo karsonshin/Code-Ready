@@ -1,4 +1,4 @@
-/* Offer Ready: binary-search visualizer (lower bound: the first index whose value is >= target).
+/* Code Ready: binary-search visualizer (lower bound: the first index whose value is >= target).
    Each frame is a snapshot, so stepping back is just painting an earlier frame. Frame steps match the
    template's #@loop/#@mid/#@test/#@right/#@left/#@done marks, which light up in sync. */
 (function () {

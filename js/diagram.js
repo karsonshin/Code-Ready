@@ -1,4 +1,4 @@
-/* Offer Ready: architecture and class diagrams (SVG, interactive, accessible).
+/* Code Ready: architecture and class diagrams (SVG, interactive, accessible).
    OR.diagram(host, spec)      layered architecture diagram with a detail panel and optional request-path scenarios.
    OR.classDiagram(host, spec) UML-style class boxes with inheritance, composition and association.
    Spec formats are documented in README.md ("System design content schema") and data/sd/schema.md.

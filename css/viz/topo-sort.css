@@ -1,4 +1,4 @@
-/* Offer Ready: topological sort visualizer styles (.ts-*; cells reuse .va-* from app.css). */
+/* Code Ready: topological sort visualizer styles (.ts-*; cells reuse .va-* from app.css). */
 .ts-svg { display: block; width: 100%; height: auto; }
 .ts-e path { fill: none; stroke: var(--ink-3); stroke-width: 1.5; transition: stroke var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out); }
 .ts-e polygon { fill: var(--ink-3); transition: fill var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out); }

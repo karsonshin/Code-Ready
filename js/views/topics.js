@@ -1,4 +1,4 @@
-/* Offer Ready: Topics index (#/topics), the owner's pick "Season lanes" (2026-10-02).
+/* Code Ready: Topics index (#/topics), the owner's pick "Season lanes" (2026-10-02).
    One lane per phase in plan order, with each phase's week range; a row fills as its mastery grows. */
 (function () {
   'use strict';

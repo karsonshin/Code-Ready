@@ -1,6 +1,6 @@
-# Brief: round 5 content for Offer Ready (data engineering focus)
+# Brief: round 5 content for Code Ready (data engineering focus)
 
-Offer Ready (`D:\Projects\dsaGod`) is a static HTML/JS study app (GitHub Pages, works offline). It is a personal learning app for one person:
+Code Ready (`D:\Projects\dsaGod`) is a static HTML/JS study app (GitHub Pages, works offline). It is a personal learning app for one person:
 a CS senior (ASU Online, graduating May 2027) interviewing NOW for **data engineer / data science / entry-level SWE** roles. Main language Python; also SQL,
 JavaScript/TypeScript, Java. Today is **2026-12-15**. They need to learn fast, but completely.
 

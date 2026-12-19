@@ -1,4 +1,4 @@
-/* Offer Ready: trie visualizer (tries lesson).
+/* Code Ready: trie visualizer (tries lesson).
    Input: a word list to insert, then queries. "cat" searches for the whole word, "ca*" asks startsWith.
    Nodes are named by their prefix ('' is the root), so the final trie is laid out once and nodes appear as they are created.
    Frames are snapshots; frame steps match the template's #@check/#@make/#@walk/#@flag/#@miss/#@end/#@prefix marks.

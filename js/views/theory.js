@@ -1,4 +1,4 @@
-/* Offer Ready: Theory & design (#/theory, #/theory/:id). Tracks come from data/theory/*.js (OR.theory) and reuse
+/* Code Ready: Theory & design (#/theory, #/theory/:id). Tracks come from data/theory/*.js (OR.theory) and reuse
    the CS track page (OR.renderTrack). A section may add `figure` (OR.figureHTML), `classes` (OR.classDiagram)
    or `sim` (OR.sims). */
 (function () {

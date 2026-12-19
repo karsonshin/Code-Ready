@@ -1,4 +1,4 @@
-/* Offer Ready: My stack (#/skills, #/skills/:id).
+/* Code Ready: My stack (#/skills, #/skills/:id).
    One page per skill on the owner's resume (data/skills/*.js, OR.skills): the track format plus `group` and `mine`
    (how the skill shows up on the resume, how to talk about it, likely follow-up questions). */
 (function () {

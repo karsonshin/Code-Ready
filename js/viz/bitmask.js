@@ -1,4 +1,4 @@
-/* Offer Ready: bitmask DP visualizer (minimum-cost assignment, the lesson's template).
+/* Code Ready: bitmask DP visualizer (minimum-cost assignment, the lesson's template).
    dp[mask] = cheapest way to give the first popcount(mask) workers the jobs in mask. Masks are visited in increasing
    order, each one tries to add one more job, and at the end the parent links give the best assignment back.
    Each frame is a snapshot of the run. Frame steps match the template's #@mask/#@pick/#@relax/#@done marks. */

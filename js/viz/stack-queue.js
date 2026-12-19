@@ -1,4 +1,4 @@
-/* Offer Ready: stack-queue visualizer. Default (the stacks lesson): bracket matching with a stack.
+/* Code Ready: stack-queue visualizer. Default (the stacks lesson): bracket matching with a stack.
    mount(host, { mode: 'queue' }) shows a queue instead: words are enqueued, "-" dequeues. Frames are snapshots;
    frame steps match the template's #@read/#@push/#@check/#@match/#@fail/#@end marks. */
 (function () {

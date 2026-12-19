@@ -1,4 +1,4 @@
-/* Offer Ready: Progress, the training log.
+/* Code Ready: Progress, the training log.
    Recent places (resume), study calendar, hours by week, problems, topic mastery, flashcards, manual log. */
 (function () {
   'use strict';

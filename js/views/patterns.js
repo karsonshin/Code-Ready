@@ -1,4 +1,4 @@
-/* Offer Ready: Patterns (#/patterns).
+/* Code Ready: Patterns (#/patterns).
    The LeetCode patterns playbook (data/patterns/playbook.js, OR.patterns: track format) with, on top, a tool that reads
    the input bounds and says which running time will pass and which algorithms fit. The bounds table is a rule of thumb
    (about 10^8 simple operations per second in C++/Java, several times fewer in Python), and the page says so. */
