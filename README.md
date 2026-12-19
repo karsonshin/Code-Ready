@@ -12,6 +12,8 @@ Double-click `index.html` to open it. It works offline from `file://`, with no s
 
 - **General Education** contains practical foundations in math, statistics, hardware, HCI, physics, digital media/game design, and economics/finance. Each lesson explains why it matters and how it relates to CS.
 - **CS Fundamentals** now includes student-focused lessons on software engineering, languages and compilers, the web platform, cybersecurity, cryptography, blockchain, and distributed systems, alongside operating systems, networking, databases, infrastructure, and AI.
+- **Concept index** (`#/index`) is a quick-lookup glossary: every term has a plain definition, an analogy and a tiny example. **Compare** (`#/compare/a~b~c`) puts related terms side by side with trade-offs and a "pick it when" row, for example GROUP BY vs HAVING vs WHERE or data lake vs warehouse. The AI tutor answers "X vs Y" and "what is X" questions from these hand-written entries only.
+- **CS Master** (`#/cs-master`, button at the top of Quick Learn) is one page of minimum-viable notes by topic, filterable by role (CS, software, data, AI/ML).
 - **Concept map** is an interactive, zoomable graph connecting curriculum topics, CS tracks, certifications, resume skills, projects, and General Education; completed lessons are highlighted.
 - **Brainrot** is a separate, local-first discovery feed with 74 sourced posts, interactive post-specific diagrams, worked examples, curiosity challenges, varied formats, topic filters, saved ideas, quizzes, share links, narration where supported, and optional XP/streak goals. Its likes, follows, interests, learned posts, and reading position persist in the existing backup-friendly state. Quick Learn remains a separate structured study flow.
 - **Explain it back** saves a short learner-written explanation next to a model answer.
@@ -23,6 +25,10 @@ Double-click `index.html` to open it. It works offline from `file://`, with no s
 Content is plain data in classic `<script>` files, because `file://` blocks `fetch()` and ES modules. Add each new file to `index.html` with `<script defer src="...">`, above `js/views/stubs.js`.
 
 Brainrot cards live in `data/brainrot.js` as `OR.brainrotPosts`; each post pairs its hook and explanation with a custom interactive graphic, why-it-matters context, a concrete example, a challenge and answer, sources, and a deeper lesson link. The route and interactions are in `js/views/brainrot.js`, with responsive feed styles in `css/brainrot.css`. Add a unique graphic title and labeled, explained nodes for every post, add new source entries to the shared source catalog, and preserve unique post IDs.
+
+### Concept index, comparisons and CS Master
+
+`data/index/*.js` hold `OR.glossary` rows `[id, term, category, definition, analogy, example, { aka, vs, see }]` and `OR.compare` rows `[id, title, [term ids], [[dimension, one value per term]], [pick-it-when per term], rule of thumb]`. `data/master/*.js` hold `OR.master` sections `{ id, order, title, roles, body, deeper }`. Validate with `node tools/check_index.js` and `node tools/check_master.js`; a compare row with the wrong number of cells, an unknown id or a dead link fails the check.
 
 ### Problems: `data/problems.js` (generated)
 

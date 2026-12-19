@@ -8,13 +8,13 @@
 (function () {
   'use strict';
   var OR = window.OR, esc = OR.esc, CHAT = 'ai:chat';
-  var SUGGEST = ['How do I sort a list in Python?', 'Show me BFS code', 'Explain Kadane’s algorithm', 'How do I implement a min heap?', 'When should I use a hash map vs a set?', 'How does consistent hashing work?'];
+  var SUGGEST = ['How do I sort a list in Python?', 'Show me BFS code', 'Explain Kadane’s algorithm', 'How do I implement a min heap?', 'Difference between GROUP BY and HAVING', 'Data lake vs data warehouse', 'What is idempotency?', 'When should I use a hash map vs a set?', 'How does consistent hashing work?'];
   var msgs = [], busy = false, abort = null, root = null, drawer = null, scrim = null, ui = {};
 
   /* ---------- History (kept with your progress so it follows you between devices) ---------- */
   function load() { var h = OR.store.get().drafts[CHAT]; msgs = Array.isArray(h) ? h.filter(function (m) { return m && typeof m.text === 'string'; }) : []; }
   var saveSoon = OR.debounce(function () {
-    var keep = msgs.slice(-30).map(function (m) { return { role: m.role, text: m.text.slice(0, 12000), model: m.model ? m.model.slice(0, 6000) : undefined, mode: m.mode, dropped: m.dropped, sources: m.sources, qa: m.qa, related: m.related, lesson: m.lesson ? m.lesson.slice(0, 9000) : undefined, ts: m.ts }; });
+    var keep = msgs.slice(-30).map(function (m) { return { cmp: m.cmp, term: m.term, role: m.role, text: m.text.slice(0, 12000), model: m.model ? m.model.slice(0, 6000) : undefined, mode: m.mode, dropped: m.dropped, sources: m.sources, qa: m.qa, related: m.related, lesson: m.lesson ? m.lesson.slice(0, 9000) : undefined, ts: m.ts }; });
     OR.store.update(function (s) { s.drafts[CHAT] = keep; });
   }, 800);
   function aiOn() { return OR.localai && OR.localai.enabled() && OR.localai.supported(); }
@@ -56,7 +56,17 @@
     var lesson = m.lesson ? '<details class="ai-lessons"><summary>Walk through it step by step (from your lesson)</summary><div class="prose ai-body">' + renderBody(m.lesson) + '</div></details>' : '';
     return '<div class="ai-msg ai-bot">' + badge(m) + '<div class="prose ai-body">' + renderBody(OR.qaEngine.markdown(e)) + '</div>' + src + lesson + chips(m.related, 'Related questions') + '</div>';
   }
+  function cmpHTML(m) {
+    var ids = (m.cmp || []).filter(function (i) { return OR.idx.get(i); }); if (ids.length < 2) return '';
+    var set = OR.idx.setFor(ids), more = OR.idx.sets().filter(function (s) { return s !== set && ids.some(function (i) { return s.items.indexOf(i) >= 0; }); }).slice(0, 4);
+    return '<div class="ai-msg ai-bot ai-cmp"><p class="ai-badge">' + OR.icon('check', 'icon-sm') + (set ? 'Hand-written comparison' : 'Definitions side by side (no written trade-off table for this group yet)') + '</p>' +
+      '<div class="prose ai-body"><h3 class="cmp-h">' + ids.map(function (i) { return esc(OR.idx.get(i).term); }).join(' vs ') + '</h3>' + OR.idx.compareHTML(ids, { compact: true }) + '</div>' +
+      '<p><a class="btn btn-sm" href="#/compare/' + ids.join('~') + '">Open the full comparison</a></p>' +
+      (more.length ? '<div class="ai-related"><p class="faint">Related comparisons</p><div class="ai-chips">' + more.map(function (s) { return '<a class="chip" href="#/compare/' + s.items.join('~') + '">' + esc(s.title) + '</a>'; }).join('') + '</div></div>' : '') + '</div>';
+  }
   function msgHTML(m) {
+    if (m.role === 'assistant' && m.mode === 'compare') return cmpHTML(m);
+    if (m.role === 'assistant' && m.mode === 'term' && OR.idx.get(m.term)) return '<div class="ai-msg ai-bot"><p class="ai-badge">' + OR.icon('check', 'icon-sm') + 'From the concept index (hand-written)</p><div class="prose ai-body">' + OR.idx.termHTML(OR.idx.get(m.term)) + '</div></div>';
     if (m.role === 'assistant' && m.mode === 'direct') { var qe = OR.qaEngine.get(m.qa); if (qe) return directHTML(m, qe); }
     if (m.role === 'user') return '<div class="ai-msg ai-user"><p>' + esc(m.text).replace(/\n/g, '<br>') + '</p></div>';
     var model = m.model !== undefined
@@ -123,6 +133,8 @@
     opts = opts || {}; text = String(text || '').trim(); if (!text || busy) return;
     OR.assistant.open();
     msgs.push({ role: 'user', text: opts.display || text, ts: Date.now() });
+    var cmpIds = !opts.selection && OR.idx && OR.idx.parseCompare(text);   // "X vs Y", "difference between X and Y": answered only from the hand-written comparisons
+    if (cmpIds) { msgs.push({ role: 'assistant', text: 'Comparison: ' + cmpIds.map(function (e) { return e.term; }).join(' vs '), mode: 'compare', cmp: cmpIds.map(function (e) { return e.id; }), ts: Date.now(), sources: [] }); paintLog(true); saveSoon(); return; }
     var page = pageContext(), query = opts.selection ? opts.selection + (opts.kind === 'code' ? ' code example' : '') : text;
     var qa = OR.qaEngine.answer(opts.selection || text, { min: opts.selection ? 6 : 0 });
     if (qa.confident && !(opts.selection && opts.kind === 'define' && qa.sim < 0.6)) {
@@ -131,6 +143,8 @@
       msgs.push({ role: 'assistant', text: qa.entry.title, mode: 'direct', qa: qa.entry.id, related: qa.related.map(function (e) { return e.id; }), lesson: tw ? tw.md : '', ts: Date.now(), sources: [] });
       paintLog(true); saveSoon(); return;
     }
+    var dq = !opts.selection && OR.idx && OR.idx.parseDefine(text);   // "what is a mutex": the index's own definition, not a fuzzy match
+    if (dq) { msgs.push({ role: 'assistant', text: dq.term, mode: 'term', term: dq.id, ts: Date.now(), sources: [] }); paintLog(true); saveSoon(); return; }
     var defs = opts.selection && opts.kind !== 'code' ? OR.kb.define(opts.selection, 4) : [];
     var local = OR.kb.answer(query, { page: page, teach: !!opts.selection && opts.kind !== 'code' });
     var bot = { role: 'assistant', text: '', mode: 'local', ts: Date.now(), sources: [] };

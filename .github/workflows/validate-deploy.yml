@@ -35,6 +35,9 @@ jobs:
           node tools/check_extras.js
           node tools/check_bites.js
           node tools/check_tech.js
+          node tools/check_index.js
+          node tools/check_master.js
+          node tools/check_track.js data/cs/machine-learning.js
       - name: Run browser integration tests
         run: python tools/check_engine.py
       - name: Refresh Tech pulse feed for this deploy (not committed)
