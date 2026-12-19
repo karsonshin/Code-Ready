@@ -298,6 +298,7 @@
   // Update the query string without a re-render (filters that should survive reloads).
   OR.setQuery = function (q) {
     var ctx = current; if (!ctx) return;
+    if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#pane2')) return;   // a filter typed in the second window must not rewrite the main window's address
     var qs = new URLSearchParams();
     Object.keys(q).forEach(function (k) { if (q[k] !== '' && q[k] != null && q[k] !== false) qs.set(k, q[k]); });
     var h = ctx.path + (qs.toString() ? '?' + qs.toString() : '');

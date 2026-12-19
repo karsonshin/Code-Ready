@@ -79,8 +79,8 @@
   addEventListener('scroll', hide, { passive: true }); addEventListener('hashchange', hide);
 
   var timer = null;
-  function later() { clearTimeout(timer); timer = setTimeout(function () { try { scan(document.querySelector('main') || document.body); } catch (e) { console.error('glossary hover', e); } }, 150); }
-  function start() { var m = document.querySelector('main') || document.body; new MutationObserver(later).observe(m, { childList: true, subtree: true }); later(); }
+  function later() { clearTimeout(timer); timer = setTimeout(function () { try { scan(document.querySelector('.app') || document.body); } catch (e) { console.error('glossary hover', e); } }, 150); }
+  function start() { var m = document.querySelector('.app') || document.body; new MutationObserver(later).observe(m, { childList: true, subtree: true }); later(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   OR.glossaryHover = { scan: scan };
 })();
