@@ -88,6 +88,7 @@
   try { var w = +localStorage.getItem('offer-ready:railw'); if (!(w >= 56 && w <= 440)) w = innerWidth >= 1180 ? 236 : 68; document.documentElement.style.setProperty('--rail-w', w + 'px'); document.documentElement.setAttribute('data-rail', w < 150 ? 'compact' : 'full'); } catch (e) { document.documentElement.setAttribute('data-rail', innerWidth >= 1180 ? 'full' : 'compact'); }
 </script>
 <link rel="stylesheet" href="css/phone.css">
+<link rel="stylesheet" href="css/polish.css">
 </head>
 <body>
 <a class="skip" href="javascript:void 0" data-act="skip">Skip to content</a>
@@ -117,7 +118,7 @@
     <div class="topbar-spacer"></div>
     <div class="stopwatch" id="stopwatch" data-state="idle"></div>
     <div class="seg lang-seg" id="lang-seg" role="radiogroup" aria-label="Code language"></div>
-    <button class="icon-btn ai-btn" type="button" id="ai-btn" data-act="ai" aria-label="Ask the AI tutor (Ctrl J)" title="Ask the AI tutor (Ctrl J)"><svg class="icon" aria-hidden="true"><use href="#i-ai"/></svg></button>
+    <button class="icon-btn ai-btn" type="button" id="ai-btn" data-act="ai" aria-label="Ask the Tutor (Ctrl J)" title="Ask the Tutor (Ctrl J)"><svg class="icon" aria-hidden="true"><use href="#i-ai"/></svg></button>
     <button class="icon-btn" type="button" id="theme-btn" data-act="theme" aria-label="Theme"></button>
   </header>
 
@@ -575,6 +576,7 @@
 <script defer src="data/master/systems.js"></script>
 <script defer src="data/master/data-ai.js"></script>
 <script defer src="js/views/master.js"></script>
+<script defer src="js/quick-index.js"></script>
 <script defer src="js/kb.js"></script>
 <script defer src="js/qa.js"></script>
 <script defer src="js/localai.js"></script>

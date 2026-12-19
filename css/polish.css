@@ -1,0 +1,103 @@
+/* Offer Ready: finishing layer, loaded last.
+   1. Calmer surfaces: lists are ruled rows instead of a wall of boxed cards; gradients, blur and pill shapes are gone.
+   2. Phone and tablet comfort (iOS Safari included): inputs never trigger zoom, tap targets reach 44px, tables scroll on their own,
+      phone layouts respect the notch and home indicator, and the new Concept index, Compare and CS Master pages reflow properly. Tokens only. */
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+a, button, summary, [role="button"], .chip { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+/* ---------- 1. Calmer surfaces ---------- */
+.topbar { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.ql-foot { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); }
+
+/* Overview lists (CS, Theory, Certs, Skills, Gen Ed, Concept index results, Quick Learn): ruled rows, quiet hover */
+.csf-grid-cards { display: block; border-top: 1px solid var(--line-strong); }
+.csf-card { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; padding: var(--s-4) var(--s-1); transition: none; }
+.csf-card:hover { background: var(--surface-2); border-color: var(--line); }
+.csf-card-alt { border-style: solid; }
+.csf-card .bib-tag { border-width: 1px; color: var(--ink-3); min-width: 3ch; height: 24px; font-size: var(--text-sm); }
+.csf-card-title { font-size: var(--text-md); }
+.csf-card:hover .csf-card-title { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+@media (min-width: 1000px) { .csf-grid-cards { columns: 2; column-gap: var(--s-8); } .csf-card { break-inside: avoid; } }
+
+.ql-list { display: block; border-top: 1px solid var(--line-strong); }
+.ql-item { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; padding: var(--s-3) var(--s-1); min-height: 0; gap: var(--s-1); }
+.ql-item:hover { background: var(--surface-2); border-color: var(--line); }
+.ql-item:active { transform: none; background: var(--surface-2); }
+.ql-item-hook { -webkit-line-clamp: 2; }
+.ql-item .chip { border-color: transparent; background: none; padding: 0; height: auto; color: var(--accent-text); font-weight: 650; }
+
+/* Pills become small rounded rectangles, the same as every other control */
+.br-badge, .br-tabs, .br-tabs button, .br-interest, .br-graphic-next, .br-post-meta > span { border-radius: var(--r-2); }
+.br-more-actions summary { border-radius: var(--r-2); }
+.ql-bar, .daily-progress, .br-progress-track { border-radius: var(--r-1); }
+
+/* Flat, not glowing */
+.br-progress-track span { background: var(--accent); }
+.wk-row.is-now { background: var(--accent-wash); }
+:is(.br-feed, .br-stage, .brainrot) { background-image: none; }
+
+/* Hover: a quiet tint rather than an accent glow */
+.csf-card:hover, .ix-row:hover { background: var(--surface-2); }
+
+/* Headings: hierarchy from size and weight, not decoration */
+.section-title { font-size: var(--text-lg); font-weight: 720; letter-spacing: 0; padding-bottom: var(--s-2); border-bottom: 1px solid var(--line); }
+.eyebrow { color: var(--ink-3); font-weight: 600; letter-spacing: 0.02em; text-transform: none; }
+
+/* ---------- New pages: Concept index, Compare, CS Master ---------- */
+.ix-list { display: block; border-top: 1px solid var(--line-strong); margin-top: var(--s-3); }
+.ix-row { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; padding: var(--s-4) var(--s-1); }
+.ix-letter { margin: var(--s-6) 0 var(--s-1); padding: 0 var(--s-1); font-size: var(--text-lg); color: var(--ink-3); }
+.ix-cat { border: 0; padding: 0; color: var(--ink-3); border-radius: 0; }
+.ix-cat::before { content: "· "; }
+.ix-ana span { color: var(--ink-3); font-weight: 600; }
+.ix-cmp { color: var(--accent-text); padding: var(--s-1) var(--s-2); margin-inline-end: calc(var(--s-2) * -1); }
+.ix-card { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; padding: var(--s-4) 0; margin: 0; }
+.ix-card-ana { background: none; border-color: var(--line); border-left: 3px solid var(--accent); padding-left: var(--s-4); }
+.ix-card h2 { letter-spacing: 0.02em; text-transform: none; font-size: var(--text-sm); }
+.cmp-wrap { border-radius: var(--r-2); background: none; -webkit-overflow-scrolling: touch; }
+.cmp thead th { background: var(--surface-2); }
+.cmp tbody th { background: none; }
+.m-sec-head h2 { font-size: var(--text-xl); }
+.m-toc button { border-radius: var(--r-2); }
+
+/* ---------- Phone and tablet comfort ---------- */
+@media (pointer: coarse), (max-width: 760px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea, .input { font-size: 16px; }   /* iOS zooms into smaller fields */
+  .chip, button.chip { min-height: 36px; padding-inline: var(--s-3); }
+  .ix-cmp, .m-toc button, .cmp-x { min-height: 44px; display: inline-flex; align-items: center; }
+  .ix-row-head { gap: var(--s-1) var(--s-3); }
+  .csf-card, .ql-item, .ix-row { padding-block: var(--s-4); }
+}
+@media (max-width: 760px) {
+  .page-head { margin-bottom: var(--s-5); }
+  .page-head .btn { width: 100%; justify-content: center; }
+  .ql-master { display: grid; gap: var(--s-2); }
+  .ql-master .btn { width: 100%; justify-content: center; min-height: 44px; }
+  .ix-term { font-size: var(--text-md); }
+  .ix-def, .ix-ana { max-width: none; }
+  /* Compare: the term column stays put while the other columns scroll sideways */
+  .cmp { min-width: 0; width: max-content; min-width: 100%; }
+  .cmp th, .cmp td { padding: var(--s-3); min-width: 11rem; }
+  .cmp tbody th { min-width: 7rem; width: 7rem; position: sticky; left: 0; background: var(--bg); z-index: 1; box-shadow: 1px 0 0 var(--line); }
+  .cmp thead th:first-child { position: sticky; left: 0; z-index: 2; min-width: 7rem; }
+  /* CS Master: topics become one swipeable strip pinned under the bar */
+  .m-toc { position: sticky; top: var(--top-h, 56px); z-index: 5; margin-inline: calc(var(--s-4) * -1); padding: var(--s-2) var(--s-4); background: var(--bg); border-bottom: 1px solid var(--line); }
+  .m-toc ol { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: var(--s-2); }
+  .m-toc ol::-webkit-scrollbar { display: none; }
+  .m-toc li { flex: none; }
+  .m-toc button { white-space: nowrap; }
+  .m-sec { scroll-margin-top: calc(var(--top-h, 56px) + 56px); padding-block: var(--s-5); }
+  .m-roles { margin-inline-start: 0; flex-basis: 100%; }
+  .m-prose pre, .m-prose .md-code { font-size: 12.5px; }
+  .m-prose .table-wrap, .prose .table-wrap { -webkit-overflow-scrolling: touch; }
+  .cmp-hits .btn { min-height: 44px; }
+  /* Tutor: comparison tables fit the sheet */
+  .ai-cmp .cmp-wrap { margin-inline: calc(var(--s-3) * -1); border-inline: 0; border-radius: 0; }
+}
+/* Tutor sheet and drawer: use the visible viewport on iOS, and clear the home indicator */
+@supports (height: 100dvh) { @media (max-width: 760px) { .ai-drawer { max-height: 100dvh; } } }
+.ai-form { padding-bottom: calc(var(--s-3) + env(safe-area-inset-bottom)); }
+.page { padding-inline: max(0px, env(safe-area-inset-left)) max(0px, env(safe-area-inset-right)); }
+@media (hover: none) { .csf-card:hover, .ql-item:hover, .ix-row:hover { background: none; } .csf-card:active, .ql-item:active, .ix-row:active { background: var(--surface-2); } }
+@media (prefers-reduced-motion: reduce) { .m-sec, .m-toc { scroll-behavior: auto; } }

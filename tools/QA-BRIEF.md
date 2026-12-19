@@ -1,4 +1,4 @@
-# Brief: writing the Answer Bank for Offer Ready's AI tutor
+# Brief: writing the Answer Bank for Offer Ready's Tutor
 
 Offer Ready (D:\Projects\dsaGod, static HTML/JS) has an in-app tutor. Learners (a new-grad engineer, main language Python) type questions like "how do I sort a list in Python?", "how to build BFS", "explain Kadane's algorithm", "what's the difference between a stack and a queue?", "how does consistent hashing work?". The tutor must return the RIGHT ANSWER and WORKING CODE immediately, not related paragraphs. No AI model is used for facts: every answer comes from entries YOU write here, so each one must be correct, direct and verified by running it.
 

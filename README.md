@@ -12,7 +12,7 @@ Double-click `index.html` to open it. It works offline from `file://`, with no s
 
 - **General Education** contains practical foundations in math, statistics, hardware, HCI, physics, digital media/game design, and economics/finance. Each lesson explains why it matters and how it relates to CS.
 - **CS Fundamentals** now includes student-focused lessons on software engineering, languages and compilers, the web platform, cybersecurity, cryptography, blockchain, and distributed systems, alongside operating systems, networking, databases, infrastructure, and AI.
-- **Concept index** (`#/index`) is a quick-lookup glossary: every term has a plain definition, an analogy and a tiny example. **Compare** (`#/compare/a~b~c`) puts related terms side by side with trade-offs and a "pick it when" row, for example GROUP BY vs HAVING vs WHERE or data lake vs warehouse. The AI tutor answers "X vs Y" and "what is X" questions from these hand-written entries only.
+- **Concept index** (`#/index`) is a quick-lookup glossary: every term has a plain definition, an analogy and a tiny example. **Compare** (`#/compare/a~b~c`) puts related terms side by side with trade-offs and a "pick it when" row, for example GROUP BY vs HAVING vs WHERE or data lake vs warehouse. The Tutor answers "X vs Y" and "what is X" questions from these hand-written entries only.
 - **CS Master** (`#/cs-master`, button at the top of Quick Learn) is one page of minimum-viable notes by topic, filterable by role (CS, software, data, AI/ML).
 - **Concept map** is an interactive, zoomable graph connecting curriculum topics, CS tracks, certifications, resume skills, projects, and General Education; completed lessons are highlighted.
 - **Brainrot** is a separate, local-first discovery feed with 74 sourced posts, interactive post-specific diagrams, worked examples, curiosity challenges, varied formats, topic filters, saved ideas, quizzes, share links, narration where supported, and optional XP/streak goals. Its likes, follows, interests, learned posts, and reading position persist in the existing backup-friendly state. Quick Learn remains a separate structured study flow.
@@ -90,7 +90,7 @@ OR.extras['stacks'] = {
 
 `OR.cheatsheets.push({ n, id, title, blurb, keywords, pages?, render(h) })`. A sheet with no `pages` must print on one page; `pages: N` allows N. Helpers on `h`: `m`, `T`, `list`, `sec`, `code`, `cols`. Per-sheet print font sizes are in `css/cheatsheets.css`. Brief: `tools/CHEATSHEET-BRIEF.md`.
 
-### AI tutor and the answer bank
+### Tutor and the answer bank
 
 The tutor answers from `data/qa/*.js`, a bank of hand-written answers (795 at last count) each with a direct answer, working code, a cost line and links into the lessons. `js/qa.js` matches a question to the closest entries by comparing it with each entry's phrasings, title and tags (word overlap, BM25, a bonus when the title contains the question's words, a requirement that the entry contain the question's most distinctive word). No model is involved: an answer is exactly what was written and tested. Every entry with `code.py` carries a hidden `check` (Python asserts), and `code.js` a `checkJs`; `node tools/check_qa.js` validates structure and links and RUNS all of them. Brief for writing entries: `tools/QA-BRIEF.md`; a regression list of questions is in `tools/qa_questions*.json`. `python tools/fix_qa_links.py` drops problem links that are not in the bank.
 

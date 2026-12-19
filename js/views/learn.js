@@ -136,6 +136,7 @@
       [[OR.cs, 'cs', '#/cs/'], [OR.certs, 'certs', '#/certs/'], [OR.skills, 'skills', '#/skills/']].forEach(function (r) { (r[0] || []).forEach(function (t) { all = all.concat(fromTrack(t, r[1], r[2])); }); });
       (OR.gened || []).forEach(function (t) { all = all.concat(fromTrack(Object.assign({}, t, { quiz: t.questions || [] }), 'gened', '#/general-education/')); });
       (OR.projects || []).forEach(function (p) { all = all.concat(fromTrack(projectTrack(p), 'projects', '#/projects/')); });
+      (OR.quickSources || []).forEach(function (f) { all = all.concat(f()); });
     } catch (e) { console.error('quick learn', e); }
     var seen = {}; cache = all.filter(function (b) { if (seen[b.id]) return false; seen[b.id] = 1; return b.cards && b.cards.length; });
     return cache;
