@@ -18,7 +18,7 @@ Your progress saves on its own as you work. Nothing is sent anywhere.
 
 ## Two things that need internet once
 
-- **Running Python code.** The first time you press Run on Python, the browser downloads about 10 MB. After that it works offline in that browser. JavaScript runs offline from the start.
+- **Running Python code.** Python is bundled in `vendor/pyodide`, so it works offline when the app is hosted (https) and cached. Opened straight from disk (`file://`) browsers block the bundled copy, so the first Run downloads about 10 MB from the internet. JavaScript runs offline from the start.
 - **The optional on-device AI model** in Settings is off by default. You don't need it.
 
 ## Keep your progress safe
