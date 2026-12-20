@@ -135,4 +135,6 @@
   OR.sqlLab.render = render;
   OR.sqlLab.grade = function (SQL, e, sql) { return grade(SQL, e, sql); };
   OR.sqlLab.engine = engine;
+  OR.sqlLab.resultHTML = resultHTML;
+  OR.sqlLab.scratch = function (sql) { return engine().then(function (SQL) { var db = newDb(SQL), r = run(db, sql); db.close(); return r; }); };   // Playground: example tables, fresh each run
 })();

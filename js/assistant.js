@@ -115,6 +115,15 @@
     'Explain any technical word using only words from the passage. Write at most 6 sentences.';
   var GENERAL = 'You are a friendly programming and computer science tutor for beginners. Answer any question in plain words, in at most 8 short sentences. ' +
     'Use a short fenced code block when code helps. If you are not sure, say so instead of guessing.';
+  // The model's own knowledge stops at its training date, so give it today's date plus the closest dated items from Tech pulse (2026 news).
+  function recent(q) {
+    var want = OR.kb.tokens(q), items = ((OR.tech || {}).items || []).map(function (it) {
+      var have = {}; OR.kb.tokens(it.title + ' ' + it.summary).forEach(function (t) { have[t] = 1; });
+      return { it: it, n: want.filter(function (t) { return have[t]; }).length };
+    }).filter(function (x) { return x.n >= 2; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 2);
+    return ' Today is ' + new Date().toISOString().slice(0, 10) + '. Your own training may be out of date, so for anything recent trust the NEWS below over your memory.' +
+      (items.length ? '\nNEWS:\n' + items.map(function (x) { return '- (' + x.it.date + ') ' + x.it.title + ': ' + x.it.summary.slice(0, 350); }).join('\n') : '');
+  }
   function passages(q, page) {
     var ctx = OR.kb.context(q, { page: page, limit: 2, chars: 1500 });
     return { text: ctx.text.replace(/```[\s\S]*?```/g, '').replace(/^\[S\d+\][^\n]*\n/gm, ''), sources: ctx.sources };
@@ -159,7 +168,7 @@
         bot.mode = 'general'; bot.wait = OR.localai.state().status === 'ready' ? 'Thinking…' : 'Loading the on-device AI (first time only)…'; paintLast();
         abort = new AbortController(); var pend = false;
         try {
-          await OR.localai.generate({ system: GENERAL, user: query, signal: abort.signal, max: 450, onDelta: function (d) { bot.text += d; if (!pend) { pend = true; requestAnimationFrame(function () { pend = false; paintLast(); }); } } });
+          await OR.localai.generate({ system: GENERAL + recent(query), user: query, signal: abort.signal, max: 450, onDelta: function (d) { bot.text += d; if (!pend) { pend = true; requestAnimationFrame(function () { pend = false; paintLast(); }); } } });
           if (!bot.text.trim()) bot.text = '*The model did not write an answer. Try rephrasing.*';
         } catch (e) { if (e.name !== 'AbortError') bot.text = bot.text || '**The on-device AI could not run: ' + (e.message || 'unknown error') + '**'; }
       } else if (!local.found && !defs.length) {
