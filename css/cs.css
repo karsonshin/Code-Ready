@@ -56,3 +56,12 @@
 .csf-tables { grid-template-columns: minmax(0, 1fr); }
 .csf-table { width: 100%; max-width: 100%; box-sizing: border-box; overflow: hidden; }
 .csf-table .table-wrap, .csf-table .md-code { max-width: 100%; }
+
+/* SQL lab */
+.sqlab { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); gap: var(--s-5); align-items: start; }
+.sqlab-main { display: grid; gap: var(--s-3); min-width: 0; }
+.sqlab-cols { font-size: var(--text-xs); line-height: 1.7; }
+.sqlab-out:empty { display: none; }
+.sqlab-out { display: grid; gap: var(--s-2); min-width: 0; overflow-x: auto; }
+@media (max-width: 760px) { .sqlab { grid-template-columns: minmax(0, 1fr); } }
+#sl-schema { max-height: 560px; overflow-y: auto; }

@@ -45,6 +45,7 @@
     if (m.role !== 'assistant') return '';
     return m.mode === 'direct' ? '<p class="ai-badge">' + OR.icon('check', 'icon-sm') + 'Direct answer: written, and its code tested by running it</p>'
       : m.mode === 'local' ? '<p class="ai-badge">' + OR.icon('check', 'icon-sm') + 'Straight from your lessons</p>'
+      : m.mode === 'general' ? '<p class="ai-badge" data-tone="warn">' + OR.icon('info', 'icon-sm') + 'General answer from the small on-device model, not from your lessons. It can be wrong, so double-check it.</p>'
       : m.mode === 'none' ? '<p class="ai-badge" data-tone="warn">' + OR.icon('info', 'icon-sm') + 'Not in your lessons</p>' : '';
   }
   function chips(ids, label) {
@@ -68,6 +69,7 @@
     if (m.role === 'assistant' && m.mode === 'compare') return cmpHTML(m);
     if (m.role === 'assistant' && m.mode === 'term' && OR.idx.get(m.term)) return '<div class="ai-msg ai-bot"><p class="ai-badge">' + OR.icon('check', 'icon-sm') + 'From the concept index (hand-written)</p><div class="prose ai-body">' + OR.idx.termHTML(OR.idx.get(m.term)) + '</div></div>';
     if (m.role === 'assistant' && m.mode === 'direct') { var qe = OR.qaEngine.get(m.qa); if (qe) return directHTML(m, qe); }
+    if (m.role === 'assistant' && m.mode === 'general') return '<div class="ai-msg ai-bot">' + badge(m) + '<div class="prose ai-body">' + (m.text ? renderBody(m.text) : '<p class="faint">' + esc(m.wait || 'Thinking…') + '</p>') + '</div></div>';
     if (m.role === 'user') return '<div class="ai-msg ai-user"><p>' + esc(m.text).replace(/\n/g, '<br>') + '</p></div>';
     var model = m.model !== undefined
       ? '<details class="ai-lessons ai-model"' + (m.writing ? ' open' : '') + '><summary>Simpler wording from the small on-device model (experimental: it can be wrong, so check it against the lesson text above)</summary><div class="prose ai-body">' +
@@ -111,6 +113,8 @@
   }
   var SYSTEM = 'You rewrite text for a beginner. Rewrite the PASSAGE in simple words and short sentences. Keep every fact and number. Do not add anything that is not in the PASSAGE. ' +
     'Explain any technical word using only words from the passage. Write at most 6 sentences.';
+  var GENERAL = 'You are a friendly programming and computer science tutor for beginners. Answer any question in plain words, in at most 8 short sentences. ' +
+    'Use a short fenced code block when code helps. If you are not sure, say so instead of guessing.';
   function passages(q, page) {
     var ctx = OR.kb.context(q, { page: page, limit: 2, chars: 1500 });
     return { text: ctx.text.replace(/```[\s\S]*?```/g, '').replace(/^\[S\d+\][^\n]*\n/gm, ''), sources: ctx.sources };
@@ -151,7 +155,14 @@
     msgs.push(bot); busy = true; paintLog(true); paintBusy();
     try {
       var lead = defs.length ? '### In plain words\n\n' + defs.map(function (g) { return '- **' + g.term + '**: ' + g.def; }).join('\n') + '\n\n' : '';
-      if (!local.found && !defs.length) {
+      if (!local.found && !defs.length && aiOn()) {   // not in the lessons: let the small model answer from general knowledge, clearly labelled
+        bot.mode = 'general'; bot.wait = OR.localai.state().status === 'ready' ? 'Thinking…' : 'Loading the on-device AI (first time only)…'; paintLast();
+        abort = new AbortController(); var pend = false;
+        try {
+          await OR.localai.generate({ system: GENERAL, user: query, signal: abort.signal, max: 450, onDelta: function (d) { bot.text += d; if (!pend) { pend = true; requestAnimationFrame(function () { pend = false; paintLast(); }); } } });
+          if (!bot.text.trim()) bot.text = '*The model did not write an answer. Try rephrasing.*';
+        } catch (e) { if (e.name !== 'AbortError') bot.text = bot.text || '**The on-device AI could not run: ' + (e.message || 'unknown error') + '**'; }
+      } else if (!local.found && !defs.length) {
         noteMissed(text);
         bot.mode = 'none';
         bot.text = 'I could not find that in your lessons, so I will not guess.' + (local.hits.length ? '\n\nThe closest passages are:\n\n' + local.hits.map(function (h) { return '- [' + h.chunk.title + ': ' + h.chunk.label + '](' + h.chunk.href + ')'; }).join('\n') : '') +

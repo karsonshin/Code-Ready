@@ -6,6 +6,11 @@
   var OR = window.OR, esc = OR.esc;
   var GROUPS = ['Languages', 'Web & APIs', 'Data & ML', 'Cloud & DevOps', 'Practices'];
   var sourceSkills = (OR.resumeStack && OR.resumeStack.skills) || OR.skills || [];
+  var extra = OR.skillExtra;   // data/skills/*.js: more sections for existing skills and new skill pages
+  if (extra) {
+    extra.add.forEach(function (n) { if (!sourceSkills.some(function (x) { return x.id === n.id; })) sourceSkills.push(n); });
+    sourceSkills.forEach(function (x) { if (extra.more[x.id]) x.more = extra.more[x.id]; });
+  }
   var projects = (OR.resumeStack && OR.resumeStack.projects) || OR.projects || [];
   function project(id) { return projects.filter(function (p) { return p.id === id; })[0]; }
   function adaptSkill(s, i) {
@@ -14,7 +19,7 @@
     var related = (s.connects || []).map(function (id) { return sourceSkills.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
     var questions = s.questions || [];
     var projectText = used.length ? '**Used in:** ' + used.map(function (p) { return p.title; }).join(', ') : '';
-    return Object.assign({}, s, {
+    var built = Object.assign({}, s, {
       order: i + 1,
       blurb: s.definition || s.title,
       mine: s.context || '',
@@ -32,6 +37,8 @@
         { id: 'use', front: 'When is ' + s.title + ' useful?', back: s.when || s.definition || s.title }
       ].concat(questions.map(function (q, n) { return { id: 'interview-' + (n + 1), front: q[0], back: q[1] }; }))
     });
+    if (s.more) built.sections = built.sections.concat(s.more.map(function (m) { return { id: m[0], title: m[1], body: m[2] }; }));
+    return built;
   }
   var stack = sourceSkills.map(adaptSkill).map(addSkillDiagram);
   if (OR.resumeStack) OR.skills = stack;
