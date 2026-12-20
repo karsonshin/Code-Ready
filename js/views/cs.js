@@ -7,6 +7,7 @@
   'use strict';
   var OR = window.OR, esc = OR.esc;
   var SPECIAL = [
+    { id: 'sql-lab', title: 'SQL lab', blurb: 'A real SQL database in your browser with example tables, free play and graded questions on SELECT, joins and create, update and delete.', icon: 'code' },
     { id: 'sql', title: 'SQL practice', blurb: 'Joins, grouping, window functions, self joins and NULL traps, with hidden reference solutions and exact expected results.', icon: 'code' },
     { id: 'quick', title: 'Quick hits', blurb: 'Rapid question and answer pairs across every track. Searchable; tap a question to reveal the answer.', icon: 'bolt' }
   ];
@@ -35,7 +36,7 @@
       return '<a class="csf-card" href="#/cs/' + t.id + '"><span class="bib-tag">' + String(i + 1).padStart(2, '0') + '</span><span class="csf-card-body"><strong class="csf-card-title">' + esc(t.title) + '</strong>' +
         '<span class="csf-card-blurb">' + esc(t.blurb) + '</span><span class="csf-card-meta">' + t.sections.length + ' sections, ' + (t.quiz || []).length + ' quiz questions, ' + (t.cards || []).length + ' cards, about ' + t.minutes + ' min · ' + (done ? 'Completed' : 'Not completed') + '</span></span></a>';
     }).concat(SPECIAL.map(function (s, i) {
-      var n = s.id === 'sql' ? sqlCount() + ' exercises' : quick().length + ' questions';
+      var n = s.id === 'sql' ? sqlCount() + ' exercises' : s.id === 'sql-lab' ? ((OR.sqlLab || { exercises: [] }).exercises.length) + ' questions' : quick().length + ' questions';
       return '<a class="csf-card csf-card-alt" href="#/cs/' + s.id + '"><span class="bib-tag">' + String(tracks().length + i + 1).padStart(2, '0') + '</span><span class="csf-card-body"><strong class="csf-card-title">' + esc(s.title) + '</strong>' +
         '<span class="csf-card-blurb">' + esc(s.blurb) + '</span><span class="csf-card-meta">' + n + '</span></span></a>';
     }));
@@ -246,6 +247,7 @@
       var id = ctx.params.id;
       if (!id) return renderIndex(main);
       if (id === 'sql') return renderSql(main);
+      if (id === 'sql-lab') return OR.sqlLab.render(main);
       if (id === 'quick') return renderQuick(main);
       var t = track(id);
       if (!t) { main.innerHTML = '<div class="page empty"><h1 class="empty-title display">No CS track called “' + esc(id) + '”</h1><a class="btn btn-primary" href="#/cs">All CS tracks</a></div>'; return; }
@@ -261,6 +263,7 @@
       t.sections.forEach(function (s) { out.push({ group: 'CS fundamentals', title: s.title, sub: t.title, icon: 'cpu', href: '#/cs/' + t.id }); });
     });
     ((OR.csSql || {}).exercises || []).forEach(function (e) { out.push({ group: 'SQL practice', title: e.title, sub: e.level, icon: 'code', href: '#/cs/sql', keywords: 'sql query ' + e.q }); });
+    ((OR.sqlLab || {}).exercises || []).forEach(function (e) { out.push({ group: 'SQL lab', title: e.title, sub: e.level, icon: 'code', href: '#/cs/sql-lab', keywords: 'sql query ' + e.q }); });
     quick().forEach(function (r) { out.push({ group: 'Quick hits', title: String(r.q).replace(/[`*_]/g, '').slice(0, 90), sub: QTAG[r.t], icon: 'cpu', href: '#/cs/quick', keywords: r.a }); });
     return out;
   });
