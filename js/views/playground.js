@@ -33,13 +33,38 @@
       return go(4);
     });
   }
+  // C and C++: a bundled Clang (WebAssembly) in a module worker, so it works offline. Rejects if the worker cannot start.
+  function clang(l, code, stdin, status) {
+    return new Promise(function (resolve, reject) {
+      var w, started = false, timer;
+      try { w = new Worker(new URL('js/cworker.js', document.baseURI), { type: 'module' }); } catch (e) { reject(e); return; }
+      function end(fn, v) { clearTimeout(timer); w.terminate(); fn(v); }
+      function arm(ms, msg) { clearTimeout(timer); timer = setTimeout(function () { end(resolve, '<p class="banner" data-tone="warn" role="alert">' + OR.icon('info') + '<span>' + msg + '</span></p>'); }, ms); }
+      arm(120000, 'The compiler took too long to load. Try again.');
+      w.onerror = function (e) { if (started) end(resolve, '<p class="banner" data-tone="warn" role="alert">' + OR.icon('info') + '<span>' + esc(e.message || 'The compiler crashed.') + '</span></p>'); else end(reject, e); };
+      w.onmessage = function (e) {
+        var m = e.data; started = true;
+        if (m.type === 'status') { status(m.text); if (m.text === 'Running…') arm(10000, 'Stopped after 10 seconds. Look for an infinite loop.'); return; }
+        var h = '';
+        if (m.compile) h += '<h4 class="sub-title">Compiler</h4>' + pre(m.compile, 'warn');
+        else {
+          if (m.stdout) h += '<h4 class="sub-title">Output</h4>' + pre(m.stdout);
+          if (m.stderr) h += '<h4 class="sub-title">Errors</h4>' + pre(m.stderr, 'warn');
+          if (!h) h = '<p class="banner">' + OR.icon('check') + '<span>Ran with no output.</span></p>';
+          h += '<p class="faint">Exit status ' + esc(m.status) + '</p>';
+        }
+        end(resolve, h);
+      };
+      w.postMessage({ lang: l.id, code: code, stdin: stdin });
+    });
+  }
   function pre(text, tone) { return '<pre class="md-code pgx-pre"' + (tone ? ' data-tone="' + tone + '"' : '') + '><code>' + esc(text) + '</code></pre>'; }
 
   OR.views.playground = {
     title: function () { return 'Playground'; },
     render: function (main) {
       var d = draft(), cur = byId(d.lang || 'py'), ed = null, plain = null;
-      var groups = [['Runs in your browser', function (l) { return l.run === 'js' || l.run === 'py' || l.run === 'sql' || l.run === 'html'; }], ['Runs online (needs internet)', function (l) { return /^wb:/.test(l.run || ''); }], ['Editor only', function (l) { return !l.run; }]];
+      var groups = [['Runs in your browser', function (l) { return l.run === 'js' || l.run === 'py' || l.run === 'sql' || l.run === 'html' || l.run === 'clang'; }], ['Runs online (needs internet)', function (l) { return /^wb:/.test(l.run || ''); }], ['Editor only', function (l) { return !l.run; }]];
       var opts = groups.map(function (g) { return '<optgroup label="' + g[0] + '">' + langs().filter(g[1]).map(function (l) { return '<option value="' + l.id + '">' + esc(l.name) + '</option>'; }).join('') + '</optgroup>'; }).join('');
       main.innerHTML = '<div class="page"><div class="page-head"><div><h1 class="page-title display">Playground</h1><p class="page-lede">A real code editor for every language in your stack: colors, autocomplete (Ctrl Space), snippets, bracket matching and Ctrl Enter to run. Your code is saved for each language.</p></div><a class="btn" href="#/cs/sql-lab">' + OR.icon('code', 'icon-sm') + 'SQL lab</a></div>' +
         '<div class="pgx"><div class="pgx-bar"><label class="field-label">Language <select class="select" id="pgx-lang">' + opts + '</select></label>' +
@@ -53,7 +78,7 @@
       function paintMeta() {
         note.textContent = cur.note || (/^wb:/.test(cur.run || '') ? 'Runs on the public Wandbox service, so it needs internet. Your code is sent there to run and nothing else is shared.' : '');
         OR.$('#pgx-learn', main).href = '#/skills/' + cur.skill;
-        OR.$('#pgx-run', main).disabled = !cur.run; OR.$('#pgx-stdin-box', main).hidden = !/^wb:/.test(cur.run || '');
+        OR.$('#pgx-run', main).disabled = !cur.run; OR.$('#pgx-stdin-box', main).hidden = !/^wb:|^clang$/.test(cur.run || '');
         out.innerHTML = '';
       }
       function show(l) {
@@ -75,17 +100,22 @@
         if (!cur.run) return; var l = cur, src = code(), btn = OR.$('#pgx-run', main); btn.disabled = true; out.innerHTML = '<p class="faint">Running…' + (/^wb:/.test(l.run) ? ' Online compilers can take up to a minute, and retry if the free service is busy.' : '') + '</p>';
         function done(html) { if (l === cur) out.innerHTML = html; btn.disabled = false; }
         function fail(e) { done('<p class="banner" data-tone="warn" role="alert">' + OR.icon('info') + '<span>' + esc((e && e.message) || String(e)) + (/^wb:/.test(l.run) ? ' Check your internet connection.' : '') + '</span></p>'); }
-        if (l.run === 'js' || l.run === 'py') OR.runner.run({ lang: l.id, code: src, tests: null }).then(function (r) { r.lang = l.id; done(OR.resultsHTML(r, null)); }, fail);
-        else if (l.run === 'sql') OR.sqlLab.engine().then(function () { return OR.sqlLab.scratch(src); }).then(function (r) { done(OR.sqlLab.resultHTML(r)); }, fail);
-        else if (l.run === 'html') { done('<iframe class="pgx-frame" sandbox="allow-scripts" title="Preview"></iframe>'); OR.$('.pgx-frame', main).srcdoc = src; }
-        else wandbox(l, src, OR.$('#pgx-stdin', main).value).then(function (x) {
+        function wbShow(x) {
           var r = x.r, h = '';
           if (r.compiler_error) h += '<h4 class="sub-title">Compiler</h4>' + pre(r.compiler_error, 'warn');
           if (r.program_output) h += '<h4 class="sub-title">Output</h4>' + pre(r.program_output);
           if (r.program_error) h += '<h4 class="sub-title">Errors</h4>' + pre(r.program_error, 'warn');
           if (!h) h = '<p class="banner">' + OR.icon('check') + '<span>Ran with no output.</span></p>';
           done(h + '<p class="faint">Exit status ' + esc(r.status || '0') + ' · ' + esc(x.name) + '</p>');
-        }, fail);
+        }
+        if (l.run === 'clang') clang(l, src, OR.$('#pgx-stdin', main).value, function (m) { if (l === cur) out.innerHTML = '<p class="faint">' + esc(m) + '</p>'; }).then(done, function () {
+          // the module worker can't start (e.g. opened from file://): use the online compiler instead
+          wandbox({ run: 'wb:' + (l.id === 'c' ? 'C' : 'C++') }, src, OR.$('#pgx-stdin', main).value).then(wbShow, fail);
+        });
+        else if (l.run === 'js' || l.run === 'py') OR.runner.run({ lang: l.id, code: src, tests: null }).then(function (r) { r.lang = l.id; done(OR.resultsHTML(r, null)); }, fail);
+        else if (l.run === 'sql') OR.sqlLab.engine().then(function () { return OR.sqlLab.scratch(src); }).then(function (r) { done(OR.sqlLab.resultHTML(r)); }, fail);
+        else if (l.run === 'html') { done('<iframe class="pgx-frame" sandbox="allow-scripts" title="Preview"></iframe>'); OR.$('.pgx-frame', main).srcdoc = src; }
+        else wandbox(l, src, OR.$('#pgx-stdin', main).value).then(wbShow, fail);
       }
       sel.addEventListener('change', function () { show(byId(sel.value)); if (ed) ed.focus(); });
       OR.$('#pgx-run', main).addEventListener('click', run);

@@ -18,6 +18,7 @@ Your progress saves on its own as you work. Nothing is sent anywhere.
 
 ## Two things that need internet once
 
+- **Running C and C++.** A real Clang compiler (WebAssembly, `vendor/clang`, about 100 MB) is bundled and cached the first time the hosted app loads. `try`/`throw` isn't supported. Opened from disk (`file://`), browsers block it, so it uses the online compiler instead.
 - **Running Python code.** Python is bundled in `vendor/pyodide`, so it works offline when the app is hosted (https) and cached. Opened straight from disk (`file://`) browsers block the bundled copy, so the first Run downloads about 10 MB from the internet. JavaScript runs offline from the start.
 - **The optional on-device AI model** in Settings is off by default. You don't need it.
 
