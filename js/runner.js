@@ -11,7 +11,8 @@
 (function () {
   'use strict';
   var OR = window.OR;
-  var PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+  // Bundled copy first (works offline once cached); the CDN is the fallback, e.g. when opened from file://.
+  var PYODIDE = [new URL('vendor/pyodide/', document.baseURI).href, 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'];
   var JS_LIMIT = 5000, PY_LIMIT = 10000, PY_LOAD_LIMIT = 90000;
   var OFFLINE_PY = 'Python runner needs internet; JS runs offline.';
 
@@ -194,8 +195,11 @@
     var py = null, loading = null;
     function load() {
       return new Promise(function (resolve, reject) {
-        try { importScripts(cfg.url + 'pyodide.js'); } catch (e) { reject(new Error('download')); return; }
-        loadPyodide({ indexURL: cfg.url }).then(function (p) { py = p; py.runPython(cfg.harness); resolve(); }, reject);
+        (function attempt(i) {
+          if (i >= cfg.urls.length) { reject(new Error('download')); return; }
+          try { importScripts(cfg.urls[i] + 'pyodide.js'); } catch (e) { attempt(i + 1); return; }
+          loadPyodide({ indexURL: cfg.urls[i] }).then(function (p) { py = p; py.runPython(cfg.harness); resolve(); }, function () { attempt(i + 1); });
+        })(0);
       });
     }
     self.onmessage = function (e) {
@@ -250,9 +254,9 @@
 
   function runPy(code, tests) {
     return new Promise(function (resolve) {
-      if (!navigator.onLine && !pyReady) { resolve({ unavailable: OFFLINE_PY }); return; }
+      if (!navigator.onLine && !pyReady && location.protocol === 'file:') { resolve({ unavailable: OFFLINE_PY }); return; }
       if (!pw) {
-        try { pw = spawn(pyWorker, { url: PYODIDE, harness: PY_HARNESS }); }
+        try { pw = spawn(pyWorker, { urls: PYODIDE, harness: PY_HARNESS }); }
         catch (e) { resolve({ unavailable: 'This browser blocked the Python worker (' + e.message + '). JavaScript may still run.' }); return; }
       }
       var w = pw, limit = pyReady ? PY_LIMIT : PY_LOAD_LIMIT, timer = setTimeout(onTimeout, limit);
