@@ -190,7 +190,7 @@
     { items: [['today', 'Today', '#/', 'today'], ['plan', 'Plan', '#/plan', 'plan'], ['progress', 'Progress', '#/progress', 'progress']] },
     { label: 'Learn', items: [['assistant', 'Tutor', '#/assistant', 'ai'], ['learn', 'Quick Learn', '#/learn', 'zap'], ['index', 'Concept index', '#/index', 'search'], ['csMaster', 'CS Master', '#/cs-master', 'cpu'], ['paths', 'Learning paths', '#/paths', 'roadmap'], ['brainrot', 'Brainrot', '#/brainrot', 'bulb'], ['topics', 'Topics', '#/topics', 'topics'], ['conceptMap', 'Concept map', '#/concept-map', 'grid'], ['roadmap', 'Roadmap', '#/roadmap', 'roadmap'], ['patterns', 'Patterns', '#/patterns', 'grid'], ['viz', 'Visualizers', '#/viz', 'viz'], ['algorithms', 'Algorithms', '#/algorithms', 'target'], ['tech', 'Tech pulse', '#/tech', 'flag'], ['cheatsheets', 'Cheat sheets', '#/cheatsheets', 'sheet']] },
     { label: 'Beyond code', items: [['systemDesign', 'System design', '#/system-design', 'system'], ['behavioral', 'Behavioral', '#/behavioral', 'behavioral'], ['cs', 'CS fundamentals', '#/cs', 'cpu'], ['theory', 'Theory & design', '#/theory', 'bulb'], ['gened', 'General Education', '#/general-education', 'library'], ['certs', 'Certifications', '#/certs', 'badge'], ['skills', 'My stack', '#/skills', 'layers']] },
-    { label: 'Practice', items: [['daily', 'Daily Signal', '#/daily', 'zap'], ['problems', 'Problems', '#/problems', 'problems'], ['detective', 'Pattern Detective', '#/detective', 'detective'], ['review', 'Review queue', '#/review', 'review'], ['flashcards', 'Flashcards', '#/flashcards', 'cards'], ['playground', 'Playground', '#/playground', 'code'], ['mock', 'Mock interview', '#/mock', 'mock']] },
+    { label: 'Practice', items: [['daily', 'Daily Signal', '#/daily', 'zap'], ['problems', 'Problems', '#/problems', 'problems'], ['detective', 'Pattern Detective', '#/detective', 'detective'], ['review', 'Review queue', '#/review', 'review'], ['flashcards', 'Flashcards', '#/flashcards', 'cards'], ['playground', 'Playground', '#/playground', 'code'], ['sqlLab', 'SQL lab', '#/cs/sql-lab', 'code'], ['mock', 'Mock interview', '#/mock', 'mock']] },
     { label: 'Get hired', items: [['resume', 'Resume studio', '#/resume', 'resume'], ['pipeline', 'Pipeline', '#/pipeline', 'columns'], ['career', 'Career & offers', '#/career', 'briefcase'], ['resources', 'Resources', '#/resources', 'library']] }
   ];
   var FOOT = [['wellbeing', 'Wellbeing', '#/wellbeing', 'leaf'], ['settings', 'Settings', '#/settings', 'settings']];
@@ -207,8 +207,9 @@
   }
   // The daily spine (Today, Plan, Progress) stays visible; each labelled group folds away unless it holds the current page.
   // Only on the wide rail: the compact rail and the phone sheet show every icon.
+  function navKey(c) { return c.view === 'cs' && c.params && c.params.id === 'sql-lab' ? 'sqlLab' : (NAV_FOR[c.view] || c.view); }   // SQL lab lives in the Practice group
   function navHTML(fold) {
-    var key = current ? (NAV_FOR[current.view] || current.view) : '';
+    var key = current ? navKey(current) : '';
     return NAV.map(function (g) {
       var list = '<ul>' + g.items.map(navLink).join('') + '</ul>';
       if (!g.label) return list;
@@ -239,7 +240,7 @@
     });
   };
   function setActiveNav(ctx) {
-    var key = NAV_FOR[ctx.view] || ctx.view;
+    var key = navKey(ctx);
     document.body.dataset.view = key;
     var nav = OR.navItems().filter(function (it) { return it[0] === key; })[0], ml = OR.$('#menu-label'); if (ml) ml.textContent = nav ? nav[1] : 'Menu';
     OR.$$('[data-nav]').forEach(function (a) {

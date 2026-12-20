@@ -16,7 +16,7 @@
   };
 
   /* ---------- Loading ---------- */
-  OR.ide = { load: load, create: create };
+  OR.ide = { load: load, create: create, langId: null };   // langId: editor language ids, extended by js/ide-langs.js
   function load() {
     if (loading) return loading;
     loading = new Promise(function (resolve, reject) {
@@ -308,6 +308,7 @@
 
   /* ---------- An editor instance ---------- */
   var LANG_ID = { py: 'python', js: 'orjs', java: 'java', cpp: 'cpp' };
+  OR.ide.langId = LANG_ID;
   function isDark() { var t = document.documentElement.getAttribute('data-theme'); return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); }
 
   /* create(host, { onChange, onRun, label }) -> { setModel(lang, value), value, focus, layout, dispose } */
