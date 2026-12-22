@@ -356,15 +356,19 @@ def functional(pg):
     pg.wait_for_function("(n) => document.querySelectorAll('.br-card').length > n", arg=first_count, timeout=5000)
     ok(pg.locator(".br-card").count() > first_count, "Brainrot: local feed preloads additional cards as you scroll")
     feed.evaluate("el => { el.scrollTop = 0; }")
-    pg.wait_for_timeout(250)
+    pg.wait_for_function("OR.store.get().brainrot.position.index === 0", timeout=8000)  # the scroll back is smooth: wait for it to land
+    pg.wait_for_timeout(300)
     feed.focus()
     before_index = pg.evaluate("OR.store.get().brainrot.position.index")
     pg.keyboard.press("ArrowDown")
     pg.wait_for_function("(idx) => OR.store.get().brainrot.position.index !== idx", arg=before_index, timeout=3000)
+    pg.wait_for_timeout(900)  # smooth scroll passes through other cards on the way
     ok(pg.evaluate("OR.store.get().brainrot.position.index") != before_index, "Brainrot: ArrowDown advances to the next card")
     before_index = pg.evaluate("OR.store.get().brainrot.position.index")
+    pg.wait_for_timeout(900)  # let the smooth scroll settle before the next key
     pg.keyboard.press("Space")
     pg.wait_for_function("(idx) => OR.store.get().brainrot.position.index !== idx", arg=before_index, timeout=3000)
+    pg.wait_for_timeout(900)  # smooth scroll passes through other cards on the way
     ok(pg.evaluate("OR.store.get().brainrot.position.index") != before_index, "Brainrot: Space advances to the next card")
     feed.evaluate("el => { el.scrollTop = 0; }")
     pg.wait_for_timeout(250)
