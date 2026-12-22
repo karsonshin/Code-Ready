@@ -113,3 +113,4 @@ body[data-view="today"] #stopwatch [data-act="session-start"] { display: none; }
 .mk-setup legend { font-size: var(--text-xs); color: var(--ink-2); padding: 0; margin-bottom: var(--s-1); }
 .mk-clockbox { display: flex; align-items: center; gap: var(--s-3); }
 .mk-tools { padding-inline-start: var(--s-5); display: grid; gap: var(--s-2); }
+.pth-do{margin:0 0 14px;color:var(--ink-2)}

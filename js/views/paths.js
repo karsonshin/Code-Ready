@@ -10,9 +10,11 @@
     var k = st[0], id = st[1], master, set, track;
     if (k === 'master') { master = (OR.master || []).filter(function (m) { return m.id === id; })[0]; return master && { title: master.title, kind: 'CS Master', href: '#/cs-master', bite: 'master-' + id }; }
     if (k === 'compare') { set = OR.idx.sets().filter(function (s) { return s.id === id; })[0]; return set && { title: set.title, kind: 'Compare', href: '#/compare/' + set.items.join('~'), bite: 'compare-' + id }; }
+    if (k === 'theory') { track = (OR.theory || []).filter(function (t) { return t.id === id; })[0]; return track && { title: track.title, kind: 'Theory', href: '#/theory/' + id }; }
+    if (k === 'link') return { title: st[2] || id, kind: 'Open', href: id };
     track = (OR.cs || []).filter(function (t) { return t.id === id; })[0]; return track && { title: track.title, kind: 'Track', href: '#/cs/' + id };
   }
-  function steps(p) { return p.steps.map(function (s) { var i = info(s); return i && { key: s[0] + ':' + s[1], i: i, note: s[2] || '' }; }).filter(Boolean); }
+  function steps(p) { return p.steps.map(function (s) { var i = info(s); return i && { key: s[0] + ':' + s[1], i: i, note: s[0] === 'link' ? (s[3] || '') : (s[2] || '') }; }).filter(Boolean); }
   function isDone(role, s) { return !!(ticks(role)[s.key] || (s.i.bite && (ql().done || {})[s.i.bite])); }
   function pct(p) { var l = steps(p), n = l.filter(function (s) { return isDone(p.id, s); }).length; return { n: n, total: l.length, pct: l.length ? Math.round(100 * n / l.length) : 0 }; }
 
@@ -27,7 +29,7 @@
       }
       if (!p) { main.innerHTML = '<div class="page empty"><h1 class="empty-title display">No such path</h1><a class="btn btn-primary" href="#/paths">All paths</a></div>'; return; }
       var list = steps(p), c = pct(p);
-      main.innerHTML = '<div class="page"><nav class="crumbs" aria-label="Breadcrumb"><a href="#/paths">Learning paths</a></nav><div class="page-head"><div><h1 class="page-title display">' + esc(p.title) + '</h1><p class="page-lede">' + esc(p.blurb) + '</p></div></div>' +
+      main.innerHTML = '<div class="page"><nav class="crumbs" aria-label="Breadcrumb"><a href="#/paths">Learning paths</a></nav><div class="page-head"><div><h1 class="page-title display">' + esc(p.title) + '</h1><p class="page-lede">' + esc(p.blurb) + '</p></div></div>' + (p.does ? '<div class="pth-do"><p><strong>On the job:</strong> ' + esc(p.does) + '</p><p><strong>Tools you will meet:</strong> ' + esc(p.tools || '') + '</p></div>' : '') +
         '<div class="pth-bar" role="img" aria-label="' + c.pct + ' percent done"><span style="width:' + c.pct + '%"></span></div><p class="pth-meta" id="pth-count">' + c.n + ' of ' + c.total + ' steps</p>' +
         '<ol class="pth-steps">' + list.map(function (s, i) {
           var d = isDone(p.id, s), auto = s.i.bite && (ql().done || {})[s.i.bite];
