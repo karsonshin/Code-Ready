@@ -264,7 +264,7 @@
     ['/cs', 'cs'], ['/cs/:id', 'cs'], ['/theory', 'theory'], ['/theory/:id', 'theory'],
     ['/certs', 'certs'], ['/certs/:id', 'certs'], ['/certs/:id/:mode', 'certs'], ['/skills', 'skills'], ['/skills/:id', 'skills'],
     ['/projects', 'projects'], ['/projects/:id', 'projects'],
-    ['/index', 'index'], ['/index/:id', 'index'], ['/compare', 'compare'], ['/compare/:ids', 'compare'], ['/cs-master', 'csMaster'], ['/paths', 'paths'], ['/paths/:role', 'paths'], ['/learn', 'learn'], ['/learn/:id', 'learn'], ['/learn/:id/:mode', 'learn'], ['/brainrot', 'brainrot'], ['/patterns', 'patterns'],
+    ['/index', 'index'], ['/index/:id', 'index'], ['/compare', 'compare'], ['/compare/:ids', 'compare'], ['/cs-master', 'csMaster'], ['/cs-master/:id', 'csMaster'], ['/paths', 'paths'], ['/paths/:role', 'paths'], ['/learn', 'learn'], ['/learn/:id', 'learn'], ['/learn/:id/:mode', 'learn'], ['/brainrot', 'brainrot'], ['/patterns', 'patterns'],
     ['/career', 'career'], ['/career/:id', 'career'],
     ['/resume', 'resume'], ['/resume/:tab', 'resume'], ['/resume/:tab/:id', 'resume'],
     ['/pipeline', 'pipeline'], ['/resources', 'resources'], ['/settings', 'settings'], ['/wellbeing', 'wellbeing'],

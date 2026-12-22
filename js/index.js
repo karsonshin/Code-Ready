@@ -98,6 +98,31 @@
       (rel.length ? '<p class="faint">Compare with:</p><div class="ai-chips">' + rel.map(function (i) { return '<a class="chip" href="#/compare/' + e.id + '~' + i + '">' + esc(byId[i].term) + '</a>'; }).join('') + '</div>' : '') + (e.see ? '<p><a href="' + esc(e.see) + '">Learn it properly</a></p>' : '');
   }
 
+  function masterFor(e) {
+    var t = e.term.toLowerCase().replace(/\(.*?\)/g, '').trim(), sc = [];
+    (OR.master || []).forEach(function (m) { var n = m.body.toLowerCase().split(t).length - 1 + (m.title.toLowerCase().indexOf(t) >= 0 ? 5 : 0); if (n >= 3) sc.push([n, m]); });
+    return sc.sort(function (a, b) { return b[0] - a[0]; }).slice(0, 2).map(function (x) { return x[1]; });
+  }
+  // The longer read under a comparison: a decision guide, one card per term, links to the full reads, and related comparisons.
+  function depthHTML(items, set) {
+    var h = '';
+    if (set && set.pick && set.pick.length) {
+      h += '<section class="cmp-depth"><h2 class="section-title">Which one should I use?</h2><ul class="cmp-pick">' + items.map(function (e) {
+        var c = set.items.indexOf(e.id); return c >= 0 && set.pick[c] ? '<li><strong>' + esc(e.term) + '</strong>: ' + cellHTML(set.pick[c]) + '</li>' : ''; }).join('') + '</ul></section>';
+    }
+    h += '<section class="cmp-depth"><h2 class="section-title">Each one in depth</h2><div class="cmp-cards">' + items.map(function (e) {
+      var ms = masterFor(e), rel = related(e.id).filter(function (i) { return !items.some(function (x) { return x.id === i; }); }).slice(0, 4);
+      return '<article class="cmp-card"><h3 class="cmp-h"><a href="#/index/' + e.id + '">' + esc(e.term) + '</a> <span class="ix-cat">' + esc(e.cat) + '</span></h3>' +
+        '<p>' + cellHTML(e.def) + '</p><p><strong>Analogy.</strong> ' + cellHTML(e.analogy) + '</p>' + (e.ex ? '<p><strong>Example.</strong> ' + cellHTML(e.ex) + '</p>' : '') +
+        (e.aka.length ? '<p class="faint">Also called: ' + esc(e.aka.join(', ')) + '</p>' : '') +
+        '<p class="cmp-reads">' + (e.see ? '<a class="chip" href="' + esc(e.see) + '">Lesson</a>' : '') + ms.map(function (m) { return '<a class="chip" href="#/cs-master/' + m.id + '">CS Master: ' + esc(m.title) + '</a>'; }).join('') +
+        rel.map(function (i) { return '<a class="chip" href="#/compare/' + e.id + '~' + i + '">vs ' + esc(byId[i].term) + '</a>'; }).join('') + '</p></article>';
+    }).join('') + '</div></section>';
+    var more = setsWith ? sets.filter(function (x) { return x !== set && x.items.some(function (i) { return items.some(function (e) { return e.id === i; }); }); }).slice(0, 6) : [];
+    if (more.length) h += '<section class="cmp-depth"><h2 class="section-title">Related comparisons</h2><div class="ai-chips">' + more.map(function (x) { return '<a class="chip" href="#/compare/' + x.items.join('~') + '">' + esc(x.title) + '</a>'; }).join('') + '</div></section>';
+    return h;
+  }
+
   function cellHTML(s) { return OR.inline ? OR.inline(s) : esc(s); }
   // The comparison as HTML. opts.compact drops the definitions block (used inside the tutor chat).
   function compareHTML(ids, opts) {
@@ -115,7 +140,7 @@
     }
     var body = rows.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th>' + r.slice(1).map(function (c) { return '<td>' + cellHTML(c) + '</td>'; }).join('') + '</tr>'; }).join('');
     return '<div class="cmp-wrap"><table class="cmp"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' + authored +
-      (set ? '' : '<p class="cmp-note">No written trade-off table exists for exactly this group yet, so this shows each term’s own definition, analogy and example side by side.</p>');
+      (opts.compact ? '' : depthHTML(items, set)) + (set ? '' : '<p class="cmp-note">No written trade-off table exists for exactly this group yet, so this shows each term’s own definition, analogy and example side by side.</p>');
   }
 
   OR.idx = { get: get, lookup: lookup, find: find, all: function () { build(); return list; }, sets: function () { build(); return sets; }, setFor: setFor, related: related, setsWith: setsWith, parseCompare: parseCompare, parseDefine: parseDefine, termHTML: termHTML, compareHTML: compareHTML, norm: norm };

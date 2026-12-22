@@ -4,6 +4,18 @@
   'use strict';
   var OR = window.OR, esc = OR.esc;
   var SUMMARY = {
+    'sort-steps': ['Steps through one sorting algorithm at a time so you can compare how each one works.', 'Pick bubble, selection, insertion, merge, quick or heap sort. Highlighted bars are being compared or moved; green bars are in their final place. The counters show how much work each one does on the same data.'],
+    'search-steps': ['Steps through five ways to find a value in a sorted list.', 'Pick linear, binary, jump, interpolation or exponential search. The grey cells are ruled out; the outlined cell is the one being looked at. Compare how many looks each needs.'],
+    'cpu-sched': ['Shows how an operating system picks which process runs next.', 'Pick FCFS, shortest job first, shortest remaining time or round robin. The Gantt strip shows who held the CPU each time unit; the table at the end gives waiting and turnaround times.'],
+    'cache-evict': ['Shows which item a full cache or memory throws out when something new arrives.', 'Pick FIFO, LRU, LFU or the optimal policy and replay the same requests. A hit is already in memory, a fault is a miss that must load (and maybe evict). Compare the hit rates.'],
+    'rate-limit': ['Shows how an API decides whether to accept or reject each request.', 'Pick fixed window, sliding log, token bucket or leaky bucket and replay the same requests. Green chips were allowed, red were rejected with 429. Try the edge burst preset to see their different behaviour.'],
+    'load-balancer': ['Shows how a load balancer spreads requests over servers.', 'Pick round robin, least connections, weighted round robin or hash of client key. Stacks show the work queued on each server; the highlighted server just received the request.'],
+    'net-flows': ['Shows the messages two or more machines exchange for a TCP connection, DNS lookup, TLS handshake or cached HTTP request.', 'Pick a protocol and step forward. Each arrow is one message between the actors, with a note on why it is sent. A dashed red arrow is a lost message.'],
+    'sql-joins': ['Shows which rows each kind of SQL join keeps and drops.', 'Two small tables, customers and orders, are matched on customer id. Pick INNER, LEFT, RIGHT, FULL, CROSS or an anti-join and watch result rows appear; NULL appears where one side has no match.'],
+    'gradient-descent': ['Shows how a model learns by repeatedly stepping downhill on its loss.', 'The dot moves against the slope by learning rate × slope. Change the rate to see crawling, smooth, bouncing and diverging runs, and try momentum on the two-valley landscape to see it escape a local minimum.'],
+    kmeans: ['Groups points into k clusters without labels.', 'Place k centres, colour each point by its nearest centre, move each centre to the average of its points, and repeat until nothing changes. Try a bad start or a wrong k to see how it can go wrong.'],
+    huffman: ['Builds the shortest-on-average binary code for the letters in a text.', 'Count letter frequencies, then repeatedly merge the two lightest nodes. Frequent letters end up near the root with short codes; the final table shows the code and the total bits saved.'],
+    bloom: ['A tiny structure that answers “have I seen this?” with no false negatives.', 'Each word sets a few bits in a row of bits. To check a word, test those bits: any 0 means definitely not present; all 1s means probably present, but other words may have set them (a false positive).'],
     astar: ['Finds the shortest route across a grid and compares three search strategies.', 'Each strategy keeps a to-do list of cells. Dijkstra expands the cell closest to the start. Greedy best-first expands the one that looks closest to the goal. A* adds the two, so it heads for the goal but still finds the shortest path. Draw walls and watch how many cells each one has to look at.'],
     'backtracking-tree': ['Shows a search that tries a choice, goes deeper, and undoes it when it hits a dead end.', 'Every node is a partial answer. The algorithm adds one choice, recurses, then removes that choice (backtracks) and tries the next. Branches that break a rule are cut off early, which is why it beats trying everything.'],
     'binary-search': ['Finds a value in a sorted list by repeatedly halving the part still in play.', 'Look at the middle item. If it is too small, throw away the left half; if too big, throw away the right. The low and high markers close in until they meet, so 1,000 items need about 10 looks.'],
@@ -48,12 +60,17 @@
     'two-pointers': ['Uses two indexes moving through an array to avoid checking every pair.', 'On sorted data, one pointer starts at each end. If the sum is too small move the left pointer up; if too big move the right one down. They meet after one pass.'],
     'union-find': ['Tracks which items belong to the same group while groups are merged.', 'Every item points to a parent; the root names the group. find follows parents to the root (and shortens the path), union links one root under another. Both are almost constant time.']
   };
+  function compare(id) {
+    var rows = (OR.vizCompare || {})[id]; if (!rows) return '';
+    return '<details class="vsum-cmp" open><summary><strong>Options compared</strong></summary><div class="cmp-wrap"><table class="cmp"><thead><tr><th scope="col">Option</th><th scope="col">Cost</th><th scope="col">Trade-off and when to pick it</th></tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>'; }).join('') + '</tbody></table></div></details>';
+  }
   OR.vizSummary = SUMMARY;
   Object.keys(SUMMARY).forEach(function (id) {
     var v = OR.viz && OR.viz[id]; if (!v || !v.mount || v.__sum) return;
     var orig = v.mount; v.__sum = true;
     v.mount = function (host, o) {
-      host.insertAdjacentHTML('afterbegin', '<aside class="vsum" aria-label="About this visualizer"><p><strong>What it does.</strong> ' + esc(SUMMARY[id][0]) + '</p><p><strong>How it works.</strong> ' + esc(SUMMARY[id][1]) + '</p></aside><div class="vsum-body"></div>');
+      host.insertAdjacentHTML('afterbegin', '<aside class="vsum" aria-label="About this visualizer"><p><strong>What it does.</strong> ' + esc(SUMMARY[id][0]) + '</p><p><strong>How it works.</strong> ' + esc(SUMMARY[id][1]) + '</p>' + compare(id) + '</aside><div class="vsum-body"></div>');
       return orig.call(v, OR.$('.vsum-body', host), o);
     };
   });

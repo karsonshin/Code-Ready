@@ -4,7 +4,20 @@
   'use strict';
   var OR = window.OR, esc = OR.esc;
   // Visualizers that are not the main one of any topic: id -> [title, lesson link, blurb]
+  var MORE = [['sort-steps', 'Sorting algorithms, one by one', '#/topic/sorting', 'Bubble, selection, insertion, merge, quick and heap sort on your own numbers, with trade-offs.'],
+    ['search-steps', 'Searching algorithms', '#/topic/binary-search', 'Linear, binary, jump, interpolation and exponential search compared.'],
+    ['huffman', 'Huffman coding', '#/theory/data-representation', 'Build the shortest code for a text and see the bits saved.'],
+    ['bloom', 'Bloom filter', '#/cs/databases-deep', 'A tiny “have I seen this?” structure and where it gives false positives.'],
+    ['cpu-sched', 'CPU scheduling', '#/cs/os', 'FCFS, SJF, SRTF and round robin on a Gantt chart with waiting times.'],
+    ['cache-evict', 'Cache and page replacement', '#/cs/os', 'FIFO, LRU, LFU and optimal on the same requests.'],
+    ['rate-limit', 'Rate limiting', '#/cs/rest-api', 'Fixed window, sliding log, token bucket and leaky bucket.'],
+    ['load-balancer', 'Load balancing', '#/cs/distributed-systems', 'Round robin, least connections, weighted and hash routing.'],
+    ['net-flows', 'Network message flows', '#/cs/networking', 'TCP handshake and loss, DNS lookup, TLS handshake and HTTP caching, message by message.'],
+    ['sql-joins', 'SQL joins', '#/cs/sql-basics', 'INNER, LEFT, RIGHT, FULL, CROSS and anti-joins row by row.'],
+    ['gradient-descent', 'Gradient descent', '#/cs/machine-learning', 'Learning rate, momentum and local minima on a loss curve.'],
+    ['kmeans', 'k-means clustering', '#/cs/machine-learning', 'Assign points, move centres, repeat; see bad starts and the wrong k.']];
   var EXTRA = { astar: ['A* search vs Dijkstra', '#/topic/shortest-paths', 'Same shortest path, far fewer cells looked at. Compare A*, Dijkstra and greedy best-first on a grid you edit.'] };
+  MORE.forEach(function (m) { EXTRA[m[0]] = [m[1], m[2], m[3]]; });
   function vizOf(t) { var l = OR.plan.topic(t.id); return l && l.viz && OR.viz[l.viz] ? l.viz : null; }
 
   OR.views.viz = {
