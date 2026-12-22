@@ -4,6 +4,14 @@
   'use strict';
   var OR = window.OR, esc = OR.esc;
   var SUMMARY = {
+    'two-sum': ['Finds two numbers that add to a target, three different ways.', 'Pick brute force, hash map or sort + two pointers and watch how many checks each needs on the same input.'],
+    'max-subarray': ['Finds the contiguous slice with the largest sum, three different ways.', 'Brute force tries every slice, Kadane keeps one running best, divide and conquer splits the array. The counter shows the work each does.'],
+    'substring-search': ['Finds a pattern inside a text with naive, KMP or Rabin-Karp search.', 'The pattern slides along the text. Naive restarts after every mismatch, KMP uses a failure table to avoid re-reading letters, Rabin-Karp compares hashes first.'],
+    primes: ['Finds all primes up to n by trial division or the sieve of Eratosthenes.', 'Trial division tests every number alone. The sieve crosses out the multiples of each prime. Compare the operation counts.'],
+    'fib-dp': ['Computes Fibonacci with plain recursion, memoization or tabulation.', 'Recursion recomputes the same values; memoization caches them; tabulation fills a table from the bottom. The counter shows the calls each needs.'],
+    components: ['Counts connected groups in a graph using DFS, BFS or union-find.', 'DFS and BFS explore from an unvisited node with a stack or a queue. Union-find merges groups edge by edge. Colours show the groups.'],
+    'lis-ways': ['Finds the longest increasing subsequence with a DP table or patience sorting.', 'The DP table checks all earlier smaller items; patience sorting keeps the smallest tail per length and binary searches it.'],
+    'shortest-paths': ['Finds cheapest routes with BFS, Dijkstra or Bellman-Ford, and shows where each one fails.', 'BFS counts edges, Dijkstra settles the nearest node first, Bellman-Ford relaxes every edge repeatedly. Switch to the negative-edge graph to see Dijkstra go wrong.'],
     'sort-steps': ['Steps through one sorting algorithm at a time so you can compare how each one works.', 'Pick bubble, selection, insertion, merge, quick or heap sort. Highlighted bars are being compared or moved; green bars are in their final place. The counters show how much work each one does on the same data.'],
     'search-steps': ['Steps through five ways to find a value in a sorted list.', 'Pick linear, binary, jump, interpolation or exponential search. The grey cells are ruled out; the outlined cell is the one being looked at. Compare how many looks each needs.'],
     'cpu-sched': ['Shows how an operating system picks which process runs next.', 'Pick FCFS, shortest job first, shortest remaining time or round robin. The Gantt strip shows who held the CPU each time unit; the table at the end gives waiting and turnaround times.'],
@@ -60,6 +68,14 @@
     'two-pointers': ['Uses two indexes moving through an array to avoid checking every pair.', 'On sorted data, one pointer starts at each end. If the sum is too small move the left pointer up; if too big move the right one down. They meet after one pass.'],
     'union-find': ['Tracks which items belong to the same group while groups are merged.', 'Every item points to a parent; the root names the group. find follows parents to the root (and shortens the path), union links one root under another. Both are almost constant time.']
   };
+  // Single-algorithm visualizers link to a version where the algorithm can be switched: id -> [multi-option visualizer, option to preselect]
+  var ALT = { hashmap: ['two-sum', 'hash'], 'two-pointers': ['two-sum', 'two'], kadane: ['max-subarray', 'kadane'], kmp: ['substring-search', 'kmp'], sieve: ['primes', 'sieve'], 'dp-1d': ['fib-dp', 'memo'], 'recursion-tree': ['fib-dp', 'rec'],
+    'union-find': ['components', 'uf'], 'grid-search': ['components', 'bfs'], dijkstra: ['shortest-paths', 'dij'], astar: ['shortest-paths', 'dij'], lis: ['lis-ways', 'pat'] };
+  function alt(id) {
+    var a = ALT[id], d = a && OR.vizKit && OR.vizKit.defs[a[0]]; if (!d) return '';
+    var o = d.inputs[0].options;
+    return '<p class="vsum-alt"><strong>Switch algorithm.</strong> Run the same kind of problem another way: ' + o.map(function (x) { return '<a class="chip" href="#/viz/' + a[0] + '?algo=' + encodeURIComponent(x[0]) + '">' + esc(x[1]) + '</a>'; }).join(' ') + '</p>';
+  }
   function compare(id) {
     var rows = (OR.vizCompare || {})[id]; if (!rows) return '';
     return '<details class="vsum-cmp" open><summary><strong>Options compared</strong></summary><div class="cmp-wrap"><table class="cmp"><thead><tr><th scope="col">Option</th><th scope="col">How it works</th><th scope="col">Cost</th><th scope="col">Trade-off and when to pick it</th></tr></thead><tbody>' +
@@ -70,7 +86,7 @@
     var v = OR.viz && OR.viz[id]; if (!v || !v.mount || v.__sum) return;
     var orig = v.mount; v.__sum = true;
     v.mount = function (host, o) {
-      host.insertAdjacentHTML('afterbegin', '<aside class="vsum" aria-label="About this visualizer"><p><strong>What it does.</strong> ' + esc(SUMMARY[id][0]) + '</p><p><strong>How it works.</strong> ' + esc(SUMMARY[id][1]) + '</p>' + compare(id) + '</aside><div class="vsum-body"></div>');
+      host.insertAdjacentHTML('afterbegin', '<aside class="vsum" aria-label="About this visualizer"><p><strong>What it does.</strong> ' + esc(SUMMARY[id][0]) + '</p><p><strong>How it works.</strong> ' + esc(SUMMARY[id][1]) + '</p>' + alt(id) + compare(id) + '</aside><div class="vsum-body"></div>');
       return orig.call(v, OR.$('.vsum-body', host), o);
     };
   });

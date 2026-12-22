@@ -5,6 +5,7 @@
   'use strict';
   var OR = window.OR, esc = OR.esc;
   OR.vizKit = function (id, d) {
+    OR.vizKit.defs[id] = d;
     OR.viz[id] = {
       frames: d.frames,
       mount: function (host, ctx) {
@@ -31,11 +32,13 @@
           var b = e.target.closest('[data-p]'); if (!b) return; var p = d.presets[+b.dataset.p][1];
           Object.keys(p).forEach(function (k) { var el = OR.$('[data-k="' + k + '"]', host); if (el) el.value = p[k]; }); run();
         });
+        var q = (location.hash.split('?')[1] || '').split('&'); q.forEach(function (kv) { var p = kv.split('='), el = p[0] && OR.$('[data-k="' + p[0] + '"]', host); if (el && p[1]) el.value = decodeURIComponent(p[1]); });
         run();
         return { destroy: function () { if (player) player.destroy(); mark(null); } };
       }
     };
   };
+  OR.vizKit.defs = {};
   OR.vizKit.nums = function (t, max, lo, hi) {
     var a = String(t).split(/[\s,]+/).filter(Boolean).map(Number);
     if (!a.length || a.some(function (x) { return !isFinite(x) || x !== Math.round(x); })) return null;

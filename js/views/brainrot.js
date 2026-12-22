@@ -121,7 +121,7 @@
     return '<article class="br-card br-type-' + escapeAttr(post.type) + '" data-br-card data-post-id="' + escapeAttr(post.id) + '" data-index="' + index + '" data-cycle="' + cycle + '" data-category="' + escapeAttr(post.category) + '" tabindex="-1">' +
       visualHTML(post) +
       '<div class="br-card-content"><div class="br-post-meta"><span class="br-format">' + OR.esc(type) + '</span><span>' + readSeconds + ' sec read</span><span>' + OR.esc(post.difficulty) + '</span></div>' +
-      '<h2>' + OR.esc(post.hook) + '</h2>' + (post.type === 'myth' ? '' : '<p class="br-takeaway"><strong>TL;DR:</strong> ' + OR.esc(post.takeaway) + '</p>') + '<p class="br-post-body">' + OR.esc(post.body) + '</p>' + content +
+      '<h2>' + OR.esc(post.hook) + '</h2>' + (post.type === 'myth' ? '' : '<p class="br-takeaway"><strong>TL;DR:</strong> ' + OR.esc(post.takeaway) + '</p>') + '<div class="br-reel" data-reel role="button" tabindex="0" aria-label="Tap to pause or replay the word reel"><div class="br-reel-view" aria-hidden="true"><p class="br-reel-text"></p></div><div class="br-reel-bar" aria-hidden="true"><span></span></div></div><p class="br-post-body">' + OR.esc(post.body) + '</p>' + content +
       '<section class="br-learning-lab"><details class="br-fold"><summary>Why it matters</summary><p>' + OR.esc(details) + '</p></details><details class="br-fold"><summary>Picture it</summary><p>' + OR.esc(post.example) + '</p></details>' +
       '<details class="br-fold br-lab-challenge"><summary>Your turn</summary><p>' + OR.esc(post.challenge) + '</p><details class="br-answer-reveal"><summary>Reveal the reasoning</summary><p>' + OR.esc(post.reveal) + '</p></details></details></section>' +
       '<details class="br-deeper"><summary>Open the rabbit hole ' + OR.icon('chevron-down', 'icon-sm') + '</summary><div class="br-depth-body">' + masteryHTML(post) + '<p><strong>Go deeper:</strong> The linked lesson explores edge cases and implementation details that this picture leaves out.</p>' + relatedHTML(post) + '<h3>References and next steps</h3><ul class="br-sources">' + sourceHTML(post) + '</ul></div></details>' +
@@ -297,9 +297,33 @@
         if (post && old) old.outerHTML = masteryHTML(post);
       });
     }
+    // Scroll reel: the card's body scrolls up like captions at reading pace, so it is read as it moves. Tap to stop or replay.
+    var reelTimer = 0, reelCard = null;
+    function stopReel() { clearTimeout(reelTimer); reelTimer = 0; if (reelCard) reelCard.classList.remove('is-reeling'); reelCard = null; }
+    function playReel(cardEl) {
+      stopReel();
+      var box = cardEl && cardEl.querySelector('[data-reel]'), bodyEl = cardEl && cardEl.querySelector('.br-post-body');
+      if (!box || !bodyEl || OR.reducedMotion()) return;
+      var view = box.querySelector('.br-reel-view'), text = box.querySelector('.br-reel-text'), bar = box.querySelector('.br-reel-bar span');
+      text.textContent = bodyEl.textContent;
+      var total = bodyEl.textContent.split(/\s+/).filter(Boolean).length * 260 + 1500;
+      reelCard = cardEl; cardEl.classList.add('is-reeling');
+      var h = view.clientHeight, th = text.offsetHeight;
+      text.style.transition = 'none'; text.style.transform = 'translateY(' + h * 0.55 + 'px)';
+      bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)'; void text.offsetWidth;
+      text.style.transition = 'transform ' + total + 'ms linear'; text.style.transform = 'translateY(' + -(th - h * 0.45) + 'px)';
+      bar.style.transition = 'transform ' + total + 'ms linear'; bar.style.transform = 'scaleX(1)';
+      reelTimer = setTimeout(stopReel, total);
+    }
+    stack.addEventListener('click', function (e) {
+      var box = e.target.closest && e.target.closest('[data-reel]'); if (!box) return;
+      var cardEl = box.closest('[data-br-card]');
+      if (reelCard === cardEl) stopReel(); else playReel(cardEl);
+    });
     function markSeen(postId, idx) {
       if (currentId === postId && currentIndex === idx) return;
       currentId = postId; currentIndex = idx;
+      playReel(stack.querySelector('[data-post-id="' + postId.replace(/"/g, '\\"') + '"]'));
       update(function (b) {
         if (!contains(b.seen, postId)) b.seen.push(postId);
         b.position = { id: postId, index: idx, at: Date.now() };
@@ -386,6 +410,7 @@
         }
       } else feed.scrollTop = 0;
       observeCards(0);
+      playReel(currentId ? stack.querySelector('[data-post-id="' + currentId.replace(/"/g, '\\"') + '"]') : stack.querySelector('[data-br-card]'));
       if (sentinelObserver) sentinelObserver.observe(root.querySelector('[data-br-sentinel]'));
     }
     function setFilter(key, value) {

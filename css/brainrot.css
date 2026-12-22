@@ -218,6 +218,19 @@ body[data-view="brainrot"] .rail { height: 100vh; height: 100dvh; }
   .br-more-actions summary { width: 44px; height: 44px; }
   .br-more-actions > div { right: 0; bottom: 48px; width: 180px; }
 }
+/* Word reel */
+.br-reel { display: none; }
+.br-card.is-reeling .br-reel { display: flex; flex-direction: column; justify-content: center; gap: 14px; max-width: 62ch; cursor: pointer; }
+.br-card.is-reeling .br-post-body, .br-card.is-reeling .br-takeaway { display: none; }
+.br-reel-view { height: clamp(200px, 38vh, 340px); overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+.br-reel-text { margin: 0; color: var(--ink); font-size: clamp(22px, 3.2vw, 34px); font-weight: 700; line-height: 1.35; will-change: transform; }
+.br-reel-bar { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--br-card-accent) 18%, transparent); overflow: hidden; }
+.br-reel-bar span { display: block; height: 100%; background: var(--br-card-accent); transform-origin: left; transform: scaleX(0); }
+@media (max-width: 760px) {
+  .br-card.is-reeling .br-card-art { display: none; }
+  .br-reel-view { height: clamp(220px, 46vh, 420px); }
+  .br-reel-text { font-size: 24px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .br-feed { scroll-behavior: auto; }
   .br-progress-track span { transition: none; }

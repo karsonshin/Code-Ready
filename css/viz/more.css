@@ -42,3 +42,5 @@
 .vsum .vsum-cmp .cmp th, .vsum .vsum-cmp .cmp td { min-width: 0; padding: var(--s-2) var(--s-3); }
 .vsum .vsum-cmp .cmp tbody th { width: auto; }
 @media (max-width: 700px) { .vsum .vsum-cmp .cmp { display: block; overflow-x: auto; } }
+.vsum-alt { margin-top: var(--s-2); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.viz-grid .chip { justify-self: start; width: fit-content; }

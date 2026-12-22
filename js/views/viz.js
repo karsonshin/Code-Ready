@@ -15,9 +15,27 @@
     ['net-flows', 'Network message flows', '#/cs/networking', 'TCP handshake and loss, DNS lookup, TLS handshake and HTTP caching, message by message.'],
     ['sql-joins', 'SQL joins', '#/cs/sql-basics', 'INNER, LEFT, RIGHT, FULL, CROSS and anti-joins row by row.'],
     ['gradient-descent', 'Gradient descent', '#/cs/machine-learning', 'Learning rate, momentum and local minima on a loss curve.'],
+    ['two-sum', 'Two sum, three ways', '#/topic/arrays-hashing', 'Brute force, hash map or sort + two pointers on the same input.'],
+    ['max-subarray', 'Maximum subarray, three ways', '#/topic/kadane', 'Brute force, Kadane and divide and conquer.'],
+    ['substring-search', 'Substring search, three ways', '#/topic/string-algos', 'Naive, KMP and Rabin-Karp sliding along a text.'],
+    ['primes', 'Finding primes', '#/topic/math', 'Trial division versus the sieve of Eratosthenes.'],
+    ['fib-dp', 'Recursion, memoization, tabulation', '#/topic/dp-1d', 'Fibonacci three ways, counting the calls each needs.'],
+    ['components', 'Connected components', '#/topic/union-find', 'DFS, BFS and union-find colouring the same graph.'],
+    ['lis-ways', 'LIS: DP vs patience sorting', '#/topic/lis', 'DP table versus patience sorting with binary search.'],
+    ['shortest-paths', 'Shortest paths compared', '#/topic/shortest-paths', 'BFS, Dijkstra and Bellman-Ford, including where Dijkstra fails.'],
     ['kmeans', 'k-means clustering', '#/cs/machine-learning', 'Assign points, move centres, repeat; see bad starts and the wrong k.']];
   var EXTRA = { astar: ['A* search vs Dijkstra', '#/topic/shortest-paths', 'Same shortest path, far fewer cells looked at. Compare A*, Dijkstra and greedy best-first on a grid you edit.'] };
   MORE.forEach(function (m) { EXTRA[m[0]] = [m[1], m[2], m[3]]; });
+  var CATS = ['Arrays and strings', 'Searching and sorting', 'Graphs and trees', 'Dynamic programming and recursion', 'Data structures', 'Math, bits and complexity', 'Operating systems and networks', 'Databases, data and ML', 'More'];
+  var CAT = {};
+  [['Arrays and strings', 'two-pointers sliding-window prefix-sum kadane kmp hashmap monotonic-stack intervals matrix jump-game two-sum max-subarray substring-search'],
+   ['Searching and sorting', 'binary-search sorting-race sort-steps search-steps'],
+   ['Graphs and trees', 'grid-search dijkstra astar mst topo-sort tarjan union-find tree-traversal tree-dp components shortest-paths'],
+   ['Dynamic programming and recursion', 'dp-1d dp-grid dp-interval dp-knapsack dp-strings lis lis-ways recursion-tree backtracking-tree bitmask fib-dp'],
+   ['Data structures', 'heap trie segment-tree fenwick lru linked-list stack-queue deque hashing containers bloom'],
+   ['Math, bits and complexity', 'bits sieve primes growth huffman'],
+   ['Operating systems and networks', 'cpu-sched cache-evict rate-limit load-balancer net-flows'],
+   ['Databases, data and ML', 'sql-joins gradient-descent kmeans']].forEach(function (g) { g[1].split(' ').forEach(function (id) { CAT[id] = g[0]; }); });
   function vizOf(t) { var l = OR.plan.topic(t.id); return l && l.viz && OR.viz[l.viz] ? l.viz : null; }
 
   OR.views.viz = {
@@ -35,11 +53,25 @@
         catch (e) { console.error(e); OR.$('#viz-host', main).innerHTML = '<p class="muted">The visualizer hit an error: ' + esc(e.message) + '</p>'; }
         return function () { if (v && v.destroy) v.destroy(); };
       }
-      var items = OR.curriculum.filter(vizOf);
-      main.innerHTML = '<div class="page"><div class="page-head"><div><h1 class="page-title display">Visualizers</h1><p class="page-lede">' + items.length + ' topics with a step-by-step visualizer. Edit the input, scrub the timeline, then read the lesson for the code.</p></div></div>' +
-        '<ul class="viz-grid">' + Object.keys(EXTRA).filter(function (k) { return OR.viz[k]; }).map(function (k) { return '<li><a href="#/viz/' + k + '"><strong>' + esc(EXTRA[k][0]) + '</strong><span class="faint">' + esc(EXTRA[k][2]) + '</span></a></li>'; }).join('') + items.map(function (t) {
-          return '<li><a href="#/viz/' + t.id + '"><strong>' + esc(t.title) + '</strong><span class="faint">' + esc(OR.plan.phase(t.phase).name) + '</span></a></li>';
-        }).join('') + '</ul></div>';
+      var entries = [];
+      Object.keys(EXTRA).filter(function (k) { return OR.viz[k]; }).forEach(function (k) { entries.push({ id: k, href: '#/viz/' + k, title: EXTRA[k][0], blurb: EXTRA[k][2], cat: CAT[k] || 'More', multi: !!(OR.vizKit && OR.vizKit.defs[k]) }); });
+      OR.curriculum.filter(vizOf).forEach(function (t) { var vid = vizOf(t); entries.push({ id: vid, href: '#/viz/' + t.id, title: t.title, blurb: OR.plan.phase(t.phase).name, cat: CAT[vid] || 'More' }); });
+      var cats = CATS.filter(function (c) { return entries.some(function (e) { return e.cat === c; }); }), cat = 'all', q = '';
+      main.innerHTML = '<div class="page"><div class="page-head"><div><h1 class="page-title display">Visualizers</h1><p class="page-lede">' + entries.length + ' visualizers, grouped by area. Pick an algorithm or edit the input, scrub the timeline, then read the lesson. Ones marked <span class="chip">switch algorithm</span> let you run the same problem several different ways.</p></div></div>' +
+        '<div class="learn-index-tools"><label class="al-search"><span class="sr-only">Search visualizers</span>' + OR.icon('search', 'icon-sm') + '<input class="input" type="search" data-viz-q placeholder="Search visualizers"></label></div>' +
+        '<div class="al-cats" role="group" aria-label="Area">' + ['all'].concat(cats).map(function (c) { return '<button class="chip" type="button" data-cat="' + esc(c) + '" aria-pressed="' + (c === 'all') + '">' + (c === 'all' ? 'All' : esc(c)) + '</button>'; }).join('') + '</div><div data-viz-list></div></div>';
+      function paintIdx() {
+        var w = q.toLowerCase().split(/\s+/).filter(Boolean), html = '', n = 0;
+        cats.forEach(function (c) {
+          if (cat !== 'all' && cat !== c) return;
+          var rows = entries.filter(function (e) { return e.cat === c && w.every(function (x) { return (e.title + ' ' + e.blurb + ' ' + c).toLowerCase().indexOf(x) >= 0; }); }); if (!rows.length) return; n += rows.length;
+          html += '<h2 class="section-title">' + esc(c) + ' <span class="faint">' + rows.length + '</span></h2><ul class="viz-grid">' + rows.map(function (e) { return '<li><a href="' + e.href + '"><strong>' + esc(e.title) + '</strong>' + (e.multi ? '<span class="chip">switch algorithm</span>' : '') + '<span class="faint">' + esc(e.blurb) + '</span></a></li>'; }).join('') + '</ul>';
+        });
+        OR.$('[data-viz-list]', main).innerHTML = html || '<p class="muted">No visualizers match.</p>';
+      }
+      main.addEventListener('input', function (e) { if (e.target.matches('[data-viz-q]')) { q = e.target.value; paintIdx(); } });
+      main.addEventListener('click', function (e) { var b = e.target.closest('[data-cat]'); if (!b) return; cat = b.dataset.cat; OR.$$('[data-cat]', main).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); paintIdx(); });
+      paintIdx();
     }
   };
 })();
