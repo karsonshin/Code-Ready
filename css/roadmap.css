@@ -106,3 +106,10 @@
 .rail-fold[open] > summary::after { transform: rotate(45deg); }
 .rail-fold > summary:hover { color: var(--rail-ink); }
 body[data-view="today"] #stopwatch [data-act="session-start"] { display: none; }
+
+/* Mock interview setup and room */
+.mk-setup { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-6); align-items: end; margin-bottom: var(--s-5); }
+.mk-setup fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: var(--s-1); }
+.mk-setup legend { font-size: var(--text-xs); color: var(--ink-2); padding: 0; margin-bottom: var(--s-1); }
+.mk-clockbox { display: flex; align-items: center; gap: var(--s-3); }
+.mk-tools { padding-inline-start: var(--s-5); display: grid; gap: var(--s-2); }
