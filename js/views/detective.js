@@ -73,40 +73,39 @@
       '</article>';
   }
 
-  OR.views.detective = {
-    title: function () { return 'Pattern Detective'; },
-    render: function (main) {
-      var all = pool();
-      if (!all.length) {
-        main.innerHTML = '<div class="page empty"><h1 class="empty-title display">No cases yet</h1><p>Cases arrive with each topic lesson.</p><a class="btn" href="#/topics">Topics</a></div>';
-        return;
-      }
-      if (!cur || !all.some(function (c) { return c.key === cur.c.key; })) cur = nextCase(all);
-      main.innerHTML = '<div class="page page-narrow dt">' +
-        '<div class="page-head"><div><h1 class="page-title display">Pattern Detective</h1><p class="page-lede">Read the case and name the pattern before you think about code. Spotting the pattern is the skill an interview tests first. Keys <kbd>1</kbd>–<kbd>4</kbd> answer.</p></div></div>' +
-        caseHTML(all.length) + statsHTML() + '</div>';
-      var root = main.firstChild;
-
-      function pick(id) {
-        if (cur.pick !== null) return;
-        cur.pick = id;
-        OR.store.detectiveAnswer(cur.c.key, cur.c.topic, id);
-        OR.rerender();
-        var next = OR.$('[data-dt="next"]', main); if (next) next.focus({ preventScroll: true });
-      }
-      function next() { cur = nextCase(all); OR.rerender(); var b = OR.$('.dt-choice', main); if (b) b.focus({ preventScroll: true }); }
-      root.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-pick],[data-dt]'); if (!b) return;
-        if (b.dataset.pick) pick(b.dataset.pick); else next();
-      });
-      function onKey(e) {
-        if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-        var k = +e.key;
-        if (k >= 1 && k <= cur.choices.length && cur.pick === null) { e.preventDefault(); pick(cur.choices[k - 1]); }
-        else if ((e.key === 'n' || e.key === 'N') && cur.pick !== null) { e.preventDefault(); next(); }
-      }
-      document.addEventListener('keydown', onKey);
-      return function () { document.removeEventListener('keydown', onKey); };
+  // Mounts the game into any element (the Patterns page embeds it). Returns a cleanup function.
+  OR.detectiveMount = function (host) {
+    var all = pool();
+    if (!all.length) { host.innerHTML = '<p class="muted">No cases yet. Cases arrive with each topic lesson.</p>'; return function () {}; }
+    if (!cur || !all.some(function (c) { return c.key === cur.c.key; })) cur = nextCase(all);
+    function paint() {
+      host.innerHTML = '<div class="dt"><h2 class="section-title" id="detective">Pattern Detective</h2><p class="muted">Read the case and name the pattern before you think about code. Spotting the pattern is the skill an interview tests first. Keys <kbd>1</kbd>–<kbd>4</kbd> answer.</p>' + caseHTML(all.length) + statsHTML() + '</div>';
     }
+    paint();
+    function pick(id) {
+      if (cur.pick !== null) return;
+      cur.pick = id;
+      OR.store.detectiveAnswer(cur.c.key, cur.c.topic, id);
+      paint();
+      var next = OR.$('[data-dt="next"]', host); if (next) next.focus({ preventScroll: true });
+    }
+    function next() { cur = nextCase(all); paint(); var b = OR.$('.dt-choice', host); if (b) b.focus({ preventScroll: true }); }
+    host.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pick],[data-dt]'); if (!b) return;
+      if (b.dataset.pick) pick(b.dataset.pick); else next();
+    });
+    function onKey(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      var k = +e.key;
+      if (k >= 1 && k <= cur.choices.length && cur.pick === null) { e.preventDefault(); pick(cur.choices[k - 1]); }
+      else if ((e.key === 'n' || e.key === 'N') && cur.pick !== null) { e.preventDefault(); next(); }
+    }
+    document.addEventListener('keydown', onKey);
+    return function () { document.removeEventListener('keydown', onKey); };
+  };
+  // The old route lands on the Patterns page, scrolled to the game.
+  OR.views.detective = {
+    title: function () { return 'Patterns'; },
+    render: function (main) { var c = OR.views.patterns.render(main); setTimeout(function () { var h = document.getElementById('detective'); if (h) h.scrollIntoView(); }, 60); return c; }
   };
 })();

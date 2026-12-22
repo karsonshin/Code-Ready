@@ -136,7 +136,7 @@
       var saveNote = OR.debounce(function () { OR.store.setProblem(lc, { notes: note.value }); saved.textContent = 'Saved.'; }, 500);
       note.addEventListener('input', function () { saved.textContent = ''; saveNote(); });
 
-      OR.codePanel(OR.$('#pd-panel'), { key: 'problem:' + lc, starter: x.starter, tests: x.tests, onResult: function (r) {
+      OR.codePanel(OR.$('#pd-panel'), { key: 'problem:' + lc, label: p.title, starter: x.starter, tests: x.tests, onResult: function (r) {
         if (!x.tests || !r.cases || !r.cases.length) return;
         var rec = OR.store.problem(lc);
         if (r.cases.every(function (c) { return c.pass; }) && !OR.isSolved(rec.status)) {

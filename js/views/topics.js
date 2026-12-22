@@ -4,19 +4,39 @@
   'use strict';
   var OR = window.OR, esc = OR.esc;
 
+  var SRC = [['dsa', 'Interview topics'], ['cs', 'CS fundamentals'], ['theory', 'Theory & design']];
+  var SPECIAL = [['sql-lab', 'SQL lab', 'A real SQL database in your browser with graded questions.'], ['sql', 'SQL practice', 'Joins, grouping, windows and NULL traps with exact expected results.'], ['quick', 'Quick hits', 'Rapid question and answer pairs across every track.']];
+  function trackCards(kind, q) {
+    var list = (kind === 'cs' ? OR.cs : OR.theory || []).slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); }), words = q.toLowerCase().split(/\s+/).filter(Boolean), tags = [], by = {};
+    var key = kind + ':';
+    list.forEach(function (t) {
+      if (!words.every(function (w) { return (t.title + ' ' + t.blurb + ' ' + t.sections.map(function (x) { return x.title; }).join(' ')).toLowerCase().indexOf(w) >= 0; })) return;
+      var tag = t.tag || 'Core'; if (!by[tag]) { by[tag] = []; tags.push(tag); }
+      by[tag].push('<a class="csf-card" href="#/' + kind + '/' + t.id + '"><span class="bib-tag">' + String(list.indexOf(t) + 1).padStart(2, '0') + '</span><span class="csf-card-body"><strong class="csf-card-title">' + esc(t.title) + '</strong><span class="csf-card-blurb">' + esc(t.blurb) + '</span><span class="csf-card-meta">' + t.sections.length + ' sections, ' + (t.quiz || []).length + ' quiz questions · ' + (OR.learningTools.done(key + t.id) ? 'Completed' : 'Not completed') + '</span></span></a>');
+    });
+    if (kind === 'cs') SPECIAL.forEach(function (x) { if (words.every(function (w) { return (x[1] + ' ' + x[2]).toLowerCase().indexOf(w) >= 0; })) { (by.Practice = by.Practice || []).push('<a class="csf-card csf-card-alt" href="#/cs/' + x[0] + '"><span class="bib-tag">+</span><span class="csf-card-body"><strong class="csf-card-title">' + esc(x[1]) + '</strong><span class="csf-card-blurb">' + esc(x[2]) + '</span></span></a>'); if (tags.indexOf('Practice') < 0) tags.push('Practice'); } });
+    return tags.map(function (g) { return '<h2 class="section-title">' + esc(g) + '</h2><div class="csf-grid-cards">' + by[g].join('') + '</div>'; }).join('') || '<p class="muted">No topics match.</p>';
+  }
+
   OR.views.topics = {
     title: function () { return 'Topics'; },
-    render: function (main) {
-      var plan = OR.plan.ensure(), weeks = {}, lanes = {}, filter = { status: 'all', query: '' };
+    render: function (main, ctx) {
+      var plan = OR.plan.ensure(), weeks = {}, lanes = {}, filter = { status: 'all', query: '', src: (ctx && ctx.query && ctx.query.src) || 'dsa' };
       if (plan) plan.weeks.forEach(function (w) { var r = weeks[w.phase] = weeks[w.phase] || { a: w.n, b: w.n }; r.b = w.n; });
       OR.curriculum.forEach(function (t, k) { (lanes[t.phase] = lanes[t.phase] || []).push({ t: t, n: k + 1 }); });
 
       main.innerHTML = '<div class="page"><div class="page-head"><div><h1 class="page-title display">Topics</h1>' +
-        '<p class="page-lede">All ' + OR.curriculum.length + ' topics in the order your plan teaches them, one lane per phase. A row fills as you learn, practice and master it.</p></div>' +
-        '<p class="lane-legend"><span><i data-level="learning"></i>Learning</span><span><i data-level="practicing"></i>Practicing</span><span><i data-level="mastered"></i>Mastered</span></p></div>' +
-        '<div class="learn-index-tools"><label class="al-search"><span class="sr-only">Search topics</span>' + OR.icon('search', 'icon-sm') + '<input class="input" type="search" data-topic-search placeholder="Search topics"></label><label class="field-label">Completion <select class="select select-sm" data-topic-status><option value="all">All</option><option value="todo">Not completed</option><option value="done">Completed</option></select></label></div><p class="muted" data-topic-count aria-live="polite"></p><div class="lanes" data-topic-lanes></div></div>';
+        '<p class="page-lede">Everything you can learn, in one place: interview topics in plan order, CS fundamentals, and theory and design. Pick a shelf, then search it.</p></div>' +
+        '<p class="lane-legend" data-lane-legend><span><i data-level="learning"></i>Learning</span><span><i data-level="practicing"></i>Practicing</span><span><i data-level="mastered"></i>Mastered</span></p></div>' +
+        '<div class="seg tp-src" role="group" aria-label="Topic shelf">' + SRC.map(function (x) { return '<button type="button" data-src="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+        '<div class="learn-index-tools"><label class="al-search"><span class="sr-only">Search topics</span>' + OR.icon('search', 'icon-sm') + '<input class="input" type="search" data-topic-search placeholder="Search topics"></label><label class="field-label">Completion <select class="select select-sm" data-topic-status><option value="all">All</option><option value="todo">Not completed</option><option value="done">Completed</option></select></label></div><p class="muted" data-topic-count aria-live="polite"></p><div class="lanes" data-topic-lanes></div><div data-topic-tracks></div></div>';
       var root = main.firstChild;
       function paint() {
+        OR.$$('[data-src]', root).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.src === filter.src)); });
+        var dsa = filter.src === 'dsa';
+        OR.$('[data-topic-lanes]', root).hidden = !dsa; OR.$('[data-lane-legend]', root).hidden = !dsa; OR.$('[data-topic-tracks]', root).hidden = dsa;
+        OR.$('[data-topic-status]', root).closest('label').hidden = !dsa;
+        if (!dsa) { OR.$('[data-topic-tracks]', root).innerHTML = trackCards(filter.src, filter.query); OR.$('[data-topic-count]', root).textContent = ''; return; }
         var q = filter.query.toLowerCase().split(/\s+/).filter(Boolean), completed = 0, visible = 0;
         var html = Object.keys(lanes).map(function (ph) {
           var r = weeks[ph];
@@ -43,6 +63,7 @@
       }
       OR.$('[data-topic-search]', root).addEventListener('input', OR.debounce(function (e) { filter.query = e.target.value.trim(); paint(); }, 120));
       OR.$('[data-topic-status]', root).addEventListener('change', function (e) { filter.status = e.target.value; paint(); });
+      root.addEventListener('click', function (e) { var b = e.target.closest('[data-src]'); if (b) { filter.src = b.dataset.src; paint(); } });
       paint();
     }
   };

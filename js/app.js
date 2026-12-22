@@ -188,15 +188,15 @@
   /* ---------- Navigation model ---------- */
   var NAV = [
     { items: [['today', 'Today', '#/', 'today'], ['plan', 'Plan', '#/plan', 'plan'], ['progress', 'Progress', '#/progress', 'progress']] },
-    { label: 'Learn', items: [['assistant', 'Tutor', '#/assistant', 'ai'], ['learn', 'Quick Learn', '#/learn', 'zap'], ['index', 'Concept index', '#/index', 'search'], ['csMaster', 'CS Master', '#/cs-master', 'cpu'], ['paths', 'Learning paths', '#/paths', 'roadmap'], ['brainrot', 'Brainrot', '#/brainrot', 'bulb'], ['topics', 'Topics', '#/topics', 'topics'], ['conceptMap', 'Concept map', '#/concept-map', 'grid'], ['roadmap', 'Roadmap', '#/roadmap', 'roadmap'], ['patterns', 'Patterns', '#/patterns', 'grid'], ['viz', 'Visualizers', '#/viz', 'viz'], ['algorithms', 'Algorithms', '#/algorithms', 'target'], ['tech', 'Tech pulse', '#/tech', 'flag'], ['cheatsheets', 'Cheat sheets', '#/cheatsheets', 'sheet']] },
-    { label: 'Beyond code', items: [['systemDesign', 'System design', '#/system-design', 'system'], ['behavioral', 'Behavioral', '#/behavioral', 'behavioral'], ['cs', 'CS fundamentals', '#/cs', 'cpu'], ['theory', 'Theory & design', '#/theory', 'bulb'], ['gened', 'General Education', '#/general-education', 'library'], ['certs', 'Certifications', '#/certs', 'badge'], ['skills', 'My stack', '#/skills', 'layers']] },
-    { label: 'Practice', items: [['daily', 'Daily Signal', '#/daily', 'zap'], ['problems', 'Problems', '#/problems', 'problems'], ['detective', 'Pattern Detective', '#/detective', 'detective'], ['review', 'Review queue', '#/review', 'review'], ['flashcards', 'Flashcards', '#/flashcards', 'cards'], ['playground', 'Playground', '#/playground', 'code'], ['sqlLab', 'SQL lab', '#/cs/sql-lab', 'code'], ['mock', 'Mock interview', '#/mock', 'mock']] },
+    { label: 'Learn', items: [['learn', 'Quick Learn', '#/learn', 'zap'], ['topics', 'Topics', '#/topics', 'topics'], ['csMaster', 'CS Master', '#/cs-master', 'cpu'], ['index', 'Concept index', '#/index', 'search'], ['paths', 'Learning paths', '#/paths', 'roadmap'], ['patterns', 'Patterns', '#/patterns', 'grid'], ['viz', 'Visualizers', '#/viz', 'viz'], ['algorithms', 'Algorithms', '#/algorithms', 'target'], ['cheatsheets', 'Cheat sheets', '#/cheatsheets', 'sheet'], ['conceptMap', 'Concept map', '#/concept-map', 'grid'], ['roadmap', 'Roadmap', '#/roadmap', 'roadmap'], ['brainrot', 'Brainrot', '#/brainrot', 'bulb'], ['tech', 'Tech pulse', '#/tech', 'flag']] },
+    { label: 'Beyond code', items: [['systemDesign', 'Design', '#/system-design', 'system'], ['behavioral', 'Behavioral', '#/behavioral', 'behavioral'], ['gened', 'General Education', '#/general-education', 'library'], ['certs', 'Certifications', '#/certs', 'badge'], ['skills', 'My stack', '#/skills', 'layers']] },
+    { label: 'Practice', items: [['daily', 'Daily Signal', '#/daily', 'zap'], ['problems', 'Problems', '#/problems', 'problems'], ['review', 'Review queue', '#/review', 'review'], ['flashcards', 'Flashcards', '#/flashcards', 'cards'], ['playground', 'Playground', '#/playground', 'code'], ['sqlLab', 'SQL lab', '#/cs/sql-lab', 'code'], ['mock', 'Mock interview', '#/mock', 'mock']] },
     { label: 'Get hired', items: [['resume', 'Resume studio', '#/resume', 'resume'], ['pipeline', 'Pipeline', '#/pipeline', 'columns'], ['career', 'Career & offers', '#/career', 'briefcase'], ['resources', 'Resources', '#/resources', 'library']] }
   ];
   var FOOT = [['wellbeing', 'Wellbeing', '#/wellbeing', 'leaf'], ['settings', 'Settings', '#/settings', 'settings']];
   var TABS = [['today', 'Today', '#/', 'today'], ['topics', 'Topics', '#/topics', 'topics'], ['problems', 'Problems', '#/problems', 'problems'], ['flashcards', 'Cards', '#/flashcards', 'cards'], ['more', 'More', '', 'menu']];
   // Which nav item lights up for a view.
-  var NAV_FOR = { compare: 'index', topic: 'topics', problem: 'problems', onboarding: 'today' };
+  var NAV_FOR = { detective: 'patterns', assistant: 'today', cs: 'topics', theory: 'topics', compare: 'index', topic: 'topics', problem: 'problems', onboarding: 'today' };
   OR.navItems = function () { var all = []; NAV.concat([{ items: FOOT }]).forEach(function (g) { all = all.concat(g.items); }); return all; };
   OR.counts = OR.counts || {}; // name -> function returning a number badge
 
@@ -411,7 +411,8 @@
     return matchMedia('(prefers-reduced-motion: reduce)').matches;
   };
 
-  OR.LANGS = [['py', 'Py', 'Python'], ['js', 'JS', 'JavaScript'], ['java', 'Java', 'Java'], ['cpp', 'C++', 'C++']];
+  OR.LANGS = [['py', 'Py', 'Python'], ['js', 'JS', 'JavaScript'], ['java', 'Java', 'Java'], ['cpp', 'C++', 'C++'], ['ts', 'TS', 'TypeScript'], ['c', 'C', 'C'], ['cs', 'C#', 'C#'], ['go', 'Go', 'Go'], ['rust', 'Rust', 'Rust'], ['kt', 'Kt', 'Kotlin'], ['swift', 'Swift', 'Swift'], ['rb', 'Rb', 'Ruby'], ['php', 'PHP', 'PHP'], ['sql', 'SQL', 'SQL'], ['r', 'R', 'R'], ['sh', 'Sh', 'Bash'], ['html', 'HTML', 'HTML / CSS']];
+  OR.CODE_LANGS = ['py', 'js', 'java', 'cpp'];   // languages that have hand-written solution panes
   OR.lang = function () { return OR.store.get().settings.lang || 'py'; };
   OR.langName = function (k) { for (var i = 0; i < OR.LANGS.length; i++) if (OR.LANGS[i][0] === k) return OR.LANGS[i][2]; return k; };
   OR.setLang = function (k) {
@@ -421,13 +422,13 @@
     OR.emit('lang', k);
   };
   function renderLang() {
-    var cur = OR.lang();
-    document.documentElement.dataset.lang = cur; // code blocks show the matching pane in CSS
-    OR.$('#lang-seg').innerHTML = OR.LANGS.map(function (l) {
-      var on = l[0] === cur;
-      return '<button type="button" role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-act="lang" data-lang="' + l[0] + '" title="' + l[2] + '">' + l[1] + '</button>';
-    }).join('');
+    var cur = OR.lang(), four = OR.CODE_LANGS.indexOf(cur) >= 0;
+    if (four) document.documentElement.dataset.lang = cur; else document.documentElement.removeAttribute('data-lang'); // code blocks show the matching pane in CSS
+    document.documentElement.dataset.langName = cur;
+    OR.$('#lang-seg').innerHTML = '<label class="sr-only" for="lang-sel">Code language</label><select class="select lang-sel" id="lang-sel" data-act-change="lang" title="Code language: everything tailors to this">' +
+      OR.LANGS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === cur ? ' selected' : '') + '>' + l[2] + '</option>'; }).join('') + '</select>';
   }
+  document.addEventListener('change', function (e) { if (e.target.id === 'lang-sel') OR.setLang(e.target.value); });
   // Arrow keys move through any role=radiogroup made of buttons (roving tabindex).
   document.addEventListener('keydown', function (e) {
     var b = e.target;

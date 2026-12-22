@@ -1118,3 +1118,10 @@ tr[data-state="fail"] .out-mark, .out-case-err { color: var(--danger); }
 .va-kv.cv-take { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
 
 .tp-tldr { margin-top: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--r-2); background: var(--accent-soft); color: var(--ink); max-width: var(--measure); }
+
+.lang-sel { height: 34px; padding: 0 var(--s-2); min-width: 0; max-width: 9.5rem; }
+/* A language with no hand-written pane (Go, Rust…) shows the first available pane with a note */
+:root:not([data-lang]) .code-fb-x { display: block; }
+.code-fb-x { display: none; }
+.cert-ico { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; }
+.cert-ico .icon { width: 20px; height: 20px; }

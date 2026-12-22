@@ -7,7 +7,12 @@
     py: 'Shortest code under pressure; accepted almost everywhere.',
     js: 'Fine for most interviews; you write your own heap.',
     java: 'Verbose but explicit; great collections library.',
-    cpp: 'Fastest and most control; easy to slip on details.'
+    cpp: 'Fastest and most control; easy to slip on details.',
+    ts: 'JavaScript with types; common for front-end and full-stack roles.', c: 'Systems and embedded; manual memory, no standard containers.',
+    cs: 'Enterprise, games (Unity) and Azure; rich LINQ library.', go: 'Backend and cloud tooling; simple, fast, built-in concurrency.',
+    rust: 'Systems with memory safety; steep learning curve.', kt: 'Android and modern JVM backends.', swift: 'iOS and macOS apps.',
+    rb: 'Rails and scripting; very readable.', php: 'Web backends and CMSs (WordPress, Laravel).', sql: 'Data and analytics roles; queries, not algorithms.',
+    r: 'Statistics and data science.', sh: 'Automation, DevOps and tooling.', html: 'Front-end markup and styling.'
   };
 
   function readForm(form) {

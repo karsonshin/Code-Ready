@@ -22,10 +22,10 @@
     pane = document.createElement('section'); pane.className = 'pane'; pane.id = 'pane2'; pane.setAttribute('aria-label', 'Second window');
     pane.innerHTML = '<header class="pane-head"><strong class="pane-title" id="pane-title"></strong>' +
       '<label class="sr-only" for="pane-pick">Open a page in this window</label><select class="select pane-pick" id="pane-pick"><option value="">Open…</option>' + PAGES.map(function (p) { return '<option value="' + p[0] + '">' + esc(p[1]) + '</option>'; }).join('') + '</select>' +
-      '<span class="pane-tools"><button type="button" class="btn btn-sm btn-ghost" data-pane="swap" title="Swap the two windows">Swap</button>' +
-      '<button type="button" class="btn btn-sm btn-ghost" data-pane="main" title="Open this page in the main window and close this one">To main</button>' +
-      '<button type="button" class="btn btn-sm btn-ghost" data-pane="full" aria-pressed="false" title="Full screen (Esc to leave)">Full screen</button>' +
-      '<button type="button" class="btn btn-sm" data-pane="close" title="Close this window">Close</button></span></header><div class="pane-body" id="pane-body" tabindex="-1"></div>';
+      '<span class="pane-tools"><button type="button" class="icon-btn" data-pane="swap" title="Swap the two windows" aria-label="Swap the two windows">' + OR.icon('swap', 'icon-sm') + '</button>' +
+      '<button type="button" class="icon-btn" data-pane="main" title="To main: open this page in the main window and close this one" aria-label="To main window">' + OR.icon('to-main', 'icon-sm') + '</button>' +
+      '<button type="button" class="icon-btn" data-pane="full" aria-pressed="false" title="Full screen (Esc to leave)" aria-label="Full screen">' + OR.icon('expand', 'icon-sm') + '</button>' +
+      '<button type="button" class="icon-btn" data-pane="close" title="Close this window" aria-label="Close this window">' + OR.icon('x', 'icon-sm') + '</button></span></header><div class="pane-body" id="pane-body" tabindex="-1"></div>';
     main.insertAdjacentElement('afterend', gap); gap.insertAdjacentElement('afterend', pane);
     body = OR.$('#pane-body', pane); titleEl = OR.$('#pane-title', pane); pick = OR.$('#pane-pick', pane);
     pick.addEventListener('change', function () { if (pick.value) show(pick.value); pick.value = ''; });
@@ -60,7 +60,7 @@
   }
   function full() {
     var on = !document.body.classList.contains('is-pane-max');
-    document.body.classList.toggle('is-pane-max', on); OR.$('[data-pane="full"]', pane).setAttribute('aria-pressed', String(on)); OR.$('[data-pane="full"]', pane).textContent = on ? 'Exit full screen' : 'Full screen';
+    document.body.classList.toggle('is-pane-max', on); OR.$('[data-pane="full"]', pane).setAttribute('aria-pressed', String(on)); var fb = OR.$('[data-pane="full"]', pane); fb.innerHTML = OR.icon(on ? 'shrink' : 'expand', 'icon-sm'); fb.title = fb.ariaLabel = on ? 'Exit full screen' : 'Full screen (Esc to leave)';
     if (on && pane.requestFullscreen) { native = true; pane.requestFullscreen().catch(function () { native = false; }); }     // the CSS class is the fallback (iOS Safari has no element fullscreen)
     else if (!on && document.fullscreenElement) { document.exitFullscreen().catch(function () { /* ignore */ }); }
     if (on) body.focus({ preventScroll: true });

@@ -44,6 +44,8 @@
       cleanup = main.firstChild._diagramCleanup;
     }
     var root = main.firstChild, out = OR.$('#pt-out', root);
+    var dtHost = document.createElement('section'); dtHost.className = 'section pt-detective'; root.appendChild(dtHost);
+    var dtOff = OR.detectiveMount ? OR.detectiveMount(dtHost) : null;
     OR.$('#pt-form', root).addEventListener('submit', function (e) {
       e.preventDefault();
       var n = parseN(OR.$('#pt-n', root).value);
@@ -53,7 +55,7 @@
       OR.$('.pt-table tr[data-k="' + k + '"]', root).classList.add('is-hit');
       out.innerHTML = 'n ≈ ' + esc(n.toLocaleString('en-US')) + ': aim for <strong>' + esc(BOUNDS[k][1]) + '</strong>. ' + wiki(BOUNDS[k][2]);
     });
-    return cleanup;
+    return function () { if (dtOff) dtOff(); if (cleanup) cleanup(); };
   }
   OR.trackCards(OR.patterns, 'patterns');
   OR.views.patterns = { title: function () { return 'Patterns'; }, render: renderPage };
