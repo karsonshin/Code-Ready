@@ -8,8 +8,8 @@
   var COLORS = ['#1a1a1a', '#e5484d', '#2f6fed', '#2e9d5b', '#d98b00', '#8e4ec6'];
 
   OR.whiteboard = function (host, o) {
-    var key = o.key, saved = OR.store.get().drafts[key] || {}, strokes = saved.strokes || [], redo = [], tool = 'pen', color = COLORS[0], size = 3, cur = null, tab = saved.tab || 'board';
-    host.innerHTML = '<div class="wb"><div class="wb-tabs seg" role="group" aria-label="Notepad or board"><button type="button" data-tab="board">Whiteboard</button><button type="button" data-tab="notes">Notepad</button></div>' +
+    var key = o.key, saved = OR.store.get().drafts[key] || {}, strokes = saved.strokes || [], redo = [], tool = 'pen', color = COLORS[0], size = 3, cur = null, tab = saved.tab || 'notes';
+    host.innerHTML = '<div class="wb"><div class="wb-tabs seg" role="group" aria-label="Notepad or board"><button type="button" data-tab="notes">Notepad</button><button type="button" data-tab="board">Whiteboard</button></div>' +
       '<div class="wb-pane" data-pane="board"><div class="wb-bar" role="toolbar" aria-label="Drawing tools">' +
       TOOLS.map(function (t) { return '<button type="button" class="icon-btn wb-tool" data-tool="' + t[0] + '" title="' + t[1] + '" aria-label="' + t[1] + '" aria-pressed="false">' + (t[0] === 'text' ? '<b class="wb-T">T</b>' : t[0] === 'rect' ? '<span class="wb-sh wb-rect"></span>' : t[0] === 'ellipse' ? '<span class="wb-sh wb-ell"></span>' : t[0] === 'line' ? '<span class="wb-sh wb-ln"></span>' : t[0] === 'hl' ? '<span class="wb-sh wb-hl"></span>' : OR.icon(t[2], 'icon-sm')) + '</button>'; }).join('') +
       '<span class="wb-sep"></span>' + COLORS.map(function (c) { return '<button type="button" class="wb-color" data-color="' + c + '" style="background:' + c + '" aria-label="Color ' + c + '" aria-pressed="false"></button>'; }).join('') +

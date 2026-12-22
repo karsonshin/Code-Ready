@@ -115,9 +115,9 @@
           '<p class="banner" id="mk-cap" role="alert" hidden>' + OR.icon('warning') + '<span>The clock stopped after 3 hours. Score what you did.</span></p>' +
           splitHTML(ph) +
           '<section class="section"><h2 class="section-title" id="mk-now"></h2><p id="mk-say"></p></section>' +
-          '<section class="section"><h2 class="section-title">The question</h2><div class="prose">' + (coding ? (st ? OR.md(st.q + '\n\n' + st.ex) : '<p>Open it on <a href="https://leetcode.com/problems/' + esc(p.slug) + '/" target="_blank" rel="noopener">LeetCode</a>.</p>') : OR.md(o.body)) + '</div>' +
+          '<section class="section"><h2 class="section-title">The question</h2><div class="prose">' + (coding ? (st ? OR.md(st.q + '\n\n' + st.ex) + (OR.constraintsHTML ? OR.constraintsHTML(p.lc) : '') : '<p>Open it on <a href="https://leetcode.com/problems/' + esc(p.slug) + '/" target="_blank" rel="noopener">LeetCode</a>.</p>' + (OR.constraintsHTML ? OR.constraintsHTML(p.lc) : '')) : OR.md(o.body)) + '</div>' +
           '<details class="tp-card" id="mk-follow" hidden><summary>Follow-up questions (open when you reach Wrap up)</summary><ul>' + shuffleF().map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul></details></section>' +
-          '<section class="section"><h2 class="section-title">Notepad and whiteboard</h2><div id="mk-wb"></div></section>' +
+          '<section class="section"><h2 class="section-title">Your ideas</h2><div id="mk-wb"></div></section>' +
           (coding ? '<section class="section"><h2 class="section-title">Your code</h2><div id="mk-panel"></div></section>' : '') +
           '<section class="section"><details class="tp-card"><summary>Think-aloud transcript</summary><p class="faint" id="mk-voice-note"></p><div class="btn-row"><button class="btn btn-sm" type="button" data-act="voice">' + OR.icon('play', 'icon-sm') + 'Start listening</button></div><textarea class="textarea" id="mk-transcript" rows="4" placeholder="What you say appears here if speech recognition is available. You can also type."></textarea></details></section>' +
           '<div class="btn-row"><button class="btn" data-act="end">Finish and score</button><button class="btn btn-ghost" data-act="abort">Abandon</button></div></div>';

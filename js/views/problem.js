@@ -13,10 +13,16 @@
   // The step-by-step reasoning that led to the solution (data/extras/<topic>.js, `how`).
   function howHTML(x) { return x && x.how ? '<div class="prose pd-how"><h3 class="sub-title">How I got there</h3>' + OR.md(x.how) + '</div>' : ''; }
   /* Original wording (never LeetCode's text): the task, worked examples, and the approach behind the solution. */
-  function questionHTML(st) {
-    if (!st) return '<p class="muted">No statement written here yet. Open the problem on LeetCode for the full text.</p>';
-    return '<div class="prose">' + OR.md(st.q) + (st.ex ? '<h3 class="sub-title">Examples</h3>' + OR.md(st.ex) : '') + '</div>' +
-      '<p class="faint">Restated in our own words. LeetCode’s page has the exact constraints and the judge.</p>';
+  // Exact constraints (data/constraints.js, from each problem's LeetCode page); empty for premium problems.
+  function constraintsHTML(lc) {
+    var c = OR.constraints && OR.constraints[lc];
+    return c && c.length ? '<h3 class="sub-title">Constraints</h3><ul class="pd-constraints">' + c.map(function (x) { return '<li>' + OR.inline(x) + '</li>'; }).join('') + '</ul>' : '';
+  }
+  OR.constraintsHTML = constraintsHTML;
+  function questionHTML(st, lc) {
+    if (!st) return '<p class="muted">No statement written here yet. Open the problem on LeetCode for the full text.</p>' + constraintsHTML(lc);
+    return '<div class="prose">' + OR.md(st.q) + (st.ex ? '<h3 class="sub-title">Examples</h3>' + OR.md(st.ex) : '') + constraintsHTML(lc) + '</div>' +
+      '<p class="faint">Restated in our own words. LeetCode’s page has the judge.</p>';
   }
   function recordHTML(lc) {
     var r = OR.store.problem(lc), bits = [];
@@ -51,20 +57,20 @@
           }).join('') + '</div>' +
           '<div class="pd-timer" role="group" aria-label="Problem timer"><span class="pd-clock num" role="timer" aria-live="off">00:00</span><button class="btn btn-sm" type="button" data-t="toggle"></button></div></div>' +
         '<div class="pd-grid"><div class="pd-main">' +
-          '<section class="pd-sec" aria-labelledby="pd-q"><h2 id="pd-q" class="section-title">The question</h2>' + questionHTML(st) + '</section>' +
-          '<section class="pd-sec" aria-labelledby="pd-hints"><h2 id="pd-hints" class="section-title">Hint ladder</h2><p class="muted">Try for 15 to 20 minutes before each rung. Each hint you open is logged, and a problem solved with help comes back for its first cold re-solve after 1 day instead of 3.</p><ol class="ladder" id="ladder"></ol></section>' +
-          '<section class="pd-sec" aria-labelledby="pd-sol"><h2 id="pd-sol" class="section-title">Solution</h2><div id="pd-solution"></div></section>' +
+          '<section class="pd-sec" aria-labelledby="pd-q"><h2 id="pd-q" class="section-title">The question</h2>' + questionHTML(st, lc) + '</section>' +
           '<section class="pd-sec" aria-labelledby="pd-notes"><h2 id="pd-notes" class="section-title">Notes</h2>' +
             '<label class="field"><span class="field-hint">The trick, the bug that cost you time, what to say next time. Saved as you type.</span><textarea class="textarea" id="pd-note-text" rows="5"></textarea></label><p class="faint pd-saved" id="pd-saved" aria-live="polite"></p></section>' +
+          '<section class="pd-sec pd-editor" aria-labelledby="pd-ed"><h2 id="pd-ed" class="section-title">Solve it here</h2>' +
+          '<p class="muted">' + (x.tests ? 'Write your solution, then run it against ' + OR.plural(x.tests.cases.length, 'test case') + '.' : 'No test cases for this problem yet, so Run executes your code and shows what it prints. LeetCode remains the judge.') + '</p>' +
+          '<div id="pd-panel"></div></section>' +
+          '<section class="pd-sec" aria-labelledby="pd-hints"><h2 id="pd-hints" class="section-title">Hint ladder</h2><p class="muted">Try for 15 to 20 minutes before each rung. Each hint you open is logged, and a problem solved with help comes back for its first cold re-solve after 1 day instead of 3.</p><ol class="ladder" id="ladder"></ol></section>' +
+          '<section class="pd-sec" aria-labelledby="pd-sol"><h2 id="pd-sol" class="section-title">Solution</h2><div id="pd-solution"></div></section>' +
         '</div><aside class="pd-side">' +
           '<section aria-labelledby="pd-rec"><h2 id="pd-rec" class="sub-title">Your record</h2><div id="pd-record"></div></section>' +
-          (same.length ? '<section aria-labelledby="pd-same"><h2 id="pd-same" class="sub-title">Same topic</h2><ul class="plain-list">' + same.map(function (q) {
-            return '<li><a href="#/problem/' + q.lc + '"><span class="num faint">' + q.lc + '</span>' + esc(q.title) + '</a><span class="diff diff-' + q.difficulty + '">' + q.difficulty + '</span></li>';
-          }).join('') + '</ul></section>' : '') +
         '</aside></div>' +
-        '<section class="pd-sec pd-editor" aria-labelledby="pd-ed"><h2 id="pd-ed" class="section-title">Solve it here</h2>' +
-          '<p class="muted">' + (x.tests ? 'Write your solution, then run it against ' + OR.plural(x.tests.cases.length, 'test case') + '.' : 'No test cases for this problem yet, so Run executes your code and shows what it prints. LeetCode remains the judge.') + '</p>' +
-          '<div id="pd-panel"></div></section></div>';
+        (same.length ? '<section class="pd-sec pd-similar" aria-labelledby="pd-same"><h2 id="pd-same" class="section-title">Similar topics</h2><ul class="plain-list">' + same.map(function (q) {
+            return '<li><a href="#/problem/' + q.lc + '"><span class="num faint">' + q.lc + '</span>' + esc(q.title) + '</a><span class="diff diff-' + q.difficulty + '">' + q.difficulty + '</span></li>';
+          }).join('') + '</ul></section>' : '') + '</div>';
 
       /* Status */
       function paintStatus() {

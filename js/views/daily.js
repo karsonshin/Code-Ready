@@ -61,6 +61,11 @@
       choices.sort(function (a, b) { return hash(c.id + ':' + a.text) - hash(c.id + ':' + b.text); });
       rows.push({ id: 'card:' + c.id, type: 'card', source: 'Flashcards', q: c.front, choices: choices.map(function (x) { return x.text; }), answer: choices.map(function (x) { return x.right; }).indexOf(true), explain: c.back, owner: c.deckName || c.deck || 'Flashcard review' });
     });
+    var miss = (st.drafts.dailyEndless || {}).unknown || {};   // marked "I don't know" in unlimited practice
+    Object.keys(miss).forEach(function (id) {
+      var q = miss[id];
+      if (validQuestion(q)) rows.push({ id: 'unk:' + id, type: 'lesson', source: 'Review bank', q: q.q, code: q.code, lang: q.lang, choices: q.choices.slice(), answer: q.answer, explain: q.explain || '', owner: q.owner || 'Unlimited practice' });
+    });
     var unique = {}, out = [];
     rows.forEach(function (q) { if (!unique[q.id]) { unique[q.id] = true; out.push(q); } });
     return out;
@@ -190,7 +195,7 @@
       return;
     }
     var i = current.index, q = questions[i], picked = current.picks[i];
-    main.innerHTML = '<div class="page daily"><header class="daily-game-head"><a href="#/daily">Exit check-in</a><span>Question ' + (i + 1) + ' of ' + questions.length + '</span><span class="chip">' + esc(q.source) + '</span></header>' +
+    main.innerHTML = '<div class="page daily"><header class="daily-game-head"><a href="#/today">Exit check-in</a><span>Question ' + (i + 1) + ' of ' + questions.length + '</span><span class="chip">' + esc(q.source) + '</span></header>' +
       '<div class="daily-progress" role="progressbar" aria-label="Daily check-in progress" aria-valuemin="0" aria-valuemax="' + questions.length + '" aria-valuenow="' + (i + 1) + '"><span style="width:' + Math.round((i + 1) / questions.length * 100) + '%"></span></div>' +
       '<article class="daily-question"><p class="eyebrow">' + esc(q.owner) + '</p><h1 class="display">' + OR.md(q.q) + '</h1>' + (q.code ? OR.codeBlock(q.code, { lang: q.lang || 'py' }) : '') +
       '<div class="daily-choices">' + q.choices.map(function (c, n) {

@@ -943,6 +943,8 @@ tr[data-state="fail"] .out-mark, .out-case-err { color: var(--danger); }
 .pd-record dd { margin: 2px 0 0; font-size: var(--text-sm); }
 .pd-saved { min-height: 1.5em; margin-top: var(--s-1); font-size: var(--text-xs); }
 .pd-editor { margin-top: var(--s-12); }
+.pd-main .pd-editor { margin-top: 0; }
+.pd-similar { margin-top: var(--s-12); }
 .pd-editor .cpanel { margin-top: var(--s-4); }
 .ladder { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: grid; gap: var(--s-2); }
 .rung { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-2); background: var(--surface); }
