@@ -30,7 +30,7 @@
   var DIFF_ORDER = { Easy: 0, Medium: 1, Hard: 2 };
   function topicOrder() { var o = {}; OR.curriculum.forEach(function (t, i) { o[t.id] = i; }); return o; }
   var STATUS_FILTERS = [['', 'Any status'], ['open', 'Not solved'], ['solved', 'Solved'], ['clean', 'Solved, no hints'], ['attempted', 'Attempted'], ['review', 'Needs review']];
-  var SORTS = [['order', 'Study order'], ['number', 'Number'], ['difficulty', 'Difficulty'], ['status', 'Status']];
+  var SORTS = [['order', 'Study order'], ['number', 'Number'], ['difficulty', 'Difficulty'], ['status', 'Status'], ['asked', 'Most asked']];
   var LISTS = [['', 'All'], ['blind75', 'Blind 75'], ['nc150', 'NeetCode 150']];
   var DIFFS = [['', 'All'], ['Easy', 'Easy'], ['Medium', 'Medium'], ['Hard', 'Hard']];
 
@@ -40,11 +40,12 @@
     if (f.topic && p.topic !== f.topic) return false;
     if (f.pattern && p.pattern !== f.pattern) return false;
     if (f.list && p.lists.indexOf(f.list) < 0) return false;
+    if (f.company && (p.companies || []).indexOf(f.company) < 0) return false;
     if (f.status === 'open' && OR.isSolved(s)) return false;
     if (f.status === 'solved' && !OR.isSolved(s)) return false;
     if (f.status && f.status !== 'open' && f.status !== 'solved' && s !== f.status) return false;
     if (f.q) {
-      var hay = (p.lc + ' ' + p.title + ' ' + p.pattern + ' ' + ((OR.topicMeta(p.topic) || {}).title || '')).toLowerCase();
+      var hay = (p.lc + ' ' + p.title + ' ' + p.pattern + ' ' + (p.companies || []).join(' ') + ' ' + ((OR.topicMeta(p.topic) || {}).title || '')).toLowerCase();
       if (!f.q.toLowerCase().split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; })) return false;
     }
     return true;
@@ -57,7 +58,7 @@
         (p.lists.indexOf('blind75') >= 0 ? '<span class="chip pb-b75" title="In the Blind 75">B75</span>' : '') + '</td>' +
       '<td><span class="diff diff-' + p.difficulty + '">' + p.difficulty + '</span></td>' +
       '<td class="pb-topic"><a href="#/topic/' + p.topic + '">' + esc(meta.title || p.topic) + '</a></td>' +
-      '<td class="pb-pattern">' + esc(p.pattern) + '</td>' +
+      '<td class="pb-pattern">' + esc(p.pattern) + ((p.companies || []).length ? '<span class="faint pb-cos">' + esc(p.companies.slice(0, 4).join(', ')) + (p.companies.length > 4 ? ' +' + (p.companies.length - 4) : '') + '</span>' : '') + '</td>' +
       '<td class="pb-status"><select class="select select-sm" data-status-for="' + p.lc + '" aria-label="Status of ' + p.lc + '. ' + esc(p.title) + '">' +
         OR.STATUS.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === s ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></td></tr>';
   }
@@ -77,19 +78,21 @@
   OR.views.problems = {
     title: function () { return 'Problems'; },
     render: function (main, ctx) {
-      var f = { q: ctx.query.q || '', topic: ctx.query.topic || '', pattern: ctx.query.pattern || '', diff: ctx.query.diff || '', status: ctx.query.status || '', list: ctx.query.list || '', sort: ctx.query.sort || 'order' };
+      var f = { q: ctx.query.q || '', topic: ctx.query.topic || '', pattern: ctx.query.pattern || '', company: ctx.query.company || '', diff: ctx.query.diff || '', status: ctx.query.status || '', list: ctx.query.list || '', sort: ctx.query.sort || 'order' };
       var topics = OR.curriculum.filter(function (t) { return OR.problems.some(function (p) { return p.topic === t.id; }); });
       var patterns = Array.from(new Set(OR.problems.map(function (p) { return p.pattern; }))).sort();
+      var companies = Array.from(new Set([].concat.apply([], OR.problems.map(function (p) { return p.companies || []; })))).sort();
       var st = OR.store.get(), by = tally(st);
-      var phone = window.matchMedia('(max-width: 760px)').matches, nActive = ['topic', 'pattern', 'diff', 'status', 'list'].filter(function (k) { return f[k]; }).length;
+      var phone = window.matchMedia('(max-width: 760px)').matches, nActive = ['topic', 'pattern', 'company', 'diff', 'status', 'list'].filter(function (k) { return f[k]; }).length;
       main.innerHTML = '<div class="page">' +
-        '<div class="page-head"><div><h1 class="page-title display">Problems</h1><p class="page-lede">' + OR.problems.length + ' problems: all of NeetCode 150, which contains the Blind 75, plus extra problems that round out each topic’s practice set. Solve on LeetCode, then log it here.</p></div>' +
+        '<div class="page-head"><div><h1 class="page-title display">Problems</h1><p class="page-lede">' + OR.problems.length + ' problems: NeetCode 150 (which contains the Blind 75) plus widely used practice problems for every topic. Filter by company to see what is commonly reported; the tags come from public interview-prep lists, are approximate and not official. Solve on LeetCode, then log it here.</p></div>' +
           '<dl class="pb-tally">' + ['Easy', 'Medium', 'Hard'].map(function (d) { return '<div><dt><span class="diff diff-' + d + '">' + d + '</span></dt><dd class="num" data-tally="' + d + '">' + by[d][0] + '<span class="faint">/' + by[d][1] + '</span></dd></div>'; }).join('') + '</dl></div>' +
         '<form class="pb-filters" role="search" onsubmit="return false">' +
           '<label class="pb-search"><span class="sr-only">Search problems</span>' + OR.icon('search', 'icon-sm') + '<input class="input" type="search" name="q" placeholder="Search by number, title or pattern" value="' + esc(f.q) + '" autocomplete="off"></label>' +
           (phone ? '<details class="pb-more"' + (nActive ? ' open' : '') + '><summary>Filters' + (nActive ? ' <span class="pb-badge">' + nActive + '</span>' : '') + '</summary><div class="pb-more-body">' : '<div class="pb-more-body">') +
           '<label><span class="sr-only">Topic</span><select class="select" name="topic"><option value="">All topics</option>' + topics.map(function (t) { return '<option value="' + t.id + '"' + (t.id === f.topic ? ' selected' : '') + '>' + esc(t.title) + '</option>'; }).join('') + '</select></label>' +
           '<label><span class="sr-only">Pattern</span><select class="select" name="pattern"><option value="">All patterns</option>' + patterns.map(function (p) { return '<option' + (p === f.pattern ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select></label>' +
+          (companies.length ? '<label><span class="sr-only">Company</span><select class="select" name="company"><option value="">All companies</option>' + companies.map(function (c) { return '<option' + (c === f.company ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' : '') +
           '<label><span class="sr-only">Status</span><select class="select" name="status">' + options(STATUS_FILTERS, f.status) + '</select></label>' +
           '<label><span class="sr-only">Sort by</span><select class="select" name="sort">' + options(SORTS.map(function (s) { return [s[0], 'Sort: ' + s[1]]; }), f.sort) + '</select></label>' +
           seg('diff', DIFFS, f.diff, 'Difficulty') + seg('list', LISTS, f.list, 'List') + (phone ? '</div></details>' : '</div>') +
@@ -106,6 +109,7 @@
           if (f.sort === 'number') return a.lc - b.lc;
           if (f.sort === 'difficulty') return DIFF_ORDER[a.difficulty] - DIFF_ORDER[b.difficulty] || a.lc - b.lc;
           if (f.sort === 'status') return rank(a) - rank(b) || a.lc - b.lc;
+          if (f.sort === 'asked') return (b.companies || []).length - (a.companies || []).length || a.lc - b.lc;
           return order[a.topic] - order[b.topic] || DIFF_ORDER[a.difficulty] - DIFF_ORDER[b.difficulty] || a.lc - b.lc;
         });
         tbody.innerHTML = rows.map(function (p) { return rowHTML(p, st); }).join('');

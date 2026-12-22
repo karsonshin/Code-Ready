@@ -3,7 +3,7 @@ const assert = require('assert'), fs = require('fs'), path = require('path'), vm
 const root = path.join(__dirname, '..'), OR = { esc: String, inline: String }, ctx = { window: { OR }, OR, console }; vm.createContext(ctx);
 const load = f => vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 const dir = d => fs.readdirSync(path.join(root, d)).filter(f => f.endsWith('.js')).map(f => d + '/' + f);
-['data/curriculum.js'].concat(dir('data/cs'), dir('data/theory'), dir('data/index')).forEach(f => { try { load(f); } catch (e) { if (f.startsWith('data/index')) throw e; } });
+['data/curriculum.js'].concat(dir('data/cs'), dir('data/theory'), ['data/more/helper.js'], dir('data/more').filter(f => !f.endsWith('helper.js')), dir('data/index')).forEach(f => { try { load(f); } catch (e) { if (f.startsWith('data/index')) throw e; } });
 load('js/index.js');
 const X = OR.idx, G = OR.glossary, ids = new Set(), errs = [];
 const topics = new Set((OR.curriculum || []).map(t => t.id)), cs = new Set((OR.cs || []).map(t => t.id)), th = new Set((OR.theory || []).map(t => t.id));

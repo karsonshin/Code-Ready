@@ -156,6 +156,7 @@
     for (var i = 0; i < value.length; i++) h = ((h << 5) - h + value.charCodeAt(i)) | 0;
     return Math.abs(h);
   }
+  var LOAD_SEED = String(Math.random());   // new order every page load, steady while you scroll
   function filteredOrder() {
     var b = state(), f = b.filters || defaults().filters;
     var saved = list(b.saved), followed = list(b.followed), interests = list(b.interests), likedCats = {};
@@ -170,7 +171,7 @@
       return true;
     });
     out.sort(function (a, c) {
-      var seed = OR.today(), scoreA = 0, scoreC = 0;
+      var seed = LOAD_SEED, scoreA = 0, scoreC = 0;
       if (f.tab === 'discover') return hashOrder(a.id + seed) - hashOrder(c.id + seed);
       if (!contains(b.seen, a.id)) scoreA += 40;
       if (!contains(b.seen, c.id)) scoreC += 40;

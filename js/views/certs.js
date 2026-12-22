@@ -43,7 +43,7 @@
       OR.$('[data-cert-list]', root).innerHTML = shown.length ? shown.map(function (c) {
         var i = list.indexOf(c);
         var b = best(c.id), x = c.exam || {};
-        return '<a class="csf-card" href="#/certs/' + c.id + '"><span class="bib-tag">' + esc(x.code || String(i + 1)) + '</span><span class="csf-card-body"><strong class="csf-card-title">' + esc(c.title) + '</strong>' +
+        return '<a class="csf-card" href="#/certs/' + c.id + '"><span class="bib-tag cert-ico" aria-hidden="true">' + OR.icon('badge') + '</span><span class="csf-card-body"><strong class="csf-card-title">' + esc(c.title) + '</strong>' +
           '<span class="csf-card-blurb">' + esc(c.blurb) + '</span><span class="csf-card-meta">' + esc(x.provider || '') + ' · ' + (x.domains || []).length + ' domains · ' + (c.practice || []).length + ' practice questions' +
           (OR.learningTools.done('cert:' + c.id) ? ' · Completed' : ' · Not completed') + (b >= 0 ? ' · best practice score ' + b + '%' : '') + '</span></span></a>';
       }).join('') : '<p class="empty">' + (list.length ? 'No guides match those filters.' : 'No guides are loaded yet.') + '</p>';

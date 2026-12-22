@@ -21,3 +21,20 @@
   .m-toc button { width: 100%; text-align: left; border-radius: var(--r-2); border-color: transparent; background: none; }
 }
 @media print { .m-toc, .page-head .btn, #m-roles { display: none; } .m-sec { break-inside: avoid-page; } }
+
+/* Phones: the column must not grow past the screen (wide tables scroll inside themselves), the contents bar scrolls sideways. */
+.m-layout > *, .m-prose { min-width: 0; max-width: 100%; }
+.m-prose table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.m-prose pre, .m-prose code { overflow-wrap: anywhere; }
+.m-prose pre { overflow-x: auto; white-space: pre; }
+@media (max-width: 700px) {
+  .m-toc { margin-inline: calc(var(--s-4) * -1); padding-inline: var(--s-4); overflow-x: auto; }
+  .m-toc ol { flex-wrap: nowrap; width: max-content; padding-bottom: var(--s-2); }
+  .m-toc button { white-space: nowrap; min-height: 40px; }
+  .m-sec { padding-block: var(--s-5); }
+  .m-sec-head h2 { font-size: var(--text-xl); }
+  .m-roles { margin-inline-start: 0; flex-basis: 100%; }
+  .m-prose { font-size: var(--text-base); line-height: 1.65; overflow-wrap: anywhere; }
+  .m-prose table { font-size: var(--text-xs); }
+}
+@media (max-width: 700px) { .m-prose th, .m-prose td { min-width: 6.5rem; overflow-wrap: normal; word-break: normal; } }

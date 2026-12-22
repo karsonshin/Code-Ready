@@ -115,6 +115,7 @@
     return '<figure class="code' + (single ? ' code-single' : '') + missing.map(function (k) { return ' fb-' + k; }).join('') + '">' +
       '<figcaption class="code-bar"><span class="code-title">' + esc(opts.title || '') + '</span>' + tabs +
       '<button class="icon-btn" type="button" data-act="copy-code" aria-label="Copy code">' + OR.icon('copy', 'icon-sm') + '</button></figcaption>' +
+ (single ? '' : '<p class="code-fb code-fb-x">No hand-written version in your chosen language here, so this shows ' + OR.langName(langs[0]) + '.</p>') +
       missing.map(function (k) { return '<p class="code-fb" data-l="' + k + '">No ' + OR.langName(k) + ' version here, so this shows ' + OR.langName(langs[0]) + '.</p>'; }).join('') +
       '<div class="code-body">' + panes + '</div>' +
       (anyNote ? '<p class="code-note" aria-live="polite">Hover, tap or tab to a marked line to see why it’s there.</p>' : '') + '</figure>';
@@ -201,7 +202,8 @@
   };
 
   /* ---------- Code panel: editor + runner + results ---------- */
-  var RUN_LANGS = [['py', 'Python'], ['js', 'JavaScript']];
+  function runLangs() { return OR.LANGS.map(function (l) { return [l[0], l[2]]; }); }
+  function lineComment(l) { return /^(py|rb|sh|r)$/.test(l) ? '# ' : l === 'sql' ? '-- ' : l === 'html' ? '<!-- ' : '// '; }
   function show(v) { try { var s = JSON.stringify(v); return s === undefined ? String(v) : s; } catch (e) { return String(v); } }
   function clip(s, n) { s = String(s); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 
@@ -231,12 +233,17 @@
   // o: { key, starter: { py, js }, tests, label }
   OR.codePanel = function (host, o) {
     var draft = Object.assign({}, OR.store.get().drafts[o.key] || {});
-    var lang = draft.lang || (OR.lang() === 'js' ? 'js' : 'py');
-    function code(l) { return draft[l] != null ? draft[l] : (o.starter && o.starter[l]) || ''; }
+    var lang = draft.lang || OR.lang();
+    function stub(l) {
+      var d = (OR.ideLangs || []).filter(function (x) { return x.id === l; })[0];
+      return lineComment(l) + (o.label || 'Solve it here') + ' in ' + OR.langName(l) + '. Only Python and JavaScript run the tests; use Open in Playground to run this.\n' + (d ? d.starter : '');
+    }
+    function code(l) { return draft[l] != null ? draft[l] : (o.starter && o.starter[l]) || stub(l); }
     host.innerHTML = '<div class="cpanel">' +
-      '<div class="cpanel-bar"><div class="seg" role="radiogroup" aria-label="Language to run">' + RUN_LANGS.map(function (l) {
-        return '<button type="button" role="radio" data-run-lang="' + l[0] + '" aria-checked="' + (l[0] === lang) + '" tabindex="' + (l[0] === lang ? 0 : -1) + '">' + l[1] + '</button>';
-      }).join('') + '</div><span class="cpanel-hint">Ctrl+Space suggests. F2 renames every occurrence. Ctrl+D adds the next match. Ctrl+Enter runs. Ctrl+M then Tab leaves the editor.</span>' +
+      '<div class="cpanel-bar"><label class="sr-only" for="cp-lang">Language</label><select class="select lang-sel" id="cp-lang" data-run-sel>' + runLangs().map(function (l) {
+        return '<option value="' + l[0] + '"' + (l[0] === lang ? ' selected' : '') + '>' + l[1] + '</option>';
+      }).join('') + '</select><span class="cpanel-hint">Ctrl+Space suggests. F2 renames every occurrence. Ctrl+D adds the next match. Ctrl+Enter runs. Ctrl+M then Tab leaves the editor.</span>' +
+      '<button class="btn btn-sm" type="button" data-c="pg" hidden>Open in Playground</button>' +
       '<button class="btn btn-sm btn-ghost" type="button" data-c="reset">' + OR.icon('reset', 'icon-sm') + (o.starter ? 'Reset to starter' : 'Clear') + '</button>' +
       '<button class="btn btn-sm btn-primary" type="button" data-c="run">' + OR.icon('play', 'icon-sm') + (o.tests ? 'Run tests' : 'Run') + '</button></div>' +
       '<textarea rows="14"></textarea><div class="cpanel-out" aria-live="polite"></div></div>';
@@ -248,7 +255,7 @@
       lang = l;
       if (ide) ide.setModel(l, code(l)); else ed.value = code(l);
       ta.setAttribute('aria-label', 'Code editor, ' + OR.langName(l));
-      OR.$$('[data-run-lang]', host).forEach(function (b) { var on = b.dataset.runLang === l; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+      OR.$('[data-run-sel]', host).value = l; OR.$('[data-c="pg"]', host).hidden = OR.runner.canRun(l); runBtn.hidden = !OR.runner.canRun(l);
     }
     function run() {
       if (busy) return;
@@ -261,9 +268,15 @@
         if (o.onResult) o.onResult(r);
       });
     }
+    host.addEventListener('change', function (e) { var t = e.target; if (t.matches && t.matches('[data-run-sel]')) { draft.lang = t.value; save(); setLang(t.value); } });
+    // follow the top-bar language when it changes
+    var offLang = OR.on('lang', function (k) { if (!host.isConnected) { if (typeof offLang === 'function') offLang(); return; } draft.lang = k; save(); setLang(k); });
     host.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-run-lang],[data-c]'); if (!b) return;
-      if (b.dataset.runLang) { draft.lang = b.dataset.runLang; save(); setLang(b.dataset.runLang); }
+      var b = e.target.closest('[data-c]'); if (!b) return;
+      if (b.dataset.c === 'pg') {
+        OR.store.update(function (s) { var d = Object.assign({}, s.drafts.playground || {}); d[lang] = text(); d.lang = lang; s.drafts.playground = d; });
+        OR.go('#/playground');
+      }
       else if (b.dataset.c === 'run') run();
       else if (b.dataset.c === 'reset') {
         OR.confirm({ title: o.starter ? 'Reset to the starter code?' : 'Clear the editor?', body: 'Your ' + OR.langName(lang) + ' code here will be replaced. This can’t be undone.', ok: o.starter ? 'Reset' : 'Clear', danger: true }).then(function (ok) {
