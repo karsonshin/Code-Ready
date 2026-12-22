@@ -101,13 +101,13 @@
     secs.forEach(function (s, i) {
       var cards = secCards(s, 140), q = qz.length ? qz[(i * 2) % qz.length] : null, q2 = qz.length > 1 ? qz[(i * 2 + 1) % qz.length] : null;
       if (q) cards.splice(Math.min(2, cards.length), 0, q);
-      if (q2) cards.push(q2);
+      if (q2 && q2 !== q) cards.push(q2);
       cards.push({ t: 'recap', points: [firstSentence(String(s.body).replace(/[#*_`>|]/g, '')), 'Go deeper: ' + t.title] });
       out.push({ id: kind + '-' + t.id + '-' + s.id, gen: 'Section', source: source, title: s.title, minutes: 10, area: area, level: 'intermediate', hook: t.title, cards: [intro].concat(cards), next: base + t.id });
     });
     for (var k = 0; k + 1 < secs.length; k += 3) {
       var part = secs.slice(k, k + 3), cards = [];
-      part.forEach(function (s) { cards = cards.concat(secCards(s, 160)); for (var j = 0; j < 2 && qz.length; j++) cards.push(qz[(qi++) % qz.length]); });
+      part.forEach(function (s) { cards = cards.concat(secCards(s, 160)); for (var j = 0; j < 2 && qz.length; j++) { var qc = qz[(qi++) % qz.length]; if (cards.indexOf(qc) < 0) cards.push(qc); } });
       var fc = (t.cards || []).filter(function (c) { return String(c.back).length < 110; }).slice(k, k + 4);
       if (fc.length >= 3) cards.push({ t: 'match', prompt: 'Match each card to its answer', pairs: fc.map(function (c) { return [c.front, c.back]; }) });
       cards.push({ t: 'recap', points: part.map(function (s) { return s.title; }) });

@@ -44,7 +44,11 @@
       if (session.best > (d.bestStreak || 0)) d.bestStreak = session.best;
     });
   }
+  // Questions marked "I don't know" (drafts.dailyEndless.unknown, snapshots keyed by question id) come back about one time in four.
+  function unknown() { var u = totals().unknown; return u && typeof u === 'object' ? u : {}; }
   function nextQ() {
+    var back = Object.keys(unknown()).filter(function (id) { var q = unknown()[id]; return (!run.q || q.id !== run.q.id) && (run.type === 'all' || q.t === run.type); });
+    if (back.length && Math.random() < 0.25) return unknown()[back[Math.floor(Math.random() * back.length)]];
     if (!run.queue.length) run.queue = shuffle(build().filter(function (q) { return run.type === 'all' || q.t === run.type || (run.type === 'mc' && false); }));
     return run.queue.pop();
   }
@@ -57,14 +61,14 @@
     if (q.code) h += q.t === 'fill' || q.t === 'output' ? '<pre class="md-code"><code>' + esc(q.code) + '</code></pre>' : OR.codeBlock(q.code, { lang: q.lang || 'py' });
     if (q.accept) {
       h += '<form class="daily-type" data-type-form><label class="sr-only" for="de-ans">Your answer</label><input class="input mono" id="de-ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer"' + (st ? ' value="' + esc(st.val) + '" disabled' : '') + '>' +
-        (st ? '' : '<button class="btn btn-primary" type="submit">Check</button><button class="btn btn-ghost" type="button" data-skip>Show answer</button>') + '</form>';
+        (st ? '' : '<button class="btn btn-primary" type="submit">Check</button><button class="btn btn-ghost" type="button" data-skip>I don’t know</button>') + '</form>';
     } else {
       h += '<div class="daily-choices">' + q.choices.map(function (c, n) {
         var cls = !st ? '' : n === q.answer ? ' is-right' : n === +st.val ? ' is-wrong' : '';
         return '<button class="daily-choice' + cls + '" type="button" data-choice="' + n + '"' + (st ? ' disabled' : '') + '>' + (q.t === 'syntax' || q.t === 'output' ? '<code>' + esc(c) + '</code>' : OR.md(c)) + '</button>';
-      }).join('') + '</div>';
+      }).join('') + '</div>' + (st ? '' : '<p class="de-skip"><button class="btn btn-ghost" type="button" data-skip>I don’t know</button></p>');
     }
-    if (st) h += '<div class="daily-feedback" role="status"><strong>' + (st.ok ? 'Correct.' : 'Not quite.') + '</strong>' + (q.accept && !st.ok ? '<p>Accepted: <code>' + esc(q.accept[0]) + '</code></p>' : '') + '<p>' + OR.md(q.explain || (q.choices ? q.choices[q.answer] : '')) + '</p><button class="btn btn-primary" type="button" data-next autofocus>Next question</button></div>';
+    if (st) h += '<div class="daily-feedback" role="status"><strong>' + (st.ok ? 'Correct.' : st.skipped ? 'No problem, here is the answer.' : 'Not quite.') + '</strong>' + (q.accept && !st.ok ? '<p>Accepted: <code>' + esc(q.accept[0]) + '</code></p>' : '') + '<p>' + OR.md(q.explain || (q.choices ? q.choices[q.answer] : '')) + '</p>' + (st.skipped ? '<p class="faint">Saved to your review bank. It comes back here, and in the Daily check-in, until you get it right.</p>' : st.cleared ? '<p class="faint">Out of your review bank. Nice.</p>' : '') + '<button class="btn btn-primary" type="button" data-next autofocus>Next question</button></div>';
     return h + '</article>';
   }
   function paint(main, q, st) {
@@ -81,7 +85,12 @@
     var ok = !skipped && check(q, val);
     session.n++; if (ok) { session.ok++; session.streak++; if (session.streak > session.best) session.best = session.streak; } else session.streak = 0;
     record(q.t, ok); OR.store.logActivity && OR.store.logActivity('quiz', 1);
-    run.state = { val: skipped ? '' : val, ok: ok }; paint(main, q, run.state);
+    var cleared = ok && !!unknown()[q.id];
+    if (skipped || cleared) OR.store.update(function (s) {
+      var d = s.drafts.dailyEndless = s.drafts.dailyEndless || {}, u = d.unknown = d.unknown || {};
+      if (skipped) { u[q.id] = Object.assign({}, q, { at: Date.now() }); var ids = Object.keys(u); if (ids.length > 300) delete u[ids.sort(function (a, b) { return u[a].at - u[b].at; })[0]]; } else delete u[q.id];
+    });
+    run.state = { val: skipped ? '' : val, ok: ok, skipped: !!skipped, cleared: cleared }; paint(main, q, run.state);
   }
   function render(main) {
     run = { type: 'all', queue: [], q: null, state: null };
@@ -95,7 +104,7 @@
       else if (t.hasAttribute('data-skip') && !run.state) answer(main, run.q, '', true);
       else if (t.hasAttribute('data-next')) { run.q = nextQ(); run.state = null; paint(main, run.q, null); }
       else if (t.hasAttribute('data-reset-session')) { session = { n: 0, ok: 0, streak: 0, best: 0 }; paint(main, run.q, run.state); }
-      else if (t.hasAttribute('data-reset-all')) OR.confirm({ title: 'Reset all-time totals?', body: 'Your answered and correct counts for unlimited practice go back to zero.', ok: 'Reset', danger: true }).then(function (ok) { if (ok) { OR.store.update(function (s) { delete s.drafts.dailyEndless; }); paint(main, run.q, run.state); } });
+      else if (t.hasAttribute('data-reset-all')) OR.confirm({ title: 'Reset all-time totals?', body: 'Your answered and correct counts for unlimited practice go back to zero.', ok: 'Reset', danger: true }).then(function (ok) { if (ok) { OR.store.update(function (s) { var u = (s.drafts.dailyEndless || {}).unknown; delete s.drafts.dailyEndless; if (u) s.drafts.dailyEndless = { unknown: u }; }); paint(main, run.q, run.state); } });
     }
     function onSubmit(e) { if (!e.target.matches('[data-type-form]')) return; e.preventDefault(); if (run.state) return; answer(main, run.q, OR.$('#de-ans', main).value); }
     function onKey(e) { if (e.key === 'Enter' && run.state && !/^(BUTTON|INPUT|TEXTAREA)$/.test(e.target.tagName)) { run.q = nextQ(); run.state = null; paint(main, run.q, null); } }

@@ -8,7 +8,7 @@
   function ql() { return OR.store.get().drafts.ql || {}; }
   function info(st) {
     var k = st[0], id = st[1], master, set, track;
-    if (k === 'master') { master = (OR.master || []).filter(function (m) { return m.id === id; })[0]; return master && { title: master.title, kind: 'CS Master', href: '#/cs-master', bite: 'master-' + id }; }
+    if (k === 'master') { master = (OR.master || []).filter(function (m) { return m.id === id; })[0]; return master && { title: master.title, kind: 'CS Master', deeper: master.deeper, href: '#/cs-master/' + id, bite: 'master-' + id }; }
     if (k === 'compare') { set = OR.idx.sets().filter(function (s) { return s.id === id; })[0]; return set && { title: set.title, kind: 'Compare', href: '#/compare/' + set.items.join('~'), bite: 'compare-' + id }; }
     if (k === 'theory') { track = (OR.theory || []).filter(function (t) { return t.id === id; })[0]; return track && { title: track.title, kind: 'Theory', href: '#/theory/' + id }; }
     if (k === 'link') return { title: st[2] || id, kind: 'Open', href: id };
@@ -33,7 +33,7 @@
         '<div class="pth-bar" role="img" aria-label="' + c.pct + ' percent done"><span style="width:' + c.pct + '%"></span></div><p class="pth-meta" id="pth-count">' + c.n + ' of ' + c.total + ' steps</p>' +
         '<ol class="pth-steps">' + list.map(function (s, i) {
           var d = isDone(p.id, s), auto = s.i.bite && (ql().done || {})[s.i.bite];
-          return '<li class="pth-step" data-done="' + d + '"><input type="checkbox" id="pth-' + i + '" data-key="' + s.key + '"' + (d ? ' checked' : '') + (auto ? ' disabled' : '') + ' aria-label="Mark done: ' + esc(s.i.title) + '"><div><a href="' + esc(s.i.href) + '">' + esc(s.i.title) + '</a>' + (s.note ? '<p class="pth-note">' + esc(s.note) + '</p>' : '') + '</div><span class="pth-kind">' + esc(s.i.kind) + '</span></li>';
+          return '<li class="pth-step" data-done="' + d + '"><input type="checkbox" id="pth-' + i + '" data-key="' + s.key + '"' + (d ? ' checked' : '') + (auto ? ' disabled' : '') + ' aria-label="Mark done: ' + esc(s.i.title) + '"><div><a href="' + esc(s.i.href) + '">' + esc(s.i.title) + '</a>' + (s.note ? '<p class="pth-note">' + esc(s.note) + '</p>' : '') + (s.i.deeper && s.i.deeper.length ? '<p class="pth-note">Also read: ' + s.i.deeper.map(function (d) { return '<a href="' + esc(d[1]) + '">' + esc(d[0]) + '</a>'; }).join(' · ') + '</p>' : '') + '</div><span class="pth-kind">' + esc(s.i.kind) + '</span></li>';
         }).join('') + '</ol></div>';
       main.addEventListener('change', function (e) {
         var b = e.target.closest('input[data-key]'); if (!b) return;

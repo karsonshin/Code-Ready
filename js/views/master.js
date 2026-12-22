@@ -27,6 +27,7 @@
         OR.$$('#m-roles .chip', main).forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.role === role)); });
       }
       apply();
+      if (ctx.params && ctx.params.id) setTimeout(function () { var el = document.getElementById('m-' + ctx.params.id); if (el) { el.scrollIntoView({ block: 'start' }); el.classList.add('m-flash'); } }, 400);
       main.addEventListener('click', function (e) {
         var r = e.target.closest('[data-role]'), g = e.target.closest('[data-go]');
         if (r) { role = r.dataset.role; apply(); OR.setQuery({ role: role === 'all' ? '' : role }); }
@@ -37,7 +38,7 @@
 
   OR.addSearch(function () {
     var out = [{ group: 'CS Master', title: 'CS Master', sub: 'Everything a CS / SWE / DE / ML engineer needs, on one page', icon: 'cpu', href: '#/cs-master', keywords: 'cheat sheet fundamentals overview all in one' }];
-    secs().forEach(function (s) { out.push({ group: 'CS Master', title: s.title, sub: 'CS Master', icon: 'cpu', href: '#/cs-master', keywords: s.body.slice(0, 200) }); });
+    secs().forEach(function (s) { out.push({ group: 'CS Master', title: s.title, sub: 'CS Master', icon: 'cpu', href: '#/cs-master/' + s.id, keywords: s.body.slice(0, 200) }); });
     return out;
   });
 })();

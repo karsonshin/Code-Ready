@@ -1420,7 +1420,7 @@ ON COLUMN e;
         '**Official exam guide sample questions**: the [August 2026 exam guide](https://www.databricks.com/sites/default/files/2026-10/Databricks-Certified-Data-Engineer-Associate-Exam-Guide-August-2026.pdf) contains 10 sample questions with answers and explanations. Do them after this guide.',
         '**Databricks AI Prep Guide**: linked from the exam guide; it shows how to use an AI chat assistant as a tutor primed with the official outline and suggests a 6-10 task hands-on checklist doable in Free Edition.',
         '**Docs tutorials** worth doing end to end: [Auto Loader](https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/), [Lakeflow pipelines](https://docs.databricks.com/aws/en/ldp/), [Lakeflow Jobs](https://docs.databricks.com/aws/en/jobs/), [Declarative Automation Bundles](https://docs.databricks.com/aws/en/dev-tools/bundles/), [row filters and column masks](https://docs.databricks.com/aws/en/tables/row-and-column-filters).',
-        'In this app: [Apache Spark](#/cs/spark), [Data engineering](#/cs/data-engineering), [Streaming](#/cs/streaming), and the next step, [Databricks DE Professional](#/certs/databricks-de-professional).'
+        'In this app: [Apache Spark](#/cs/spark), [Data engineering](#/cs/data-engineering), [Streaming](#/cs/streaming), and the next step, Databricks DE Professional.'
       ]
     },
     practice: [
