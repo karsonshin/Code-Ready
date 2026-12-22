@@ -62,8 +62,8 @@
   };
   function compare(id) {
     var rows = (OR.vizCompare || {})[id]; if (!rows) return '';
-    return '<details class="vsum-cmp" open><summary><strong>Options compared</strong></summary><div class="cmp-wrap"><table class="cmp"><thead><tr><th scope="col">Option</th><th scope="col">Cost</th><th scope="col">Trade-off and when to pick it</th></tr></thead><tbody>' +
-      rows.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>'; }).join('') + '</tbody></table></div></details>';
+    return '<details class="vsum-cmp" open><summary><strong>Options compared</strong></summary><div class="cmp-wrap"><table class="cmp"><thead><tr><th scope="col">Option</th><th scope="col">How it works</th><th scope="col">Cost</th><th scope="col">Trade-off and when to pick it</th></tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td>' + esc(r[3]) + '</td></tr>'; }).join('') + '</tbody></table></div></details>';
   }
   OR.vizSummary = SUMMARY;
   Object.keys(SUMMARY).forEach(function (id) {

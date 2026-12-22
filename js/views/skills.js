@@ -14,7 +14,10 @@
   var projects = (OR.resumeStack && OR.resumeStack.projects) || OR.projects || [];
   function project(id) { return projects.filter(function (p) { return p.id === id; })[0]; }
   function adaptSkill(s, i) {
-    if (s.sections && s.blurb) return s;
+    if (s.sections && s.blurb) {   // already built (data/portfolio.js): still append the beginner extras
+      if (!s.more) return s;
+      return Object.assign({}, s, { sections: s.sections.concat(s.more.map(function (m) { return { id: m[0], title: m[1], body: m[2] }; })) });
+    }
     var used = (s.usedIn || []).map(project).filter(Boolean);
     var related = (s.connects || []).map(function (id) { return sourceSkills.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
     var questions = s.questions || [];

@@ -344,6 +344,7 @@ def functional(pg):
     graphic.locator(".br-graphic-next").click()
     ok(graphic.locator(".br-graphic-node").nth(2).get_attribute("aria-pressed") == "true", "Brainrot: walkthrough advances the active diagram step")
     expected_reveal = pg.evaluate("id => OR.brainrotPosts.find(p => p.id === id).reveal", graphic_id)
+    pg.locator(".br-learning-lab .br-lab-challenge > summary").first.click()  # folded by default
     pg.locator(".br-learning-lab .br-answer-reveal summary").first.click()
     ok(pg.locator(".br-answer-reveal[open]").count() > 0 and expected_reveal in pg.locator(".br-answer-reveal[open]").first.inner_text(), "Brainrot: each post challenge can reveal its reasoning")
     feed = pg.locator("[data-br-feed]")
