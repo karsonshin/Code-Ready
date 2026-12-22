@@ -4,6 +4,18 @@
   'use strict';
   var OR = window.OR, esc = OR.esc;
   var SUMMARY = {
+    "coin-change": ["Makes change with the fewest coins using greedy, DP or brute force.", "Greedy grabs the largest coin, DP builds the best answer for every smaller amount, brute force tries everything. Try coins 1 5 6 9 to see greedy fail."],
+    "knapsack-ways": ["Packs the most valuable items into a weight limit with greedy, DP or brute force.", "Greedy takes the best value per weight first, DP tracks the best value for every capacity, brute force tests every subset. Greedy can miss the optimum."],
+    "top-k": ["Finds the k largest numbers by sorting, a min-heap or quickselect.", "Sorting orders everything, the heap keeps only the best k seen so far, quickselect partitions until the boundary lands in the right place."],
+    "majority": ["Finds a value that appears in more than half the items using counts, sorting or Boyer-Moore voting.", "Counts remember every value, sorting puts the majority in the middle, voting cancels pairs of different values using one candidate and a counter."],
+    "cycle-detect": ["Detects a loop in a linked list with a hash set or Floyd's two pointers.", "The set remembers visited nodes. Floyd moves a slow and a fast pointer: if there is a loop they must meet, with no extra memory."],
+    "topo-ways": ["Orders tasks so prerequisites come first using Kahn's algorithm or DFS.", "Kahn repeatedly takes tasks with no remaining prerequisites. DFS outputs a task after finishing everything that depends on it, then reverses."],
+    "hash-tables": ["Shows how a hash table handles two keys that want the same slot.", "Chaining stores a list per slot, linear probing tries the next slot, double hashing jumps by a second hash. Probe counts show the cost."],
+    "union-find-ways": ["Compares naive union-find with union by size and path compression.", "The same unions run three ways. Naive linking can build a long chain; size and compression keep trees flat so finds stay fast."],
+    "linear-sorts": ["Sorts integers without comparing items: counting, radix and bucket sort.", "Counting tallies each value, radix sorts digit by digit, bucket sort spreads values into ranges. All can beat n log n when the keys are small or evenly spread."],
+    "power-ways": ["Computes b to the power e by repeated multiplication or fast exponentiation.", "The loop multiplies e times. Fast exponentiation squares the base and halves the exponent, so it needs only about log e multiplications."],
+    "gcd-ways": ["Finds the greatest common divisor by subtraction, Euclid's remainder or binary GCD.", "Each method shrinks the pair of numbers until they are equal or zero. Remainders shrink them far faster than subtraction."],
+    "next-greater": ["Finds the next larger value to the right of each item with loops or a monotonic stack.", "Nested loops scan right for each item. The stack keeps unresolved items; a bigger arrival resolves all smaller ones at once."],
     'two-sum': ['Finds two numbers that add to a target, three different ways.', 'Pick brute force, hash map or sort + two pointers and watch how many checks each needs on the same input.'],
     'max-subarray': ['Finds the contiguous slice with the largest sum, three different ways.', 'Brute force tries every slice, Kadane keeps one running best, divide and conquer splits the array. The counter shows the work each does.'],
     'substring-search': ['Finds a pattern inside a text with naive, KMP or Rabin-Karp search.', 'The pattern slides along the text. Naive restarts after every mismatch, KMP uses a failure table to avoid re-reading letters, Rabin-Karp compares hashes first.'],
@@ -69,12 +81,16 @@
     'union-find': ['Tracks which items belong to the same group while groups are merged.', 'Every item points to a parent; the root names the group. find follows parents to the root (and shortens the path), union links one root under another. Both are almost constant time.']
   };
   // Single-algorithm visualizers link to a version where the algorithm can be switched: id -> [multi-option visualizer, option to preselect]
-  var ALT = { hashmap: ['two-sum', 'hash'], 'two-pointers': ['two-sum', 'two'], kadane: ['max-subarray', 'kadane'], kmp: ['substring-search', 'kmp'], sieve: ['primes', 'sieve'], 'dp-1d': ['fib-dp', 'memo'], 'recursion-tree': ['fib-dp', 'rec'],
-    'union-find': ['components', 'uf'], 'grid-search': ['components', 'bfs'], dijkstra: ['shortest-paths', 'dij'], astar: ['shortest-paths', 'dij'], lis: ['lis-ways', 'pat'] };
+  var ALT = { hashmap: [['two-sum', 'hash'], ['majority', 'hash']], 'two-pointers': [['two-sum', 'two']], kadane: [['max-subarray', 'kadane']], kmp: [['substring-search', 'kmp']], sieve: [['primes', 'sieve'], ['gcd-ways', 'mod']], 'dp-1d': [['fib-dp', 'memo'], ['coin-change', 'dp']], 'recursion-tree': [['fib-dp', 'rec'], ['power-ways', 'fast']],
+    'union-find': [['components', 'uf'], ['union-find-ways', 'comp']], 'grid-search': [['components', 'bfs']], dijkstra: [['shortest-paths', 'dij']], astar: [['shortest-paths', 'dij']], lis: [['lis-ways', 'pat']], 'dp-knapsack': [['knapsack-ways', 'dp'], ['coin-change', 'dp']], heap: [['top-k', 'heap']],
+    'monotonic-stack': [['next-greater', 'stack']], 'stack-queue': [['next-greater', 'stack']], 'linked-list': [['cycle-detect', 'floyd']], 'topo-sort': [['topo-ways', 'kahn']], hashing: [['hash-tables', 'chain']], containers: [['hash-tables', 'chain']], 'sorting-race': [['linear-sorts', 'count'], ['sort-steps', 'merge']],
+    bits: [['power-ways', 'fast'], ['gcd-ways', 'bin']], 'binary-search': [['search-steps', 'binary']], growth: [['power-ways', 'loop']] };
   function alt(id) {
-    var a = ALT[id], d = a && OR.vizKit && OR.vizKit.defs[a[0]]; if (!d) return '';
-    var o = d.inputs[0].options;
-    return '<p class="vsum-alt"><strong>Switch algorithm.</strong> Run the same kind of problem another way: ' + o.map(function (x) { return '<a class="chip" href="#/viz/' + a[0] + '?algo=' + encodeURIComponent(x[0]) + '">' + esc(x[1]) + '</a>'; }).join(' ') + '</p>';
+    var list = (ALT[id] || []).filter(function (a) { return OR.vizKit && OR.vizKit.defs[a[0]]; }); if (!list.length) return '';
+    return list.map(function (a) {
+      var d = OR.vizKit.defs[a[0]], o = d.inputs[0].options;
+      return '<p class="vsum-alt"><strong>Switch algorithm</strong> <span class="faint">' + esc(d.label) + ':</span> ' + o.map(function (x) { return '<a class="chip" href="#/viz/' + a[0] + '?algo=' + encodeURIComponent(x[0]) + '">' + esc(x[1]) + '</a>'; }).join(' ') + '</p>';
+    }).join('');
   }
   function compare(id) {
     var rows = (OR.vizCompare || {})[id]; if (!rows) return '';

@@ -23,17 +23,29 @@
     ['components', 'Connected components', '#/topic/union-find', 'DFS, BFS and union-find colouring the same graph.'],
     ['lis-ways', 'LIS: DP vs patience sorting', '#/topic/lis', 'DP table versus patience sorting with binary search.'],
     ['shortest-paths', 'Shortest paths compared', '#/topic/shortest-paths', 'BFS, Dijkstra and Bellman-Ford, including where Dijkstra fails.'],
+    ['coin-change', 'Coin change', '#/topic/knapsack', 'Greedy, DP and brute force, including coins where greedy fails.'],
+    ['knapsack-ways', 'Knapsack: greedy vs DP', '#/topic/knapsack', 'Greedy by ratio, the DP table and all subsets.'],
+    ['top-k', 'Top k elements', '#/topic/heaps', 'Sort, min-heap of size k and quickselect.'],
+    ['majority', 'Majority element', '#/topic/arrays-hashing', 'Hash counts, sorting and Boyer-Moore voting.'],
+    ['cycle-detect', 'Cycle detection in a linked list', '#/topic/linked-lists', 'A hash set versus Floyd’s tortoise and hare.'],
+    ['topo-ways', 'Topological sort: Kahn vs DFS', '#/topic/topo-sort', 'Two ways to order tasks, and how each spots a cycle.'],
+    ['hash-tables', 'Hash table collisions', '#/topic/hashing-internals', 'Chaining, linear probing and double hashing.'],
+    ['union-find-ways', 'Union-find optimisations', '#/topic/union-find', 'Naive, union by size and path compression.'],
+    ['linear-sorts', 'Sorting without comparisons', '#/topic/sorting', 'Counting, radix and bucket sort.'],
+    ['power-ways', 'Fast exponentiation', '#/topic/math', 'Loop versus square-and-multiply.'],
+    ['gcd-ways', 'Greatest common divisor', '#/topic/math', 'Subtraction, Euclid and binary GCD.'],
+    ['next-greater', 'Next greater element', '#/topic/monotonic', 'Nested loops versus a monotonic stack.'],
     ['kmeans', 'k-means clustering', '#/cs/machine-learning', 'Assign points, move centres, repeat; see bad starts and the wrong k.']];
   var EXTRA = { astar: ['A* search vs Dijkstra', '#/topic/shortest-paths', 'Same shortest path, far fewer cells looked at. Compare A*, Dijkstra and greedy best-first on a grid you edit.'] };
   MORE.forEach(function (m) { EXTRA[m[0]] = [m[1], m[2], m[3]]; });
   var CATS = ['Arrays and strings', 'Searching and sorting', 'Graphs and trees', 'Dynamic programming and recursion', 'Data structures', 'Math, bits and complexity', 'Operating systems and networks', 'Databases, data and ML', 'More'];
   var CAT = {};
-  [['Arrays and strings', 'two-pointers sliding-window prefix-sum kadane kmp hashmap monotonic-stack intervals matrix jump-game two-sum max-subarray substring-search'],
-   ['Searching and sorting', 'binary-search sorting-race sort-steps search-steps'],
-   ['Graphs and trees', 'grid-search dijkstra astar mst topo-sort tarjan union-find tree-traversal tree-dp components shortest-paths'],
-   ['Dynamic programming and recursion', 'dp-1d dp-grid dp-interval dp-knapsack dp-strings lis lis-ways recursion-tree backtracking-tree bitmask fib-dp'],
-   ['Data structures', 'heap trie segment-tree fenwick lru linked-list stack-queue deque hashing containers bloom'],
-   ['Math, bits and complexity', 'bits sieve primes growth huffman'],
+  [['Arrays and strings', 'two-pointers sliding-window prefix-sum kadane kmp hashmap monotonic-stack intervals matrix jump-game two-sum max-subarray substring-search majority next-greater'],
+   ['Searching and sorting', 'binary-search sorting-race sort-steps search-steps linear-sorts'],
+   ['Graphs and trees', 'grid-search dijkstra astar mst topo-sort tarjan union-find tree-traversal tree-dp components shortest-paths topo-ways cycle-detect'],
+   ['Dynamic programming and recursion', 'dp-1d dp-grid dp-interval dp-knapsack dp-strings lis lis-ways recursion-tree backtracking-tree bitmask fib-dp coin-change knapsack-ways'],
+   ['Data structures', 'heap trie segment-tree fenwick lru linked-list stack-queue deque hashing containers bloom hash-tables union-find-ways top-k'],
+   ['Math, bits and complexity', 'bits sieve primes growth huffman power-ways gcd-ways'],
    ['Operating systems and networks', 'cpu-sched cache-evict rate-limit load-balancer net-flows'],
    ['Databases, data and ML', 'sql-joins gradient-descent kmeans']].forEach(function (g) { g[1].split(' ').forEach(function (id) { CAT[id] = g[0]; }); });
   function vizOf(t) { var l = OR.plan.topic(t.id); return l && l.viz && OR.viz[l.viz] ? l.viz : null; }
