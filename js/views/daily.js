@@ -97,6 +97,7 @@
       '<button class="btn btn-primary btn-lg" type="button" data-daily-start' + (canStart ? '' : ' disabled') + '>' + (old ? 'Play today again' : 'Start today’s check-in') + '</button>' +
       (!canStart ? '<p class="muted">Review at least ' + ROUND_SIZE + ' questions in Quick Learn, a lesson quiz, or flashcards to unlock today’s round.</p>' : '') +
       (old ? '<p class="muted">Your best today: ' + old.score + '/5 in ' + formatTime(old.seconds) + '.</p>' : '') + '</section>' +
+      '<section class="daily-start"><p><strong>Want more than five?</strong> Unlimited practice mixes multiple choice, syntax, code output, fill-in-the-code and typed answers, and keeps your totals.</p><a class="btn btn-lg" href="#/daily/practice">' + OR.icon('zap', 'icon-sm') + 'Practice unlimited questions</a></section>' +
       '<section class="daily-how"><h2 class="section-title">How scoring works</h2><p>One point for each correct answer. Your score comes first; time breaks ties. A wrong answer is a cue for review, not a judgment about your ability.</p></section></div>';
     var root = main.firstChild;
     root.addEventListener('click', function (e) {
@@ -221,7 +222,8 @@
   }
   OR.views.daily = {
     title: function () { return 'Daily Signal'; },
-    render: function (main) {
+    render: function (main, ctx) {
+      if (ctx && ctx.params && ctx.params.mode === 'practice' && OR.dailyPractice) return OR.dailyPractice(main);
       var day = OR.today(), current = dailyState().current;
       if (current && current.date === day) {
         try {

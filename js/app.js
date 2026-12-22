@@ -253,7 +253,7 @@
   var ROUTES = [
     ['/', 'today'], ['/today', 'today'], ['/onboarding', 'onboarding'], ['/plan', 'plan'], ['/progress', 'progress'],
     ['/roadmap', 'roadmap'], ['/topics', 'topics'], ['/topic/:id', 'topic'], ['/topic/:id/:section', 'topic'],
-    ['/concept-map', 'conceptMap'], ['/daily', 'daily'], ['/general-education', 'gened'], ['/general-education/:id', 'gened'],
+    ['/concept-map', 'conceptMap'], ['/daily', 'daily'], ['/daily/:mode', 'daily'], ['/general-education', 'gened'], ['/general-education/:id', 'gened'],
     ['/problems', 'problems'], ['/problem/:num', 'problem'], ['/detective', 'detective'], ['/review', 'review'],
     ['/flashcards', 'flashcards'], ['/flashcards/:deck', 'flashcards'], ['/playground', 'playground'], ['/playground/:key', 'playground'],
     ['/assistant', 'assistant'], ['/algorithms', 'algorithms'], ['/tech', 'tech'], ['/algorithms/:id', 'algorithms'],
