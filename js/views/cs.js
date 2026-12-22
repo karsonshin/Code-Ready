@@ -42,7 +42,8 @@
     }));
     var nCards = tracks().reduce(function (n, t) { return n + (t.cards || []).length; }, 0);
     // Introduce core CS concepts before specializing in data roles.
-    var TAGS = ['CS fundamentals', 'Data engineering', 'Data science'], all = tracks(), groups = '';
+    var all = tracks(), TAGS = ['CS fundamentals', 'Data engineering', 'Data science'], groups = '';
+    all.forEach(function (t) { if (t.tag && TAGS.indexOf(t.tag) < 0) TAGS.push(t.tag); });
     TAGS.forEach(function (tag) {
       var mine = []; all.forEach(function (t, i) { if ((t.tag || 'CS fundamentals') === tag) mine.push(cards[i]); });
       if (tag === 'CS fundamentals') mine = mine.concat(cards.slice(all.length));
