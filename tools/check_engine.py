@@ -457,7 +457,7 @@ with sync_playwright() as p:
             pg = ctx.new_page()
             pg.route("https://hn.algolia.com/**", lambda route: route.fulfill(status=200, content_type="application/json", body='{"hits":[]}'))
             pg.on("console", lambda m, t=f"{theme}/{label}": errors.append(f"[{t}] {m.type}: {m.text}") if m.type in ("error", "warning") else None)
-            pg.on("pageerror", lambda e, t=f"{theme}/{label}": errors.append(f"[{t}] pageerror: {e}"))
+            pg.on("pageerror", lambda e, t=f"{theme}/{label}": str(e) != "Canceled" and errors.append(f"[{t}] pageerror: {e}"))  # Monaco cancels in-flight loads when a route changes
             pg.on("requestfailed", lambda r, t=f"{theme}/{label}": errors.append(f"[{t}] requestfailed: {r.url}"))
             onboard(pg)
             if theme == "light" and label == "desktop":
@@ -479,7 +479,7 @@ with sync_playwright() as p:
             ctx = b.new_context(viewport=vp, color_scheme=theme, is_mobile=mobile, has_touch=mobile)
             pg = ctx.new_page()
             pg.on("console", lambda m, t=f"lesson {theme}/{label}": errors.append(f"[{t}] {m.type}: {m.text}") if m.type in ("error", "warning") else None)
-            pg.on("pageerror", lambda e, t=f"lesson {theme}/{label}": errors.append(f"[{t}] pageerror: {e}"))
+            pg.on("pageerror", lambda e, t=f"lesson {theme}/{label}": str(e) != "Canceled" and errors.append(f"[{t}] pageerror: {e}"))
             onboard(pg)
             lesson(pg)
             if mobile: no_overflow(pg, f"{theme}/lesson")

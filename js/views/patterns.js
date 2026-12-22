@@ -44,7 +44,7 @@
       cleanup = main.firstChild._diagramCleanup;
     }
     var root = main.firstChild, out = OR.$('#pt-out', root);
-    var dtHost = document.createElement('section'); dtHost.className = 'section pt-detective'; root.appendChild(dtHost);
+    var dtHost = document.createElement('section'); dtHost.className = 'section pt-detective'; var bnd = OR.$('#csf-bounds', root); if (bnd && bnd.parentNode) bnd.parentNode.insertBefore(dtHost, bnd); else root.appendChild(dtHost);
     var dtOff = OR.detectiveMount ? OR.detectiveMount(dtHost) : null;
     OR.$('#pt-form', root).addEventListener('submit', function (e) {
       e.preventDefault();
