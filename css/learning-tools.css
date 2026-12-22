@@ -96,7 +96,7 @@
 .map-links > .faint { flex-basis: 100%; font-size: var(--text-xs); }
 .map-links .chip { max-width: 100%; white-space: normal; text-align: left; }
 
-.daily-start { display: grid; justify-items: start; gap: var(--s-4); max-width: 760px; margin: var(--s-6) auto; padding: var(--s-6); border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); }
+.daily-start, .daily-more { display: grid; justify-items: start; gap: var(--s-4); max-width: 760px; margin: var(--s-6) auto; padding: var(--s-6); border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); }
 .daily-date { font-family: var(--font-read); font-size: var(--text-xl); }
 .daily-how { max-width: 760px; margin: var(--s-8) auto; color: var(--ink-2); }
 .daily-how p { margin-top: var(--s-2); }
@@ -127,7 +127,7 @@
   .reader-tools summary { width: 100%; }
   .reader-panel { left: 0; right: auto; width: 100%; }
   .gened-context { grid-template-columns: 1fr; }
-  .daily-start { padding: var(--s-4); }
+  .daily-start, .daily-more { padding: var(--s-4); }
   .map-graph { padding: var(--s-2); }
   .map-graph-viewport svg { height: 460px; }
 }

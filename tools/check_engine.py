@@ -98,7 +98,7 @@ def functional(pg):
     ok(pg.evaluate("OR.store.problem(3).notes") == "remember the left pointer", "problem: notes autosave")
     pg.click('[data-t="toggle"]'); pg.wait_for_timeout(1200); pg.click('[data-t="toggle"]')
     ok(pg.evaluate("OR.store.problem(3).minutes") > 0, "problem: timer logs time")
-    pg.click('[data-run-lang="js"]')
+    pg.select_option('[data-run-sel]', 'js')
     set_code(pg, "function lengthOfLongestSubstring(s) {\n  const seen = new Map(); let left = 0, best = 0;\n  for (let r = 0; r < s.length; r++) {\n    if (seen.has(s[r]) && seen.get(s[r]) >= left) left = seen.get(s[r]) + 1;\n    seen.set(s[r], r); best = Math.max(best, r - left + 1);\n  }\n  return best;\n}")
     pg.click('[data-c="run"]'); pg.wait_for_selector(".out-sum", timeout=8000)
     ok("3 of 3 passed" in pg.inner_text(".out-sum"), "problem: JS solution passes its tests")
@@ -120,11 +120,11 @@ def functional(pg):
     ok(pg.locator("#viz-ok").count() == 1 and pg.locator('#tp-template .ln.cur[data-mark="expand"]').count() == 2, "topic: visualizer mounts and lights the template line")
     ok(pg.locator(".deeper li").count() == 1, "topic: non-http links are dropped")
     ok(pg.locator('#tp-template .code-pane[data-l="py"]').is_visible(), "code: Python pane shows by default")
-    pg.click('#lang-seg [data-lang="js"]')
+    pg.select_option('#lang-sel', 'js')
     ok(pg.locator('#tp-template .code-pane[data-l="js"]').is_visible() and not pg.locator('#tp-template .code-pane[data-l="py"]').is_visible(), "code: global toggle switches panes")
-    pg.click('#lang-seg [data-lang="java"]')
+    pg.select_option('#lang-sel', 'java')
     ok(pg.locator('#tp-template .code-fb[data-l="java"]').is_visible() and pg.locator('#tp-template .code-pane[data-l="py"]').is_visible(), "code: missing language falls back with a note")
-    pg.click('#lang-seg [data-lang="py"]')
+    pg.select_option('#lang-sel', 'py')
     pg.hover('#tp-template .ln[data-note]')
     ok("state for the window" in pg.inner_text("#tp-template .code-note"), "code: line notes show on hover")
     ok("#>" not in pg.inner_text("#tp-template .code-body"), "code: note markers are stripped")
@@ -154,9 +154,9 @@ def functional(pg):
     ok(pg.locator(".tp > .banner").count() == 1 and pg.locator(".tp-practice tbody tr").count() == pg.evaluate("OR.problems.filter(p => p.topic === 'two-pointers').length"), "topic: lesson-less topic shows bank problems")
 
     # Playground (JS; Python is covered by the runner smoke test because it needs the network)
-    go(pg, "#/playground", ".cpanel")
-    pg.click('[data-run-lang="js"]'); pg.click('[data-c="run"]'); pg.wait_for_selector(".out-logs", timeout=8000)
-    ok('"s",4' in pg.inner_text(".out-logs"), "playground: JS starter runs")
+    go(pg, "#/playground", ".pgx")
+    pg.select_option('#pgx-lang', 'js'); pg.click('#pgx-run'); pg.wait_for_selector("#pgx-out .out-logs", timeout=8000)
+    ok('"s",4' in pg.inner_text("#pgx-out .out-logs"), "playground: JS starter runs")
 
     # Resume skills and project walkthroughs
     go(pg, "#/skills", "[data-skill-list]")
@@ -444,7 +444,7 @@ def detective(pg):
 
 SHOTS = [("problems", "#/problems", "#pb-rows tr"), ("problem", "#/problem/3", ".ladder"), ("topic", "#/topic/sliding-window", ".tp-body"),
          ("topic-empty", "#/topic/two-pointers", ".tp"), ("cards", "#/flashcards/sliding-window", "#fc-stage > *"), ("review", "#/review", ".page"),
-         ("playground", "#/playground", ".cpanel"), ("tech", "#/tech", "#tn-feed"), ("concept-map", "#/concept-map", "[data-map-svg]"),
+         ("playground", "#/playground", ".pgx"), ("tech", "#/tech", "#tn-feed"), ("concept-map", "#/concept-map", "[data-map-svg]"),
          ("system-design", "#/system-design", "[data-flow-svg]"), ("brainrot", "#/brainrot", ".br-card"),
          ("skills", "#/skills", "[data-skill-list]"), ("projects", "#/projects", ".portfolio-project-card")]
 
