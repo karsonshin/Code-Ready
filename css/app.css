@@ -1141,3 +1141,4 @@ tr[data-state="fail"] .out-mark, .out-case-err { color: var(--danger); }
 .wb-canvas { display: block; width: 100%; height: 320px; touch-action: none; cursor: crosshair; background: var(--bg); }
 .wb-notes { border: 0; border-radius: 0; width: 100%; resize: vertical; }
 .wb-bar button:disabled { opacity: .35; }
+.pb-cos { display: block; font-size: var(--text-xs); }
