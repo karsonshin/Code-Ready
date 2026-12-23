@@ -7,6 +7,12 @@
     if (more) e.more = more; if (cx) e.cx = cx; if (see) e.see = see; if (cat) e.cat = cat;
     OR.qa.push(e);
   }
+  // L(id, js, checkJs, java, cpp): adds the JavaScript, Java and C++ versions to an entry above. Java and C++ are compiled and run by tools/check_path_langs.js.
+  function L(id, js, checkJs, java, cpp) {
+    var e = OR.qa.filter(function (x) { return x.id === id; })[0];
+    if (!e) throw new Error('no entry ' + id);
+    e.code.js = js; e.checkJs = checkJs; e.code.java = java; e.code.cpp = cpp;
+  }
   var BS = ['#/topic/binary-search', '#/cheatsheets/patterns'], SO = ['#/topic/sorting', '#/cheatsheets/sorting'], LL = ['#/topic/linked-lists'], ST = ['#/topic/stacks', '#/topic/monotonic'],
     TR = ['#/topic/trees'], GR = ['#/topic/graphs', '#/cheatsheets/graphs'], DP = ['#/topic/dp-1d', '#/cheatsheets/dp-catalog'], BT = ['#/topic/backtracking'], GD = ['#/topic/greedy'];
 
@@ -1315,4 +1321,804 @@ def by_set(n):
 assert all(is_happy(x) == by_set(x) for x in range(1, 3000))`,
     '- The values quickly shrink below 243 for 32-bit numbers, so the cycle is found fast.\n- Every unhappy number ends in the loop `4 → 16 → 37 → 58 → 89 → 145 → 42 → 20 → 4`.\n- Same technique as detecting a cycle in a linked list.',
     'Time O(log n) per step, tiny number of steps; space O(1)', ['#/topic/math', '#/topic/linked-lists'], 'Number theory');
+  /* ================= JavaScript, Java and C++ versions ================= */
+  L('al-jump-search',
+`function jumpSearch(a, target) {
+  const n = a.length;
+  if (n === 0) return -1;
+  const step = Math.max(1, Math.floor(Math.sqrt(n)));
+  let prev = 0;
+  while (prev < n && a[Math.min(prev + step, n) - 1] < target) prev += step;   // the whole block is below the target
+  for (let i = prev; i < Math.min(prev + step, n); i++) if (a[i] === target) return i;
+  return -1;
+}
+
+console.log(jumpSearch([1, 3, 5, 7, 9, 11, 13], 11));   // 5`,
+`const a = []; for (let i = 0; i < 100; i += 3) a.push(i);
+a.forEach((x, i) => assert.strictEqual(jumpSearch(a, x), i));
+assert.strictEqual(jumpSearch(a, 4), -1); assert.strictEqual(jumpSearch([], 1), -1); assert.strictEqual(jumpSearch([5], 5), 0); assert.strictEqual(jumpSearch(a, 1000), -1);`,
+`class Solution {
+    static int jumpSearch(int[] a, int target) {
+        int n = a.length;
+        if (n == 0) return -1;
+        int step = Math.max(1, (int) Math.sqrt(n)), prev = 0;
+        while (prev < n && a[Math.min(prev + step, n) - 1] < target) prev += step;   // the whole block is below the target
+        for (int i = prev; i < Math.min(prev + step, n); i++) if (a[i] == target) return i;
+        return -1;
+    }
+}`,
+`#include <algorithm>
+#include <cmath>
+#include <vector>
+
+int jumpSearch(const std::vector<int>& a, int target) {
+    int n = a.size();
+    if (n == 0) return -1;
+    int step = std::max(1, (int)std::sqrt((double)n)), prev = 0;
+    while (prev < n && a[std::min(prev + step, n) - 1] < target) prev += step;   // the whole block is below the target
+    for (int i = prev; i < std::min(prev + step, n); i++) if (a[i] == target) return i;
+    return -1;
+}`);
+
+  L('al-interpolation-search',
+`function interpolationSearch(a, target) {
+  let lo = 0, hi = a.length - 1;
+  while (lo <= hi && a[lo] <= target && target <= a[hi]) {
+    if (a[hi] === a[lo]) return a[lo] === target ? lo : -1;
+    const pos = lo + Math.floor((target - a[lo]) * (hi - lo) / (a[hi] - a[lo]));
+    if (a[pos] === target) return pos;
+    if (a[pos] < target) lo = pos + 1; else hi = pos - 1;
+  }
+  return -1;
+}
+
+console.log(interpolationSearch([10, 20, 30, 40, 50], 40));   // 3`,
+`const a = []; for (let i = 0; i < 200; i += 4) a.push(i);
+a.forEach((x, i) => assert.strictEqual(interpolationSearch(a, x), i));
+assert.strictEqual(interpolationSearch(a, 3), -1); assert.strictEqual(interpolationSearch([], 1), -1); assert.strictEqual(interpolationSearch([7, 7, 7], 7), 0);
+const b = [1, 2, 4, 8, 16, 32, 64, 128, 1000000]; b.forEach((x, i) => assert.strictEqual(interpolationSearch(b, x), i));`,
+`class Solution {
+    static int interpolationSearch(int[] a, int target) {
+        int lo = 0, hi = a.length - 1;
+        while (lo <= hi && a.length > 0 && a[lo] <= target && target <= a[hi]) {
+            if (a[hi] == a[lo]) return a[lo] == target ? lo : -1;
+            int pos = lo + (int) ((long) (target - a[lo]) * (hi - lo) / (a[hi] - a[lo]));
+            if (a[pos] == target) return pos;
+            if (a[pos] < target) lo = pos + 1; else hi = pos - 1;
+        }
+        return -1;
+    }
+}`,
+`#include <vector>
+
+int interpolationSearch(const std::vector<int>& a, int target) {
+    int lo = 0, hi = (int)a.size() - 1;
+    while (lo <= hi && a[lo] <= target && target <= a[hi]) {
+        if (a[hi] == a[lo]) return a[lo] == target ? lo : -1;
+        int pos = lo + (int)((long long)(target - a[lo]) * (hi - lo) / (a[hi] - a[lo]));
+        if (a[pos] == target) return pos;
+        if (a[pos] < target) lo = pos + 1; else hi = pos - 1;
+    }
+    return -1;
+}`);
+
+  L('al-exponential-search',
+`function exponentialSearch(a, target) {
+  const n = a.length;
+  if (n === 0) return -1;
+  if (a[0] === target) return 0;
+  let bound = 1;
+  while (bound < n && a[bound] < target) bound *= 2;       // gallop outward
+  let lo = Math.floor(bound / 2), hi = Math.min(bound + 1, n);   // binary search [lo, hi)
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (a[mid] < target) lo = mid + 1; else hi = mid;
+  }
+  return lo < n && a[lo] === target ? lo : -1;
+}
+
+console.log(exponentialSearch([2, 3, 5, 8, 13, 21, 34], 13));   // 4`,
+`const a = []; for (let i = 1; i < 300; i += 3) a.push(i);
+a.forEach((x, i) => assert.strictEqual(exponentialSearch(a, x), i));
+assert.strictEqual(exponentialSearch(a, 2), -1); assert.strictEqual(exponentialSearch([], 3), -1); assert.strictEqual(exponentialSearch([4], 4), 0); assert.strictEqual(exponentialSearch(a, 1e6), -1);`,
+`class Solution {
+    static int exponentialSearch(int[] a, int target) {
+        int n = a.length;
+        if (n == 0) return -1;
+        if (a[0] == target) return 0;
+        int bound = 1;
+        while (bound < n && a[bound] < target) bound *= 2;          // gallop outward
+        int lo = bound / 2, hi = Math.min(bound + 1, n);            // binary search [lo, hi)
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (a[mid] < target) lo = mid + 1; else hi = mid;
+        }
+        return lo < n && a[lo] == target ? lo : -1;
+    }
+}`,
+`#include <algorithm>
+#include <vector>
+
+int exponentialSearch(const std::vector<int>& a, int target) {
+    int n = a.size();
+    if (n == 0) return -1;
+    if (a[0] == target) return 0;
+    int bound = 1;
+    while (bound < n && a[bound] < target) bound *= 2;               // gallop outward
+    int lo = bound / 2, hi = std::min(bound + 1, n);                 // binary search [lo, hi)
+    int i = std::lower_bound(a.begin() + lo, a.begin() + hi, target) - a.begin();
+    return i < n && a[i] == target ? i : -1;
+}`);
+
+  L('al-comb-sort',
+`function combSort(input) {
+  const a = [...input];
+  let gap = a.length, swapped = true;
+  while (gap > 1 || swapped) {
+    gap = Math.max(1, Math.floor(gap / 1.3));
+    swapped = false;
+    for (let i = 0; i + gap < a.length; i++) {
+      if (a[i] > a[i + gap]) { [a[i], a[i + gap]] = [a[i + gap], a[i]]; swapped = true; }
+    }
+  }
+  return a;
+}
+
+console.log(combSort([8, 4, 1, 56, 3, -44, 23, -6, 28, 0]));`,
+`for (let t = 0; t < 200; t++) {
+  const x = Array.from({ length: Math.floor(Math.random() * 40) }, () => Math.floor(Math.random() * 101) - 50);
+  assert.deepStrictEqual(combSort(x), [...x].sort((p, q) => p - q));
+}`,
+`import java.util.*;
+
+class Solution {
+    static int[] combSort(int[] input) {
+        int[] a = input.clone();
+        int gap = a.length;
+        boolean swapped = true;
+        while (gap > 1 || swapped) {
+            gap = Math.max(1, (int) (gap / 1.3));
+            swapped = false;
+            for (int i = 0; i + gap < a.length; i++) {
+                if (a[i] > a[i + gap]) { int t = a[i]; a[i] = a[i + gap]; a[i + gap] = t; swapped = true; }
+            }
+        }
+        return a;
+    }
+}`,
+`#include <algorithm>
+#include <vector>
+
+std::vector<int> combSort(std::vector<int> a) {
+    int gap = a.size();
+    bool swapped = true;
+    while (gap > 1 || swapped) {
+        gap = std::max(1, (int)(gap / 1.3));
+        swapped = false;
+        for (int i = 0; i + gap < (int)a.size(); i++) {
+            if (a[i] > a[i + gap]) { std::swap(a[i], a[i + gap]); swapped = true; }
+        }
+    }
+    return a;
+}`);
+
+  L('al-cocktail-sort',
+`function cocktailSort(input) {
+  const a = [...input];
+  let lo = 0, hi = a.length - 1, swapped = true;
+  while (swapped && lo < hi) {
+    swapped = false;
+    for (let i = lo; i < hi; i++) if (a[i] > a[i + 1]) { [a[i], a[i + 1]] = [a[i + 1], a[i]]; swapped = true; }   // forward: bubble the max up
+    hi--;
+    for (let i = hi; i > lo; i--) if (a[i - 1] > a[i]) { [a[i - 1], a[i]] = [a[i], a[i - 1]]; swapped = true; }   // backward: bubble the min down
+    lo++;
+  }
+  return a;
+}
+
+console.log(cocktailSort([5, 1, 4, 2, 8, 0]));   // [0, 1, 2, 4, 5, 8]`,
+`for (let t = 0; t < 200; t++) {
+  const x = Array.from({ length: Math.floor(Math.random() * 30) }, () => Math.floor(Math.random() * 19) - 9);
+  assert.deepStrictEqual(cocktailSort(x), [...x].sort((p, q) => p - q));
+}`,
+`class Solution {
+    static int[] cocktailSort(int[] input) {
+        int[] a = input.clone();
+        int lo = 0, hi = a.length - 1;
+        boolean swapped = true;
+        while (swapped && lo < hi) {
+            swapped = false;
+            for (int i = lo; i < hi; i++) if (a[i] > a[i + 1]) { int t = a[i]; a[i] = a[i + 1]; a[i + 1] = t; swapped = true; }   // forward
+            hi--;
+            for (int i = hi; i > lo; i--) if (a[i - 1] > a[i]) { int t = a[i]; a[i] = a[i - 1]; a[i - 1] = t; swapped = true; }   // backward
+            lo++;
+        }
+        return a;
+    }
+}`,
+`#include <utility>
+#include <vector>
+
+std::vector<int> cocktailSort(std::vector<int> a) {
+    int lo = 0, hi = (int)a.size() - 1;
+    bool swapped = true;
+    while (swapped && lo < hi) {
+        swapped = false;
+        for (int i = lo; i < hi; i++) if (a[i] > a[i + 1]) { std::swap(a[i], a[i + 1]); swapped = true; }   // forward
+        hi--;
+        for (int i = hi; i > lo; i--) if (a[i - 1] > a[i]) { std::swap(a[i - 1], a[i]); swapped = true; }   // backward
+        lo++;
+    }
+    return a;
+}`);
+
+  L('al-merge-k-sorted',
+`class MinHeap {
+  constructor() { this.h = []; }
+  get size() { return this.h.length; }
+  push(x) {
+    const h = this.h; h.push(x);
+    for (let i = h.length - 1; i > 0;) { const p = (i - 1) >> 1; if (h[p][0] <= h[i][0]) break; [h[p], h[i]] = [h[i], h[p]]; i = p; }
+  }
+  pop() {
+    const h = this.h, top = h[0], last = h.pop();
+    if (h.length) {
+      h[0] = last;
+      for (let i = 0; ;) {
+        let m = i; const l = 2 * i + 1, r = l + 1;
+        if (l < h.length && h[l][0] < h[m][0]) m = l;
+        if (r < h.length && h[r][0] < h[m][0]) m = r;
+        if (m === i) break; [h[m], h[i]] = [h[i], h[m]]; i = m;
+      }
+    }
+    return top;
+  }
+}
+
+function mergeK(lists) {
+  const heap = new MinHeap();
+  lists.forEach((l, i) => { if (l.length) heap.push([l[0], i, 0]); });
+  const out = [];
+  while (heap.size) {
+    const [val, i, j] = heap.pop();
+    out.push(val);
+    if (j + 1 < lists[i].length) heap.push([lists[i][j + 1], i, j + 1]);
+  }
+  return out;
+}
+
+console.log(mergeK([[1, 4, 7], [2, 5], [3, 6, 9]]));   // [1, 2, 3, 4, 5, 6, 7, 9]`,
+`for (let t = 0; t < 100; t++) {
+  const L = Array.from({ length: Math.floor(Math.random() * 6) }, () => Array.from({ length: Math.floor(Math.random() * 6) }, () => Math.floor(Math.random() * 20)).sort((a, b) => a - b));
+  assert.deepStrictEqual(mergeK(L), L.flat().sort((a, b) => a - b));
+}
+assert.deepStrictEqual(mergeK([]), []); assert.deepStrictEqual(mergeK([[], []]), []);`,
+`import java.util.*;
+
+class Solution {
+    static List<Integer> mergeK(List<int[]> lists) {
+        PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));   // {value, list, index}
+        for (int i = 0; i < lists.size(); i++) if (lists.get(i).length > 0) heap.add(new int[]{lists.get(i)[0], i, 0});
+        List<Integer> out = new ArrayList<>();
+        while (!heap.isEmpty()) {
+            int[] top = heap.poll();
+            out.add(top[0]);
+            int[] src = lists.get(top[1]);
+            if (top[2] + 1 < src.length) heap.add(new int[]{src[top[2] + 1], top[1], top[2] + 1});
+        }
+        return out;
+    }
+}`,
+`#include <functional>
+#include <queue>
+#include <tuple>
+#include <vector>
+
+std::vector<int> mergeK(const std::vector<std::vector<int>>& lists) {
+    using T = std::tuple<int, int, int>;                       // value, list, index
+    std::priority_queue<T, std::vector<T>, std::greater<T>> heap;
+    for (int i = 0; i < (int)lists.size(); i++) if (!lists[i].empty()) heap.emplace(lists[i][0], i, 0);
+    std::vector<int> out;
+    while (!heap.empty()) {
+        auto [val, i, j] = heap.top();
+        heap.pop();
+        out.push_back(val);
+        if (j + 1 < (int)lists[i].size()) heap.emplace(lists[i][j + 1], i, j + 1);
+    }
+    return out;
+}`);
+
+  L('ds-ll-add-two-numbers',
+`class ListNode {
+  constructor(val = 0, next = null) { this.val = val; this.next = next; }
+}
+const fromList = (xs) => xs.reduceRight((next, v) => new ListNode(v, next), null);
+const toList = (n) => { const out = []; for (; n; n = n.next) out.push(n.val); return out; };
+
+function addTwo(a, b) {                       // digits stored least significant first
+  const dummy = new ListNode();
+  let cur = dummy, carry = 0;
+  while (a || b || carry) {
+    const s = carry + (a ? a.val : 0) + (b ? b.val : 0);
+    carry = Math.floor(s / 10);
+    cur.next = new ListNode(s % 10);
+    cur = cur.next;
+    a = a ? a.next : null;
+    b = b ? b.next : null;
+  }
+  return dummy.next;
+}
+
+console.log(toList(addTwo(fromList([2, 4, 3]), fromList([5, 6, 4]))));   // [7, 0, 8]`,
+`const num = (xs) => xs.reduce((s, d, i) => s + d * 10 ** i, 0);
+for (let t = 0; t < 100; t++) {
+  const x = Array.from({ length: 1 + Math.floor(Math.random() * 8) }, () => Math.floor(Math.random() * 10));
+  const y = Array.from({ length: 1 + Math.floor(Math.random() * 8) }, () => Math.floor(Math.random() * 10));
+  assert.strictEqual(num(toList(addTwo(fromList(x), fromList(y)))), num(x) + num(y));
+}
+assert.deepStrictEqual(toList(addTwo(fromList([9, 9]), fromList([1]))), [0, 0, 1]);`,
+`import java.util.*;
+
+class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+}
+
+class Solution {
+    static ListNode fromList(int... xs) {
+        ListNode dummy = new ListNode(0), cur = dummy;
+        for (int x : xs) { cur.next = new ListNode(x); cur = cur.next; }
+        return dummy.next;
+    }
+
+    static List<Integer> toList(ListNode n) {
+        List<Integer> out = new ArrayList<>();
+        for (; n != null; n = n.next) out.add(n.val);
+        return out;
+    }
+
+    static ListNode addTwo(ListNode a, ListNode b) {       // digits stored least significant first
+        ListNode dummy = new ListNode(0), cur = dummy;
+        int carry = 0;
+        while (a != null || b != null || carry != 0) {
+            int s = carry + (a != null ? a.val : 0) + (b != null ? b.val : 0);
+            carry = s / 10;
+            cur.next = new ListNode(s % 10);
+            cur = cur.next;
+            a = a != null ? a.next : null;
+            b = b != null ? b.next : null;
+        }
+        return dummy.next;
+    }
+}`,
+`#include <vector>
+
+struct Node {
+    int val;
+    Node* next;
+    Node(int v, Node* n = nullptr) : val(v), next(n) {}
+};
+
+Node* fromList(const std::vector<int>& xs) {
+    Node* head = nullptr;
+    for (int i = (int)xs.size() - 1; i >= 0; i--) head = new Node(xs[i], head);
+    return head;
+}
+
+std::vector<int> toList(Node* n) {
+    std::vector<int> out;
+    for (; n; n = n->next) out.push_back(n->val);
+    return out;
+}
+
+Node* addTwo(Node* a, Node* b) {                          // digits stored least significant first
+    Node dummy(0);
+    Node* cur = &dummy;
+    int carry = 0;
+    while (a || b || carry) {
+        int s = carry + (a ? a->val : 0) + (b ? b->val : 0);
+        carry = s / 10;
+        cur->next = new Node(s % 10);
+        cur = cur->next;
+        a = a ? a->next : nullptr;
+        b = b ? b->next : nullptr;
+    }
+    return dummy.next;
+}`);
+
+  L('ds-ll-swap-pairs',
+`class ListNode {
+  constructor(val = 0, next = null) { this.val = val; this.next = next; }
+}
+const fromList = (xs) => xs.reduceRight((next, v) => new ListNode(v, next), null);
+const toList = (n) => { const out = []; for (; n; n = n.next) out.push(n.val); return out; };
+
+function swapPairs(head) {
+  const dummy = new ListNode(0, head);
+  let prev = dummy;
+  while (prev.next && prev.next.next) {
+    const a = prev.next, b = a.next;
+    a.next = b.next; b.next = a; prev.next = b;     // prev -> b -> a -> rest
+    prev = a;
+  }
+  return dummy.next;
+}
+
+console.log(toList(swapPairs(fromList([1, 2, 3, 4, 5]))));   // [2, 1, 4, 3, 5]`,
+`assert.deepStrictEqual(toList(swapPairs(fromList([]))), []);
+assert.deepStrictEqual(toList(swapPairs(fromList([1]))), [1]);
+assert.deepStrictEqual(toList(swapPairs(fromList([1, 2]))), [2, 1]);
+assert.deepStrictEqual(toList(swapPairs(fromList([1, 2, 3, 4]))), [2, 1, 4, 3]);
+assert.deepStrictEqual(toList(swapPairs(fromList([0, 1, 2, 3, 4, 5, 6]))), [1, 0, 3, 2, 5, 4, 6]);`,
+`import java.util.*;
+
+class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+}
+
+class Solution {
+    static ListNode fromList(int... xs) {
+        ListNode dummy = new ListNode(0), cur = dummy;
+        for (int x : xs) { cur.next = new ListNode(x); cur = cur.next; }
+        return dummy.next;
+    }
+
+    static List<Integer> toList(ListNode n) {
+        List<Integer> out = new ArrayList<>();
+        for (; n != null; n = n.next) out.add(n.val);
+        return out;
+    }
+
+    static ListNode swapPairs(ListNode head) {
+        ListNode dummy = new ListNode(0), prev = dummy;
+        dummy.next = head;
+        while (prev.next != null && prev.next.next != null) {
+            ListNode a = prev.next, b = a.next;
+            a.next = b.next; b.next = a; prev.next = b;   // prev -> b -> a -> rest
+            prev = a;
+        }
+        return dummy.next;
+    }
+}`,
+`#include <vector>
+
+struct Node {
+    int val;
+    Node* next;
+    Node(int v, Node* n = nullptr) : val(v), next(n) {}
+};
+
+Node* fromList(const std::vector<int>& xs) {
+    Node* head = nullptr;
+    for (int i = (int)xs.size() - 1; i >= 0; i--) head = new Node(xs[i], head);
+    return head;
+}
+
+std::vector<int> toList(Node* n) {
+    std::vector<int> out;
+    for (; n; n = n->next) out.push_back(n->val);
+    return out;
+}
+
+Node* swapPairs(Node* head) {
+    Node dummy(0, head);
+    Node* prev = &dummy;
+    while (prev->next && prev->next->next) {
+        Node *a = prev->next, *b = a->next;
+        a->next = b->next; b->next = a; prev->next = b;   // prev -> b -> a -> rest
+        prev = a;
+    }
+    return dummy.next;
+}`);
+
+  L('ds-ll-reverse-k-group',
+`class ListNode {
+  constructor(val = 0, next = null) { this.val = val; this.next = next; }
+}
+const fromList = (xs) => xs.reduceRight((next, v) => new ListNode(v, next), null);
+const toList = (n) => { const out = []; for (; n; n = n.next) out.push(n.val); return out; };
+
+function reverseKGroup(head, k) {
+  const dummy = new ListNode(0, head);
+  let groupPrev = dummy;
+  while (true) {
+    let kth = groupPrev;
+    for (let i = 0; i < k; i++) { kth = kth.next; if (!kth) return dummy.next; }   // a full group of k left?
+    const groupNext = kth.next;
+    let prev = groupNext, cur = groupPrev.next;
+    while (cur !== groupNext) { const nxt = cur.next; cur.next = prev; prev = cur; cur = nxt; }   // reverse k nodes
+    const first = groupPrev.next;       // old first is now the group's tail
+    groupPrev.next = kth;
+    groupPrev = first;
+  }
+}
+
+console.log(toList(reverseKGroup(fromList([1, 2, 3, 4, 5]), 2)));   // [2, 1, 4, 3, 5]`,
+`const ref = (xs, k) => { const out = []; for (let i = 0; i < xs.length; i += k) { const g = xs.slice(i, i + k); out.push(...(g.length === k ? g.reverse() : g)); } return out; };
+for (let n = 0; n < 12; n++) for (let k = 1; k < 6; k++) {
+  const xs = Array.from({ length: n }, (_, i) => i);
+  assert.deepStrictEqual(toList(reverseKGroup(fromList(xs), k)), ref(xs, k));
+}`,
+`import java.util.*;
+
+class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+}
+
+class Solution {
+    static ListNode fromList(int... xs) {
+        ListNode dummy = new ListNode(0), cur = dummy;
+        for (int x : xs) { cur.next = new ListNode(x); cur = cur.next; }
+        return dummy.next;
+    }
+
+    static List<Integer> toList(ListNode n) {
+        List<Integer> out = new ArrayList<>();
+        for (; n != null; n = n.next) out.add(n.val);
+        return out;
+    }
+
+    static ListNode reverseKGroup(ListNode head, int k) {
+        ListNode dummy = new ListNode(0), groupPrev = dummy;
+        dummy.next = head;
+        while (true) {
+            ListNode kth = groupPrev;
+            for (int i = 0; i < k; i++) { kth = kth.next; if (kth == null) return dummy.next; }   // a full group of k left?
+            ListNode groupNext = kth.next, prev = groupNext, cur = groupPrev.next;
+            while (cur != groupNext) { ListNode nxt = cur.next; cur.next = prev; prev = cur; cur = nxt; }   // reverse k nodes
+            ListNode first = groupPrev.next;    // old first is now the group's tail
+            groupPrev.next = kth;
+            groupPrev = first;
+        }
+    }
+}`,
+`#include <vector>
+
+struct Node {
+    int val;
+    Node* next;
+    Node(int v, Node* n = nullptr) : val(v), next(n) {}
+};
+
+Node* fromList(const std::vector<int>& xs) {
+    Node* head = nullptr;
+    for (int i = (int)xs.size() - 1; i >= 0; i--) head = new Node(xs[i], head);
+    return head;
+}
+
+std::vector<int> toList(Node* n) {
+    std::vector<int> out;
+    for (; n; n = n->next) out.push_back(n->val);
+    return out;
+}
+
+Node* reverseKGroup(Node* head, int k) {
+    Node dummy(0, head);
+    Node* groupPrev = &dummy;
+    while (true) {
+        Node* kth = groupPrev;
+        for (int i = 0; i < k; i++) { kth = kth->next; if (!kth) return dummy.next; }   // a full group of k left?
+        Node *groupNext = kth->next, *prev = groupNext, *cur = groupPrev->next;
+        while (cur != groupNext) { Node* nxt = cur->next; cur->next = prev; prev = cur; cur = nxt; }   // reverse k nodes
+        Node* first = groupPrev->next;          // old first is now the group's tail
+        groupPrev->next = kth;
+        groupPrev = first;
+    }
+}`);
+
+  L('ds-ll-rotate-list',
+`class ListNode {
+  constructor(val = 0, next = null) { this.val = val; this.next = next; }
+}
+const fromList = (xs) => xs.reduceRight((next, v) => new ListNode(v, next), null);
+const toList = (n) => { const out = []; for (; n; n = n.next) out.push(n.val); return out; };
+
+function rotateRight(head, k) {
+  if (!head || !head.next) return head;
+  let n = 1, tail = head;
+  while (tail.next) { tail = tail.next; n++; }
+  k %= n;
+  if (k === 0) return head;
+  tail.next = head;                       // make a ring
+  let newTail = head;
+  for (let i = 0; i < n - k - 1; i++) newTail = newTail.next;
+  const newHead = newTail.next;
+  newTail.next = null;
+  return newHead;
+}
+
+console.log(toList(rotateRight(fromList([1, 2, 3, 4, 5]), 2)));   // [4, 5, 1, 2, 3]`,
+`for (let n = 0; n < 9; n++) for (let k = 0; k < 20; k++) {
+  const xs = Array.from({ length: n }, (_, i) => i), m = n ? k % n : 0;
+  const exp = n && m ? [...xs.slice(-m), ...xs.slice(0, -m)] : xs;
+  assert.deepStrictEqual(toList(rotateRight(fromList(xs), k)), exp);
+}`,
+`import java.util.*;
+
+class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+}
+
+class Solution {
+    static ListNode fromList(int... xs) {
+        ListNode dummy = new ListNode(0), cur = dummy;
+        for (int x : xs) { cur.next = new ListNode(x); cur = cur.next; }
+        return dummy.next;
+    }
+
+    static List<Integer> toList(ListNode n) {
+        List<Integer> out = new ArrayList<>();
+        for (; n != null; n = n.next) out.add(n.val);
+        return out;
+    }
+
+    static ListNode rotateRight(ListNode head, int k) {
+        if (head == null || head.next == null) return head;
+        int n = 1;
+        ListNode tail = head;
+        while (tail.next != null) { tail = tail.next; n++; }
+        k %= n;
+        if (k == 0) return head;
+        tail.next = head;                   // make a ring
+        ListNode newTail = head;
+        for (int i = 0; i < n - k - 1; i++) newTail = newTail.next;
+        ListNode newHead = newTail.next;
+        newTail.next = null;
+        return newHead;
+    }
+}`,
+`#include <vector>
+
+struct Node {
+    int val;
+    Node* next;
+    Node(int v, Node* n = nullptr) : val(v), next(n) {}
+};
+
+Node* fromList(const std::vector<int>& xs) {
+    Node* head = nullptr;
+    for (int i = (int)xs.size() - 1; i >= 0; i--) head = new Node(xs[i], head);
+    return head;
+}
+
+std::vector<int> toList(Node* n) {
+    std::vector<int> out;
+    for (; n; n = n->next) out.push_back(n->val);
+    return out;
+}
+
+Node* rotateRight(Node* head, int k) {
+    if (!head || !head->next) return head;
+    int n = 1;
+    Node* tail = head;
+    while (tail->next) { tail = tail->next; n++; }
+    k %= n;
+    if (k == 0) return head;
+    tail->next = head;                      // make a ring
+    Node* newTail = head;
+    for (int i = 0; i < n - k - 1; i++) newTail = newTail->next;
+    Node* newHead = newTail->next;
+    newTail->next = nullptr;
+    return newHead;
+}`);
+
+  L('ds-ll-sort-list',
+`class ListNode {
+  constructor(val = 0, next = null) { this.val = val; this.next = next; }
+}
+const fromList = (xs) => xs.reduceRight((next, v) => new ListNode(v, next), null);
+const toList = (n) => { const out = []; for (; n; n = n.next) out.push(n.val); return out; };
+
+function merge(a, b) {
+  const dummy = new ListNode();
+  let tail = dummy;
+  while (a && b) {
+    if (a.val <= b.val) { tail.next = a; a = a.next; } else { tail.next = b; b = b.next; }
+    tail = tail.next;
+  }
+  tail.next = a || b;
+  return dummy.next;
+}
+
+function sortList(head) {
+  if (!head || !head.next) return head;
+  let slow = head, fast = head.next;
+  while (fast && fast.next) { slow = slow.next; fast = fast.next.next; }
+  const mid = slow.next;
+  slow.next = null;                       // cut into two halves
+  return merge(sortList(head), sortList(mid));
+}
+
+console.log(toList(sortList(fromList([4, 2, 1, 3]))));   // [1, 2, 3, 4]`,
+`for (let t = 0; t < 100; t++) {
+  const xs = Array.from({ length: Math.floor(Math.random() * 30) }, () => Math.floor(Math.random() * 41) - 20);
+  assert.deepStrictEqual(toList(sortList(fromList(xs))), [...xs].sort((a, b) => a - b));
+}`,
+`import java.util.*;
+
+class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+}
+
+class Solution {
+    static ListNode fromList(int... xs) {
+        ListNode dummy = new ListNode(0), cur = dummy;
+        for (int x : xs) { cur.next = new ListNode(x); cur = cur.next; }
+        return dummy.next;
+    }
+
+    static List<Integer> toList(ListNode n) {
+        List<Integer> out = new ArrayList<>();
+        for (; n != null; n = n.next) out.add(n.val);
+        return out;
+    }
+
+    static ListNode merge(ListNode a, ListNode b) {
+        ListNode dummy = new ListNode(0), tail = dummy;
+        while (a != null && b != null) {
+            if (a.val <= b.val) { tail.next = a; a = a.next; } else { tail.next = b; b = b.next; }
+            tail = tail.next;
+        }
+        tail.next = a != null ? a : b;
+        return dummy.next;
+    }
+
+    static ListNode sortList(ListNode head) {
+        if (head == null || head.next == null) return head;
+        ListNode slow = head, fast = head.next;
+        while (fast != null && fast.next != null) { slow = slow.next; fast = fast.next.next; }
+        ListNode mid = slow.next;
+        slow.next = null;                   // cut into two halves
+        return merge(sortList(head), sortList(mid));
+    }
+}`,
+`#include <vector>
+
+struct Node {
+    int val;
+    Node* next;
+    Node(int v, Node* n = nullptr) : val(v), next(n) {}
+};
+
+Node* fromList(const std::vector<int>& xs) {
+    Node* head = nullptr;
+    for (int i = (int)xs.size() - 1; i >= 0; i--) head = new Node(xs[i], head);
+    return head;
+}
+
+std::vector<int> toList(Node* n) {
+    std::vector<int> out;
+    for (; n; n = n->next) out.push_back(n->val);
+    return out;
+}
+
+Node* mergeLists(Node* a, Node* b) {
+    Node dummy(0);
+    Node* tail = &dummy;
+    while (a && b) {
+        if (a->val <= b->val) { tail->next = a; a = a->next; } else { tail->next = b; b = b->next; }
+        tail = tail->next;
+    }
+    tail->next = a ? a : b;
+    return dummy.next;
+}
+
+Node* sortList(Node* head) {
+    if (!head || !head->next) return head;
+    Node *slow = head, *fast = head->next;
+    while (fast && fast->next) { slow = slow->next; fast = fast->next->next; }
+    Node* mid = slow->next;
+    slow->next = nullptr;                   // cut into two halves
+    return mergeLists(sortList(head), sortList(mid));
+}`);
+
 })();

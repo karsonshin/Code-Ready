@@ -59,7 +59,7 @@
         '<div class="pd-grid"><div class="pd-main">' +
           '<section class="pd-sec" aria-labelledby="pd-q"><h2 id="pd-q" class="section-title">The question</h2>' + questionHTML(st, lc) + '</section>' +
           '<section class="pd-sec" aria-labelledby="pd-notes"><h2 id="pd-notes" class="section-title">Notes</h2>' +
-            '<label class="field"><span class="field-hint">The trick, the bug that cost you time, what to say next time. Saved as you type.</span><textarea class="textarea" id="pd-note-text" rows="5"></textarea></label><p class="faint pd-saved" id="pd-saved" aria-live="polite"></p></section>' +
+            '<p class="field-hint">The trick, the bug that cost you time, what to say next time. Draw on the whiteboard tab. Saved as you type.</p><div id="pd-wb"></div></section>' +
           '<section class="pd-sec pd-editor" aria-labelledby="pd-ed"><h2 id="pd-ed" class="section-title">Solve it here</h2>' +
           '<p class="muted">' + (x.tests ? 'Write your solution, then run it against ' + OR.plural(x.tests.cases.length, 'test case') + '.' : 'No test cases for this problem yet, so Run executes your code and shows what it prints. LeetCode remains the judge.') + '</p>' +
           '<div id="pd-panel"></div></section>' +
@@ -137,10 +137,11 @@
       });
 
       /* Notes */
-      var note = OR.$('#pd-note-text'), saved = OR.$('#pd-saved');
-      note.value = OR.store.problem(lc).notes || '';
-      var saveNote = OR.debounce(function () { OR.store.setProblem(lc, { notes: note.value }); saved.textContent = 'Saved.'; }, 500);
-      note.addEventListener('input', function () { saved.textContent = ''; saveNote(); });
+      var wbKey = 'problem-wb:' + lc, old = OR.store.problem(lc).notes || '';
+      if (old && !OR.store.get().drafts[wbKey]) OR.store.update(function (s) { s.drafts[wbKey] = { strokes: [], notes: old, tab: 'notes', at: Date.now() }; });
+      OR.whiteboard(OR.$('#pd-wb'), { key: wbKey });
+      var note = OR.$('#pd-wb .wb-notes');
+      note.addEventListener('input', OR.debounce(function () { OR.store.setProblem(lc, { notes: note.value }); }, 500));
 
       OR.codePanel(OR.$('#pd-panel'), { key: 'problem:' + lc, label: p.title, starter: x.starter, tests: x.tests, onResult: function (r) {
         if (!x.tests || !r.cases || !r.cases.length) return;
