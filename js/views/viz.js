@@ -35,18 +35,34 @@
     ['power-ways', 'Fast exponentiation', '#/topic/math', 'Loop versus square-and-multiply.'],
     ['gcd-ways', 'Greatest common divisor', '#/topic/math', 'Subtraction, Euclid and binary GCD.'],
     ['next-greater', 'Next greater element', '#/topic/monotonic', 'Nested loops versus a monotonic stack.'],
-    ['kmeans', 'k-means clustering', '#/cs/machine-learning', 'Assign points, move centres, repeat; see bad starts and the wrong k.']];
+    ['kmeans', 'k-means clustering', '#/cs/machine-learning', 'Assign points, move centres, repeat; see bad starts and the wrong k.'],
+    ['array-ops', 'Arrays: append, insert, delete, find', '#/topic/arrays-hashing', 'Dynamic versus fixed arrays: resizing, shifting and what each operation costs.'],
+    ['linked-ops', 'Linked list operations', '#/topic/linked-lists', 'Singly, tail-pointer and doubly linked lists: insert, delete, find, counting pointer hops.'],
+    ['bst', 'Binary search tree', '#/topic/trees', 'Insert, search, min, max and the three delete cases.'],
+    ['avl', 'AVL rotations vs plain BST', '#/topic/trees', 'Watch left and right rotations keep a tree balanced, and sorted input ruin a plain BST.'],
+    ['btree', 'B-tree', '#/cs/databases-deep', 'Insert keys into a B-tree and watch full nodes split.'],
+    ['graph-reps', 'Graph representations and traversal', '#/topic/graphs', 'Adjacency list, matrix and edge list side by side, with BFS or DFS.'],
+    ['floyd', 'Floyd-Warshall all-pairs shortest paths', '#/topic/shortest-paths', 'The distance matrix improving one middle node at a time.'],
+    ['nqueens', 'N-Queens backtracking', '#/topic/backtracking', 'Place, test, undo: backtracking on a chessboard.'],
+    ['hanoi', 'Tower of Hanoi', '#/topic/recursion', 'Recursion as moves: 2^n - 1 steps for n disks.'],
+    ['partition', 'Partitioning: Lomuto, Hoare, 3-way', '#/topic/sorting', 'The partition step behind quicksort and quickselect, three ways.'],
+    ['palindromes', 'Longest palindromic substring', '#/topic/string-algos', 'Expand around centres versus Manacher’s linear algorithm.'],
+    ['shunting-yard', 'Expression evaluation with stacks', '#/topic/stacks', 'Infix to postfix with the shunting-yard algorithm, then evaluate it.'],
+    ['median-stream', 'Running median with two heaps', '#/topic/heaps', 'Low and high heaps keeping the median at the top.'],
+    ['convex-hull', 'Convex hull', '#/topic/math', 'Monotone chain and gift wrapping around a point set.'],
+    ['page-table', 'Virtual memory: page table and TLB', '#/cs/os', 'Split an address, hit or miss the TLB, walk the table, or take a page fault.'],
+    ['number-repr', 'Number representation', '#/theory/data-representation', 'Floats (IEEE 754) and two’s complement, bit by bit.']];
   var EXTRA = { astar: ['A* search vs Dijkstra', '#/topic/shortest-paths', 'Same shortest path, far fewer cells looked at. Compare A*, Dijkstra and greedy best-first on a grid you edit.'] };
   MORE.forEach(function (m) { EXTRA[m[0]] = [m[1], m[2], m[3]]; });
   var CATS = ['Arrays and strings', 'Searching and sorting', 'Graphs and trees', 'Dynamic programming and recursion', 'Data structures', 'Math, bits and complexity', 'Operating systems and networks', 'Databases, data and ML', 'More'];
   var CAT = {};
-  [['Arrays and strings', 'two-pointers sliding-window prefix-sum kadane kmp hashmap monotonic-stack intervals matrix jump-game two-sum max-subarray substring-search majority next-greater'],
-   ['Searching and sorting', 'binary-search sorting-race sort-steps search-steps linear-sorts'],
-   ['Graphs and trees', 'grid-search dijkstra astar mst topo-sort tarjan union-find tree-traversal tree-dp components shortest-paths topo-ways cycle-detect'],
-   ['Dynamic programming and recursion', 'dp-1d dp-grid dp-interval dp-knapsack dp-strings lis lis-ways recursion-tree backtracking-tree bitmask fib-dp coin-change knapsack-ways'],
-   ['Data structures', 'heap trie segment-tree fenwick lru linked-list stack-queue deque hashing containers bloom hash-tables union-find-ways top-k'],
-   ['Math, bits and complexity', 'bits sieve primes growth huffman power-ways gcd-ways'],
-   ['Operating systems and networks', 'cpu-sched cache-evict rate-limit load-balancer net-flows'],
+  [['Arrays and strings', 'two-pointers sliding-window prefix-sum kadane kmp hashmap monotonic-stack intervals matrix jump-game two-sum max-subarray substring-search majority next-greater array-ops palindromes shunting-yard'],
+   ['Searching and sorting', 'binary-search sorting-race sort-steps search-steps linear-sorts partition'],
+   ['Graphs and trees', 'grid-search dijkstra astar mst topo-sort tarjan union-find tree-traversal tree-dp components shortest-paths topo-ways cycle-detect bst avl graph-reps floyd convex-hull'],
+   ['Dynamic programming and recursion', 'dp-1d dp-grid dp-interval dp-knapsack dp-strings lis lis-ways recursion-tree backtracking-tree bitmask fib-dp coin-change knapsack-ways nqueens hanoi'],
+   ['Data structures', 'heap trie segment-tree fenwick lru linked-list stack-queue deque hashing containers bloom hash-tables union-find-ways top-k linked-ops btree median-stream'],
+   ['Math, bits and complexity', 'bits sieve primes growth huffman power-ways gcd-ways number-repr'],
+   ['Operating systems and networks', 'cpu-sched cache-evict rate-limit load-balancer net-flows page-table'],
    ['Databases, data and ML', 'sql-joins gradient-descent kmeans']].forEach(function (g) { g[1].split(' ').forEach(function (id) { CAT[id] = g[0]; }); });
   function vizOf(t) { var l = OR.plan.topic(t.id); return l && l.viz && OR.viz[l.viz] ? l.viz : null; }
 
