@@ -10,13 +10,15 @@
   OR.questionFingerprint = function (q) { return JSON.stringify([q.q, q.code || '', q.choices || [], q.answer]); };
 
   // "Ask Tutor why": one button, one handler, used by every place that reveals an answer.
-  OR.askWhyButton = function (question, right) {
+  OR.askWhyButton = function (question, right, explain, picked) {
     if (!OR.assistant) return '';
-    var text = 'Why is the answer to "' + String(question).replace(/___/g, 'blank') + '" this: "' + right + '"?';
-    return '<button class="btn btn-sm ask-why" type="button" data-why="' + esc(text) + '">' + OR.icon('ai', 'icon-sm') + 'Ask Tutor why</button>';
+    var data = JSON.stringify({ q: String(question).replace(/___/g, 'blank'), right: String(right), explain: explain || '', picked: picked == null ? '' : String(picked) });
+    return '<button class="btn btn-sm ask-why" type="button" data-why="' + esc(data) + '">' + OR.icon('ai', 'icon-sm') + 'Ask Tutor why</button>';
   };
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-why]'); if (b && OR.assistant) OR.assistant.ask(b.getAttribute('data-why'));
+    var b = e.target.closest && e.target.closest('[data-why]'); if (!b || !OR.assistant) return;
+    var d = JSON.parse(b.getAttribute('data-why'));
+    OR.assistant.ask('Why is the answer to "' + d.q + '" this: "' + d.right + '"?', { why: d, display: 'Why is it "' + d.right + '"? (' + d.q + ')' });
   });
 
   function isMulti(q) { return Array.isArray(q.answer); }
@@ -59,7 +61,7 @@
             '<span>' + OR.inline(c) + '</span>' + (mark === 'right' ? '<span class="quiz-tag">' + OR.icon('check', 'icon-sm') + 'Correct answer</span>' : mark === 'wrong' && on ? '<span class="quiz-tag">' + OR.icon('x', 'icon-sm') + 'Your pick</span>' : '') + '</label>';
         }).join('') + '</div>' +
         (checked
-          ? '<div class="quiz-feedback" tabindex="-1"><p class="quiz-verdict">' + OR.icon(ok ? 'check' : 'x', 'icon-sm') + (ok ? 'Right.' : 'Not quite.') + '</p>' + OR.md(q.explain || '') + (ok ? '' : OR.askWhyButton(q.q, right.map(function (k) { return q.choices[k]; }).join('; '))) + '</div>'
+          ? '<div class="quiz-feedback" tabindex="-1"><p class="quiz-verdict">' + OR.icon(ok ? 'check' : 'x', 'icon-sm') + (ok ? 'Right.' : 'Not quite.') + '</p>' + OR.md(q.explain || '') + (ok ? '' : OR.askWhyButton(q.q, right.map(function (k) { return q.choices[k]; }).join('; '), q.explain, picked.map(function (k) { return q.choices[k]; }).join('; '))) + '</div>'
           : '<button class="btn btn-sm" type="button" data-qz="check"' + (picked.length ? '' : ' disabled') + '>Check answer</button>') +
         '</fieldset>';
     }

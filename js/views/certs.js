@@ -142,7 +142,7 @@
           return '<details class="tp-card ce-rev"' + (ok ? '' : ' open') + '><summary>' + OR.icon(ok ? 'check' : 'x', 'icon-sm') + ' ' + (k + 1) + '. ' + OR.inline(String(q.q).split('\n')[0].slice(0, 160)) + '</summary><div class="prose">' + OR.md(q.q) +
             '<ul class="ce-marks">' + r.order[qi].map(function (ci) {
               return '<li class="' + (ci === q.answer ? 'is-right' : 'is-wrong') + (r.picks[qi] === ci ? ' is-picked' : '') + '"><span class="sr-only">' + (ci === q.answer ? 'Right: ' : 'Wrong: ') + '</span>' + OR.inline(q.choices[ci]) + '</li>';
-            }).join('') + '</ul>' + (r.picks[qi] == null ? '<p class="faint">Not answered.</p>' : '') + OR.md(q.explain) + (ok ? '' : OR.askWhyButton(q.q, q.choices[q.answer])) + '</div></details>';
+            }).join('') + '</ul>' + (r.picks[qi] == null ? '<p class="faint">Not answered.</p>' : '') + OR.md(q.explain) + (ok ? '' : OR.askWhyButton(q.q, q.choices[q.answer], q.explain, q.choices[r.picks[qi]])) + '</div></details>';
         }).join('') + '</section>';
       host.scrollIntoView({ block: 'start' });
     }

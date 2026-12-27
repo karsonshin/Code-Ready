@@ -158,7 +158,6 @@
 .ce-marks li { padding: var(--s-2) var(--s-3); border: 1.5px solid; border-radius: var(--r-2); }
 .ask-why { justify-self: start; }
 .daily-feedback .de-next { justify-self: start; }
-.de-conf { border-left-color: var(--accent); }
 .de-opts { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-bottom: var(--s-3); }
 .de-weak { margin-top: var(--s-6); }
 .de-weak ul { list-style: none; margin: var(--s-3) 0; padding: 0; display: grid; gap: var(--s-2); }
@@ -171,6 +170,6 @@
 @media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) .de-burst { display: none; } }
 :root[data-motion="reduce"] .de-burst { display: none; }
 @media (max-width: 760px) {
-  .daily-feedback .btn, .de-opts .btn, .de-opts .chip, .de-weak .btn, .de-foot .btn { min-height: 44px; }
+  .daily-feedback .btn, .de-opts .chip, .de-weak .btn, .de-foot .btn { min-height: 44px; }
   .daily-feedback .de-next { justify-self: stretch; }
 }

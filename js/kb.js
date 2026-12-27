@@ -231,6 +231,10 @@
     var wantExplain = /\b(explain|what is|what are|what's|why|intuition|understand|teach|simple|eli5|meaning|define)\b/i.test(q);
     var wantCx = /\b(complexity|complexities|big.?o|runtime|time|space|cost|fast|slow)\b/i.test(q);
     var grp = bestGroup(hits), mine = byTopic[grp.k] || [], inGroup = hits.filter(function (h) { return h.chunk.group === grp.k; });
+    if (thin(inGroup[0].chunk)) {
+      var fuller = hits.filter(function (h) { return !thin(h.chunk) && h.chunk.src !== 'problem' && h.score > hits[0].score * 0.35; })[0];
+      if (fuller) { grp = { k: fuller.chunk.group }; mine = byTopic[grp.k] || []; inGroup = [fuller].concat(inGroup); }
+    }
     var top = inGroup[0].chunk, topic = top.src === 'lesson' ? grp.k : null;
     if (topic && ((wantExplain && !wantCx) || opts.teach)) {
       var tw = teach(topic, { text: q });
@@ -328,5 +332,70 @@
     return { text: out.join('\n\n'), sources: srcs, top: hits.length ? hits[0].score : 0 };
   }
 
-  OR.kb = { build: build, search: search, answer: answer, teach: teach, define: define, expand: expand, expandBack: expandBack, context: context, size: function () { build(); return chunks.length; }, tokens: tokens };
+  /* ---------- Fuller answers: concept index entries and the lesson sentences that bear on the question ---------- */
+  function norm(s) { return ' ' + plain(s).toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim() + ' '; }
+  // Concept index entries whose name appears in `text`. `context` settles names with two meanings (L1 penalty, L1 cache).
+  function concepts(text, context, max) {
+    if (!OR.idx) return [];
+    var hay = norm(text), ctx = {}; tokens(context || text).forEach(function (t) { ctx[t] = 1; });
+    var found = [];
+    OR.idx.find('').forEach(function (e) {
+      var hit = '';
+      [e.term.replace(/\(.*?\)/g, '')].concat(e.aka).forEach(function (n) {
+        var k = norm(n).trim(); if (k.length < 2 || STOP[k]) return;
+        if ((hay.indexOf(' ' + k + ' ') >= 0 || hay.indexOf(' ' + k + 's ') >= 0) && k.length > hit.length) hit = k;
+      });
+      if (!hit) return;
+      var own = tokens(hit), seen = {}, shared = tokens(e.def + ' ' + e.ex).filter(function (t) { if (!ctx[t] || seen[t] || own.indexOf(t) >= 0) return false; seen[t] = 1; return true; }).length;
+      if (shared < (hit.indexOf(' ') < 0 ? 2 : 1)) return;   // a lone word is often just a word; the definition has to agree
+      found.push({ e: e, score: shared * 3 + hit.length, name: hit });
+    });
+    found.sort(function (a, b) { return b.score - a.score; });
+    var out = [], covered = ' ';
+    found.forEach(function (f) { if (out.length < (max || 3) && covered.indexOf(' ' + f.name + ' ') < 0) { covered += f.name + ' '; out.push(f.e); } });
+    return out;
+  }
+  function conceptMd(list) {
+    return list.map(function (e) { return '**' + e.term + '.** ' + e.def + (e.analogy ? '\n\n*Think of it like this:* ' + e.analogy : '') + (e.ex ? '\n\n*Example:* ' + e.ex : ''); }).join('\n\n');
+  }
+  function thin(c) { return c.label === 'Flashcard' || c.title === 'Flashcard' || c.label === 'Quiz fact' || c.label === 'Practice question'; }
+  // The few lesson sentences that talk about the same things as `focus`, from the page that does so best.
+  function passage(focus, skip) {
+    build();
+    var want = {}; tokens(focus).forEach(function (t) { if (t.length > 1) want[t] = 1; });
+    var said = {}; tokens(skip).forEach(function (t) { said[t] = 1; });
+    var N = chunks.length, best = null;
+    search(focus, { limit: 30 }).forEach(function (h) {
+      var c = h.chunk; if (thin(c) || c.src === 'problem' || h.matched < h.need) return;
+      var units = [];
+      c.text.split('\n').forEach(function (line) { if (line.length <= 320) units.push(line); else units = units.concat(line.match(/.+?(?:[.!?](?=\s)|$)/g) || []); });
+      var parts = units.map(function (x, i) {
+        var toks = tokens(x), seen = {}, n = 0, w = 0;
+        toks.forEach(function (t) { if (want[t] && !seen[t]) { seen[t] = 1; n++; w += Math.log(1 + N / (df[t] || 1)); } });
+        var repeat = toks.length && toks.filter(function (t) { return said[t]; }).length / toks.length > 0.7;
+        x = x.trim().replace(/^[-•*]\s*/, '');
+        var fragment = !/^[A-Z0-9“"(]/.test(x) || !/[.!?]$/.test(x) || /^(Another|Also|This|That|It|They|Then|So|But)\b/.test(x);
+        return { i: i, x: x, n: n, w: fragment || repeat || toks.length < 5 || toks.length > 60 || /\|/.test(x) ? 0 : w };
+      });
+      var top = parts.filter(function (s) { return s.n >= 3 && s.w > 7; }).sort(function (a, b) { return b.w - a.w; }).slice(0, 3);
+      var score = top.reduce(function (s, p, i) { return s + p.w * [1, 0.5, 0.25][i]; }, 0);
+      if (score && (!best || score > best.score)) best = { score: score, c: c, text: top.sort(function (a, b) { return a.i - b.i; }).map(function (p) { return p.x; }).join(' ') };
+    });
+    return best;
+  }
+  // "Why is this the answer?" built from the question itself: { q, right, picked, explain }.
+  function why(d) {
+    var about = [d.q, d.right, d.explain].join(' '), list = concepts(d.q + ' ' + d.right, about, 3), src = [];
+    var md = '**Answer:** ' + d.right + (d.picked ? '\n\n**You chose:** ' + d.picked : '');
+    if (d.explain && norm(d.explain) !== norm(d.right)) md += '\n\n### Why\n\n' + d.explain;
+    var mine = d.picked ? concepts(d.picked, about + ' ' + d.picked, 1).filter(function (e) { return list.indexOf(e) < 0; }) : [];
+    if (list.length) md += '\n\n### The ideas behind it\n\n' + conceptMd(list);
+    if (mine.length) md += '\n\n### What your choice is about\n\n' + conceptMd(mine);
+    var p = passage(d.q + ' ' + d.right, d.explain + ' ' + d.right);
+    if (p) { md += '\n\n### More from your lessons\n\n' + p.text; src.push({ title: p.c.title + ': ' + p.c.label, href: p.c.href }); }
+    list.concat(mine).forEach(function (e) { src.push({ title: 'Concept index: ' + e.term, href: '#/index/' + e.id }); });
+    return { md: md, sources: src };
+  }
+
+  OR.kb = { concepts: concepts, conceptMd: conceptMd, why: why, build: build, search: search, answer: answer, teach: teach, define: define, expand: expand, expandBack: expandBack, context: context, size: function () { build(); return chunks.length; }, tokens: tokens };
 })();

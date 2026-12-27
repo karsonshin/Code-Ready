@@ -260,11 +260,11 @@
         h += '<div class="prose ql-q">' + OR.md(c.q) + '</div>' + (c.code ? OR.codeBlock(c.code, { lang: c.lang || 'py' }) : '') + '<div class="ql-choices">' + ord.map(function (k) {
           var st2 = res[i] == null ? '' : (k === c.answer ? ' is-right' : ' is-wrong') + (ui.picked && ui.picked[i] === k ? ' is-picked' : '');
           return '<button type="button" class="ql-choice' + st2 + '" data-choice="' + k + '"' + (res[i] != null ? ' disabled' : '') + '><span class="prose">' + OR.inline(c.choices[k]) + '</span></button>';
-        }).join('') + '</div>' + (res[i] != null ? feedback(res[i], c.explain) + (res[i] ? '' : OR.askWhyButton(c.q, c.choices[c.answer])) : '');
+        }).join('') + '</div>' + (res[i] != null ? feedback(res[i], c.explain) + (res[i] ? '' : OR.askWhyButton(c.q, c.choices[c.answer], c.explain, c.choices[ui.picked[i]])) : '');
       } else if (c.t === 'fill') {
         h += '<div class="prose ql-q">' + OR.md(c.prompt.replace('___', 'QLBLANKQL')).replace('QLBLANKQL', '<span class="ql-blank">' + (res[i] != null ? esc(c.answer) : '&#8203;') + '</span>') + '</div>' +
           (res[i] == null ? '<form class="ql-fill"><label class="sr-only" for="ql-in">Your answer</label><input class="input" id="ql-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the missing word"><button class="btn btn-primary" type="submit">Check</button><button class="btn btn-ghost" type="button" data-act="reveal">Show me</button></form>' : feedback(res[i], (res[i] ? '' : 'Answer: **' + c.answer + '**. ') + (c.explain || '')) +
-            (res[i] || !(ui.typed && ui.typed[i]) ? '' : '<p class="faint">You typed: ' + esc(ui.typed[i]) + '</p><div class="btn-row"><button class="btn" type="button" data-act="override">' + OR.icon('check', 'icon-sm') + 'I was right</button>' + OR.askWhyButton(c.prompt, c.answer) + '</div>'));
+            (res[i] || !(ui.typed && ui.typed[i]) ? '' : '<p class="faint">You typed: ' + esc(ui.typed[i]) + '</p><div class="btn-row"><button class="btn" type="button" data-act="override">' + OR.icon('check', 'icon-sm') + 'I was right</button>' + OR.askWhyButton(c.prompt, c.answer, c.explain, ui.typed[i]) + '</div>'));
       } else if (c.t === 'order') {
         ui.ord = ui.ord || {}; var o = ui.ord[i] = ui.ord[i] || { pool: shuffle(c.items.map(function (_, k) { return k; })), got: [] };
         h += '<h2 class="ql-h">' + esc(c.prompt) + '</h2><ol class="ql-got">' + o.got.map(function (k, n) { var ok = res[i] != null ? k === n : null; return '<li class="' + (ok === true ? 'is-right' : ok === false ? 'is-wrong' : '') + '"><button type="button" data-unpick="' + n + '"' + (res[i] != null ? ' disabled' : '') + '>' + OR.inline(c.items[k]) + '</button></li>'; }).join('') + '</ol>' +

@@ -207,7 +207,7 @@
         var cls = picked == null ? '' : (n === q.answer ? ' is-right' : ' is-wrong') + (n === picked ? ' is-picked' : '');
         return '<button class="daily-choice' + cls + '" type="button" data-daily-choice="' + n + '"' + (picked != null ? ' disabled' : '') + '>' + OR.md(c) + '</button>';
       }).join('') + '</div>' +
-      (picked != null ? '<div class="daily-feedback" role="status"><strong>' + (picked === q.answer ? 'Correct.' : 'Not quite.') + '</strong><p>' + OR.md(q.explain || q.choices[q.answer]) + '</p>' + (picked === q.answer ? '' : OR.askWhyButton(q.q, q.choices[q.answer])) + '<button class="btn btn-primary" type="button" data-daily-next>' + (i === questions.length - 1 ? 'See my score' : 'Next prompt') + '</button></div>' : '') +
+      (picked != null ? '<div class="daily-feedback" role="status"><strong>' + (picked === q.answer ? 'Correct.' : 'Not quite.') + '</strong><p>' + OR.md(q.explain || q.choices[q.answer]) + '</p>' + (picked === q.answer ? '' : OR.askWhyButton(q.q, q.choices[q.answer], q.explain, q.choices[picked])) + '<button class="btn btn-primary" type="button" data-daily-next>' + (i === questions.length - 1 ? 'See my score' : 'Next prompt') + '</button></div>' : '') +
       '</article></div>';
     var root = main.firstChild;
     root.addEventListener('click', function (e) {

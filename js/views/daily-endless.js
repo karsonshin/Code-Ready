@@ -85,7 +85,6 @@
       (rows ? '<ul>' + rows + '</ul>' : '<p class="faint">Nothing stands out yet. A topic shows up once you have answered 3 of its questions and missed one.</p>') +
       (byType ? '<p class="faint">' + esc(byType) + '</p>' : '') + '</details>';
   }
-  function confidenceOn() { return totals().confidence !== false; }
   // Questions marked "I don't know" or answered wrong (drafts.dailyEndless.unknown, snapshots keyed by question id) come back about one time in four.
   function unknown() { var u = totals().unknown; return u && typeof u === 'object' ? u : {}; }
   function nextQ() {
@@ -97,7 +96,7 @@
   function matches(q) { return run.topic ? q.owner === run.topic : run.type === 'all' || q.t === run.type; }
   // Draw a question and fix its on-screen choice order (authors mostly list the right answer first).
   function draw() {
-    run.q = nextQ(); run.state = null; run.pending = null;
+    run.q = nextQ(); run.state = null;
     run.order = run.q && run.q.choices ? shuffle(run.q.choices.map(function (c, n) { return n; })) : null;
   }
   function check(q, val) {
@@ -105,26 +104,25 @@
     return +val === q.answer;
   }
   function body(q, st) {
-    var held = !st && run.pending != null, lock = st || held, val = st ? st.val : run.pending;
+    var val = st ? st.val : '';
     var h = '<article class="daily-question"><p class="eyebrow">' + esc(LABEL[q.t]) + (q.owner ? ' · ' + esc(q.owner) : '') + '</p><h1 class="display">' + OR.md(q.q) + '</h1>';
     if (q.code) h += q.t === 'fill' || q.t === 'output' ? '<pre class="md-code"><code>' + esc(q.code) + '</code></pre>' : OR.codeBlock(q.code, { lang: q.lang || 'py' });
     if (q.accept) {
-      h += '<form class="daily-type" data-type-form><label class="sr-only" for="de-ans">Your answer</label><input class="input mono" id="de-ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer"' + (lock ? ' value="' + esc(val) + '" disabled' : '') + '>' +
-        (lock ? '' : '<button class="btn btn-primary" type="submit">Check</button><button class="btn btn-ghost" type="button" data-skip>I don’t know</button>') + '</form>';
+      h += '<form class="daily-type" data-type-form><label class="sr-only" for="de-ans">Your answer</label><input class="input mono" id="de-ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer"' + (st ? ' value="' + esc(val) + '" disabled' : '') + '>' +
+        (st ? '' : '<button class="btn btn-primary" type="submit">Check</button><button class="btn btn-ghost" type="button" data-skip>I don’t know</button>') + '</form>';
     } else {
       h += '<div class="daily-choices">' + run.order.map(function (n) {
-        var c = q.choices[n], mine = lock && val !== '' && n === +val;
+        var c = q.choices[n], mine = st && val !== '' && n === +val;
         var cls = (st ? (n === q.answer ? ' is-right' : ' is-wrong') : '') + (mine ? ' is-picked' : '');
-        return '<button class="daily-choice' + cls + '" type="button" data-choice="' + n + '"' + (lock ? ' disabled' : '') + '>' + (q.t === 'syntax' || q.t === 'output' ? '<code>' + esc(c) + '</code>' : OR.md(c)) + '</button>';
-      }).join('') + '</div>' + (lock ? '' : '<p class="de-skip"><button class="btn btn-ghost" type="button" data-skip>I don’t know</button></p>');
+        return '<button class="daily-choice' + cls + '" type="button" data-choice="' + n + '"' + (st ? ' disabled' : '') + '>' + (q.t === 'syntax' || q.t === 'output' ? '<code>' + esc(c) + '</code>' : OR.md(c)) + '</button>';
+      }).join('') + '</div>' + (st ? '' : '<p class="de-skip"><button class="btn btn-ghost" type="button" data-skip>I don’t know</button></p>');
     }
-    if (held) h += '<div class="daily-feedback de-conf" role="group" aria-label="How sure are you?"><strong>How sure are you?</strong><div class="btn-row"><button class="btn btn-primary" type="button" data-conf="sure">I’m sure</button><button class="btn" type="button" data-conf="guess">Just guessing</button></div></div>';
     if (st) {
-      var note = st.ok ? (st.guess ? 'Lucky guess. It goes to your review bank so you can lock it in.' : st.cleared ? 'Out of your review bank. Nice.' : '')
-        : (st.sure ? 'You felt sure about this one, so give the explanation a second read. ' : '') + 'Saved to your review bank. It comes back here' + (q.choices ? ', and in the Daily check-in,' : '') + ' until you get it right.';
+      var note = st.ok ? (st.cleared ? 'Out of your review bank. Nice.' : '')
+        : 'Saved to your review bank. It comes back here' + (q.choices ? ', and in the Daily check-in,' : '') + ' until you get it right.';
       h += '<div class="daily-feedback" role="status"><strong>' + (st.ok ? (st.overridden ? 'Marked as right.' : 'Correct.') : st.skipped ? 'No problem, here is the answer.' : 'Not quite.') + '</strong>' + (q.accept && (!st.ok || st.overridden) ? '<p>Accepted: <code>' + esc(q.accept[0]) + '</code></p>' : '') + '<p>' + OR.md(q.explain || (q.choices ? q.choices[q.answer] : '')) + '</p>' + (note ? '<p class="faint">' + note + '</p>' : '') +
         '<div class="btn-row">' + (q.accept && !st.ok && !st.skipped ? '<button class="btn" type="button" data-override>' + OR.icon('check', 'icon-sm') + 'I was right</button>' : '') +
-        (st.ok ? '' : OR.askWhyButton(q.q, q.accept ? q.accept[0] : q.choices[q.answer])) + '</div><button class="btn btn-primary de-next" type="button" data-next>Next question</button></div>';
+        (st.ok ? '' : OR.askWhyButton(q.q, q.accept ? q.accept[0] : q.choices[q.answer], q.explain, st.skipped ? '' : q.accept ? st.val : q.choices[+st.val])) + '</div><button class="btn btn-primary de-next" type="button" data-next>Next question</button></div>';
     }
     return h + '</article>';
   }
@@ -134,56 +132,47 @@
       '<div class="de-stats" role="status" aria-live="polite"><div><b class="num">' + session.n + '</b><span>this session</span></div><div><b class="num">' + session.ok + '</b><span>correct</span></div><div><b class="num">' + pct + '%</b><span>score</span></div><div><b class="num">' + session.streak + '</b><span>streak (best ' + session.best + ')</span></div>' +
       '<div class="de-all"><b class="num">' + (d.answered || 0) + '</b><span>all time · ' + all + '% right</span></div></div>' +
       '<div class="seg de-types" role="group" aria-label="Question type">' + TYPES.map(function (t) { return '<button type="button" data-type="' + t[0] + '" aria-pressed="' + (!run.topic && run.type === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
-      '<p class="de-opts"><button class="btn btn-ghost btn-sm" type="button" data-confidence aria-pressed="' + confidenceOn() + '">Confidence check: ' + (confidenceOn() ? 'on' : 'off') + '</button>' +
-      (run.topic ? '<button class="chip" type="button" data-type="all">Drilling ' + esc(run.topic) + ' ' + OR.icon('x', 'icon-sm') + '<span class="sr-only">Stop</span></button>' : '') + '</p>' +
+      (run.topic ? '<p class="de-opts"><button class="chip" type="button" data-type="all">Drilling ' + esc(run.topic) + ' ' + OR.icon('x', 'icon-sm') + '<span class="sr-only">Stop</span></button></p>' : '') +
       body(q, st) + weakHTML() + '<p class="faint de-foot"><button class="btn btn-ghost btn-sm" type="button" data-reset-session>Reset session</button> <button class="btn btn-ghost btn-sm" type="button" data-reset-all>Reset all-time totals</button></p></div>';
-    var inp = OR.$('#de-ans', main); if (inp && !st && run.pending == null) inp.focus({ preventScroll: true });
-    var nx = OR.$('[data-next], [data-conf]', main); if (nx) nx.focus({ preventScroll: true });
+    var inp = OR.$('#de-ans', main); if (inp && !st) inp.focus({ preventScroll: true });
+    var nx = OR.$('[data-next]', main); if (nx) nx.focus({ preventScroll: true });
     var w = OR.$('.de-weak', main); w.addEventListener('toggle', function () { run.weakOpen = w.open; });
   }
-  function answer(main, q, val, skipped, conf) {
-    var ok = !skipped && check(q, val), guess = conf === 'guess', prev = session.streak;
+  function answer(main, q, val, skipped) {
+    var ok = !skipped && check(q, val), prev = session.streak;
     session.n++; if (ok) { session.ok++; session.streak++; if (session.streak > session.best) session.best = session.streak; } else session.streak = 0;
     record(q.t, q.owner, ok); OR.store.logActivity && OR.store.logActivity('quiz', 1);
-    var keep = !ok || guess, cleared = !keep && !!unknown()[q.id];
-    if (keep || cleared) bankSet(q, keep);
-    run.pending = null;
-    run.state = { val: skipped ? '' : val, ok: ok, skipped: !!skipped, cleared: cleared, guess: ok && guess, sure: !ok && conf === 'sure', prev: prev };
+    var cleared = ok && !!unknown()[q.id];
+    if (!ok || cleared) bankSet(q, !ok);
+    run.state = { val: skipped ? '' : val, ok: ok, skipped: !!skipped, cleared: cleared, prev: prev };
     paint(main, run.q, run.state);
     if (ok) celebrate(session.streak);
   }
   function override(main) {
-    var st = run.state; st.ok = true; st.overridden = true; st.sure = false;
+    var st = run.state; st.ok = true; st.overridden = true;
     session.ok++; session.streak = st.prev + 1; if (session.streak > session.best) session.best = session.streak;
     recount(run.q.t, run.q.owner); bankSet(run.q, false);
     paint(main, run.q, st); celebrate(session.streak);
   }
-  // With the confidence check on, the pick is held until you say how sure you are.
-  function submit(main, val) {
-    if (!confidenceOn()) return answer(main, run.q, val);
-    run.pending = val; paint(main, run.q, null);
-  }
   function render(main) {
-    run = { type: 'all', topic: '', queue: [], q: null, state: null, pending: null };
+    run = { type: 'all', topic: '', queue: [], q: null, state: null };
     if (!build().length) { main.innerHTML = '<div class="page empty"><h1 class="empty-title display">No questions loaded</h1></div>'; return; }
     draw(); paint(main, run.q, null);
     main.addEventListener('click', onClick); main.addEventListener('submit', onSubmit);
     function next() { draw(); paint(main, run.q, null); }
     function restart(type, topic) { run.type = type; run.topic = topic; run.queue = []; next(); }
     function onClick(e) {
-      var t = e.target.closest('[data-type],[data-drill],[data-choice],[data-conf],[data-confidence],[data-override],[data-next],[data-skip],[data-reset-session],[data-reset-all]'); if (!t || !main.contains(t)) return;
+      var t = e.target.closest('[data-type],[data-drill],[data-choice],[data-override],[data-next],[data-skip],[data-reset-session],[data-reset-all]'); if (!t || !main.contains(t)) return;
       if (t.dataset.type) restart(t.dataset.type, '');
       else if (t.dataset.drill != null) { restart('all', t.dataset.drill); window.scrollTo(0, 0); }
-      else if (t.dataset.choice != null && !run.state && run.pending == null) submit(main, t.dataset.choice);
-      else if (t.dataset.conf && run.pending != null) answer(main, run.q, run.pending, false, t.dataset.conf);
-      else if (t.hasAttribute('data-confidence')) { var on = !confidenceOn(); OR.store.update(function (s) { (s.drafts.dailyEndless = s.drafts.dailyEndless || {}).confidence = on; }); if (!on && run.pending != null) answer(main, run.q, run.pending); else paint(main, run.q, run.state); }
+      else if (t.dataset.choice != null && !run.state) answer(main, run.q, t.dataset.choice);
       else if (t.hasAttribute('data-override') && run.state && !run.state.ok) override(main);
       else if (t.hasAttribute('data-skip') && !run.state) answer(main, run.q, '', true);
       else if (t.hasAttribute('data-next')) next();
       else if (t.hasAttribute('data-reset-session')) { session = { n: 0, ok: 0, streak: 0, best: 0 }; paint(main, run.q, run.state); }
-      else if (t.hasAttribute('data-reset-all')) OR.confirm({ title: 'Reset all-time totals?', body: 'Your answered and correct counts and weak spots for unlimited practice go back to zero. The review bank stays.', ok: 'Reset', danger: true }).then(function (ok) { if (ok) { OR.store.update(function (s) { var d = s.drafts.dailyEndless || {}; s.drafts.dailyEndless = { unknown: d.unknown || {}, confidence: d.confidence }; }); paint(main, run.q, run.state); } });
+      else if (t.hasAttribute('data-reset-all')) OR.confirm({ title: 'Reset all-time totals?', body: 'Your answered and correct counts and weak spots for unlimited practice go back to zero. The review bank stays.', ok: 'Reset', danger: true }).then(function (ok) { if (ok) { OR.store.update(function (s) { var d = s.drafts.dailyEndless || {}; s.drafts.dailyEndless = { unknown: d.unknown || {} }; }); paint(main, run.q, run.state); } });
     }
-    function onSubmit(e) { if (!e.target.matches('[data-type-form]')) return; e.preventDefault(); var v = OR.$('#de-ans', main).value; if (run.state || run.pending != null || !v.trim()) return; submit(main, v); }
+    function onSubmit(e) { if (!e.target.matches('[data-type-form]')) return; e.preventDefault(); var v = OR.$('#de-ans', main).value; if (run.state || !v.trim()) return; answer(main, run.q, v); }
     function onKey(e) { if (e.key === 'Enter' && run.state && !/^(BUTTON|INPUT|TEXTAREA|SUMMARY|A)$/.test(e.target.tagName)) next(); }
     document.addEventListener('keydown', onKey);
     return function () { main.removeEventListener('click', onClick); main.removeEventListener('submit', onSubmit); document.removeEventListener('keydown', onKey); };
