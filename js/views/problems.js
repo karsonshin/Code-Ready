@@ -24,6 +24,17 @@
         if (!x.topic) x.topic = t.id;
       });
     });
+    // data/bank fills whatever the topic files lack; tests and starter stay a matching pair.
+    var b = (OR.bank || {})[lc];
+    if (b) {
+      var s = x.solution || {}, pair = x.tests ? [b.starter, x.starter] : [x.starter, b.starter];
+      x.starter = Object.assign({}, pair[0], pair[1]);
+      if (!x.tests && b.tests) x.tests = b.tests;
+      if (!x.hints) x.hints = b.hints;
+      x.solution = { explain: s.explain || b.solution.explain, code: Object.assign({}, b.solution.code, s.code), time: s.time || b.solution.time, space: s.space || b.solution.space };
+    }
+    var c = (OR.complexity || {})[lc];
+    if (c && x.solution && !x.solution.time) x.solution = Object.assign({}, x.solution, { time: c[0], space: c[1] });
     return x;
   };
 
@@ -97,7 +108,7 @@
           '<label><span class="sr-only">Sort by</span><select class="select" name="sort">' + options(SORTS.map(function (s) { return [s[0], 'Sort: ' + s[1]]; }), f.sort) + '</select></label>' +
           seg('diff', DIFFS, f.diff, 'Difficulty') + seg('list', LISTS, f.list, 'List') + (phone ? '</div></details>' : '</div>') +
         '</form>' +
-        '<div class="pb-count row-between"><p aria-live="polite" id="pb-count"></p><button class="btn btn-sm btn-ghost" type="button" id="pb-clear">Clear filters</button></div>' +
+        '<div class="pb-count row-between"><p aria-live="polite" id="pb-count"></p><button class="btn btn-sm btn-primary" type="button" data-surprise>Surprise me</button><button class="btn btn-sm btn-ghost" type="button" id="pb-clear">Clear filters</button></div>' +
         '<div class="table-wrap"><table class="table pb-table"><thead><tr><th>#</th><th>Problem</th><th>Difficulty</th><th class="pb-topic">Topic</th><th class="pb-pattern">Pattern</th><th>Status</th></tr></thead><tbody id="pb-rows"></tbody></table></div>' +
         '<p class="empty" id="pb-empty" hidden>No problems match these filters. <button class="btn btn-sm" type="button" data-clear>Clear filters</button></p></div>';
 

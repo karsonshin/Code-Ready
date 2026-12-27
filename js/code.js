@@ -246,7 +246,7 @@
       '<button class="btn btn-sm" type="button" data-c="pg" hidden>Open in Playground</button>' +
       '<button class="btn btn-sm btn-ghost" type="button" data-c="reset">' + OR.icon('reset', 'icon-sm') + (o.starter ? 'Reset to starter' : 'Clear') + '</button>' +
       '<button class="btn btn-sm btn-primary" type="button" data-c="run">' + OR.icon('play', 'icon-sm') + (o.tests ? 'Run tests' : 'Run') + '</button></div>' +
-      '<textarea rows="14"></textarea><div class="cpanel-out" aria-live="polite"></div></div>';
+      (OR.keyRowHTML ? OR.keyRowHTML() : '') + '<textarea rows="14"></textarea><div class="cpanel-out" aria-live="polite"></div><div class="cpanel-hist"></div></div>';
     var ta = OR.$('textarea', host), out = OR.$('.cpanel-out', host), runBtn = OR.$('[data-c="run"]', host), busy = false;
     var save = OR.debounce(function () { OR.store.update(function (s) { s.drafts[o.key] = Object.assign({}, draft, { at: Date.now() }); }); }, 500);
     var ed = OR.editor(ta, { onRun: run, onChange: function (v) { draft[lang] = v; draft.lang = lang; save(); } }), ide = null;
@@ -265,7 +265,23 @@
         busy = false; delete runBtn.dataset.busy;
         r.lang = lang;
         out.innerHTML = OR.resultsHTML(r, o.tests);
+        if (hist && !r.unavailable) { OR.solutionHistory.add(o.key, r.lang, text(), r); hist.refresh(); }
         if (o.onResult) o.onResult(r);
+      });
+    }
+    var hist = OR.solutionHistory && /^problem:/.test(o.key) ? OR.solutionHistory.mount(OR.$('.cpanel-hist', host), o.key, function (x) {
+      setLang(x.lang); draft[x.lang] = x.code; draft.lang = x.lang; setLang(x.lang); save(); OR.toast('Loaded that version into the editor.', { tone: 'ok' });
+    }) : null;
+    var row = OR.$('.keyrow', host);
+    if (row) {
+      row.addEventListener('pointerdown', function (e) { e.preventDefault(); });   // keep the phone keyboard open
+      row.addEventListener('click', function (e) {
+        var k = e.target.closest('[data-key],[data-move]'); if (!k) return;
+        if (ide) { k.dataset.key != null ? ide.insert(k.dataset.key) : ide.move(+k.dataset.move); ide.focus(); return; }
+        var t = ta.selectionStart, end = ta.selectionEnd, pair = /^(\(\)|\[\]|\{\}|"")$/.test(k.dataset.key);
+        if (k.dataset.key != null) { ta.setRangeText(k.dataset.key, t, end, 'end'); if (pair) ta.selectionStart = ta.selectionEnd = t + 1; ta.dispatchEvent(new Event('input', { bubbles: true })); }
+        else ta.selectionStart = ta.selectionEnd = Math.max(0, t + +k.dataset.move);
+        ta.focus();
       });
     }
     host.addEventListener('change', function (e) { var t = e.target; if (t.matches && t.matches('[data-run-sel]')) { draft.lang = t.value; save(); setLang(t.value); } });

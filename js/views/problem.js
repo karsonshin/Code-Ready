@@ -57,16 +57,18 @@
             return '<button type="button" role="radio" data-status="' + s[0] + '">' + s[1] + '</button>';
           }).join('') + '</div>' +
           '<div class="pd-timer" role="group" aria-label="Problem timer"><span class="pd-clock num" role="timer" aria-live="off">00:00</span><button class="btn btn-sm" type="button" data-t="toggle"></button></div></div>' +
-        '<div class="pd-grid"><div class="pd-main">' +
-          '<section class="pd-sec" aria-labelledby="pd-q"><h2 id="pd-q" class="section-title">The question</h2>' + questionHTML(st, lc) + '</section>' +
-          '<section class="pd-sec" aria-labelledby="pd-notes"><h2 id="pd-notes" class="section-title">Notes</h2>' +
+        '<div class="seg pd-tabs" role="group" aria-label="Problem sections">' + [['q', 'Question'], ['code', 'Code'], ['notes', 'Notes'], ['hints', 'Hints']].map(function (t, i) { return '<button type="button" data-tab-go="' + t[0] + '" aria-pressed="' + !i + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+        '<div class="pd-grid" data-show="q"><div class="pd-main">' +
+          '<section class="pd-sec" data-pt="q" aria-labelledby="pd-q"><h2 id="pd-q" class="section-title">The question</h2>' + questionHTML(st, lc) + '</section>' +
+          '<section class="pd-sec" data-pt="notes" aria-labelledby="pd-notes"><h2 id="pd-notes" class="section-title">Notes</h2>' +
             '<p class="field-hint">The trick, the bug that cost you time, what to say next time. Draw on the whiteboard tab. Saved as you type.</p><div id="pd-wb"></div></section>' +
-          '<section class="pd-sec pd-editor" aria-labelledby="pd-ed"><h2 id="pd-ed" class="section-title">Solve it here</h2>' +
+          '<section class="pd-sec pd-editor" data-pt="code" aria-labelledby="pd-ed"><h2 id="pd-ed" class="section-title">Solve it here</h2>' +
           '<p class="muted">' + (x.tests ? 'Write your solution, then run it against ' + OR.plural(x.tests.cases.length, 'test case') + '.' : 'No test cases for this problem yet, so Run executes your code and shows what it prints. LeetCode remains the judge.') + '</p>' +
           '<div id="pd-panel"></div></section>' +
-          '<section class="pd-sec" aria-labelledby="pd-hints"><h2 id="pd-hints" class="section-title">Hint ladder</h2><p class="muted">Try for 15 to 20 minutes before each rung. Each hint you open is logged, and a problem solved with help comes back for its first cold re-solve after 1 day instead of 3.</p><ol class="ladder" id="ladder"></ol></section>' +
-          '<section class="pd-sec" aria-labelledby="pd-sol"><h2 id="pd-sol" class="section-title">Solution</h2><div id="pd-solution"></div></section>' +
-        '</div><aside class="pd-side">' +
+          '<section class="pd-sec" data-pt="hints" aria-labelledby="pd-hints"><h2 id="pd-hints" class="section-title">Hint ladder</h2><p class="muted">Try for 15 to 20 minutes before each rung. Each hint you open is logged, and a problem solved with help comes back for its first cold re-solve after 1 day instead of 3.</p><ol class="ladder" id="ladder"></ol></section>' +
+          '<section class="pd-sec" data-pt="hints" aria-labelledby="pd-sol"><h2 id="pd-sol" class="section-title">Solution</h2><div id="pd-solution" data-lc="' + lc + '"></div></section>' +
+          '<section class="pd-sec" data-pt="notes" aria-labelledby="pd-teach"><h2 id="pd-teach" class="section-title">Teach it back</h2><div id="pd-teachback"></div></section>' +
+        '</div><aside class="pd-side" data-pt="q">' +
           '<section aria-labelledby="pd-rec"><h2 id="pd-rec" class="sub-title">Your record</h2><div id="pd-record"></div></section>' +
         '</aside></div>' +
         (same.length ? '<section class="pd-sec pd-similar" aria-labelledby="pd-same"><h2 id="pd-same" class="section-title">Similar topics</h2><ul class="plain-list">' + same.map(function (q) {
@@ -120,9 +122,9 @@
         if (!x.solution && st && st.a && !r.sawSolution) sol.innerHTML = '<p class="muted">Hidden until you ask. Opening it counts as a hint.</p><button class="btn" type="button" data-solution>' + OR.icon('lock', 'icon-sm') + 'Show the approach</button>';
         else if (!x.solution && st && st.a) sol.innerHTML = '<div class="prose">' + OR.md(st.a) + '</div>' + howHTML(x) + '<p class="faint">Approach only. Code for this problem is yours to write below.</p>';
         else if (!x.solution) sol.innerHTML = '<p class="muted">No written solution here yet. LeetCode’s Editorial and Solutions tabs have several; read one only after a real attempt.</p>';
-        else if (!r.sawSolution) sol.innerHTML = '<p class="muted">Hidden until you ask. Opening it counts as a hint.</p><button class="btn" type="button" data-solution>' + OR.icon('lock', 'icon-sm') + 'Show the solution</button>';
+        else if (!r.sawSolution) sol.innerHTML = (OR.complexityOf && OR.complexityOf(x.solution) ? OR.guessHTML(lc) : '') + '<p class="muted">Hidden until you ask. Opening it counts as a hint.</p><button class="btn" type="button" data-solution>' + OR.icon('lock', 'icon-sm') + 'Show the solution</button>';
         else sol.innerHTML = (x.solution.explain ? '<div class="prose">' + OR.md(x.solution.explain) + '</div>' : '') + OR.codeBlock(x.solution.code, { title: p.title }) +
-          howHTML(x);
+          (OR.complexityHTML ? OR.complexityHTML(x.solution, lc) : '') + howHTML(x);
       }
       main.firstChild.addEventListener('click', function (e) { // the page root, not #main, which outlives this view
         if (e.target.closest('[data-hint]')) {
@@ -147,16 +149,26 @@
       OR.codePanel(OR.$('#pd-panel'), { key: 'problem:' + lc, label: p.title, starter: x.starter, tests: x.tests, onResult: function (r) {
         if (!x.tests || !r.cases || !r.cases.length) return;
         var rec = OR.store.problem(lc);
-        if (r.cases.every(function (c) { return c.pass; }) && !OR.isSolved(rec.status)) {
+        if (r.cases.every(function (c) { return c.pass; }) && OR.dailyCodingFor && OR.dailyCodingFor(lc)) {
+          OR.store.setProblem(lc, { status: OR.isSolved(rec.status) ? rec.status : rec.hints || rec.sawSolution ? 'solved' : 'clean' });
+          paintStatus(); OR.toast('All tests pass. Daily problem counted.', { tone: 'ok' });
+        } else if (r.cases.every(function (c) { return c.pass; }) && !OR.isSolved(rec.status)) {
           OR.toast('All tests pass. Mark it solved once LeetCode accepts it too.', { tone: 'ok', action: { label: 'Mark solved', run: function () { OR.store.setProblem(lc, { status: rec.hints || rec.sawSolution ? 'solved' : 'clean' }); paintStatus(); } } });
         }
       } });
 
       paintStatus(); paintTimer(); paintLadder();
+      var stopTalking = OR.teachBack ? OR.teachBack(OR.$('#pd-teachback'), lc) : null;
+      OR.$('.pd-tabs', main).addEventListener('click', function (e) {
+        var b = e.target.closest('[data-tab-go]'); if (!b) return;
+        OR.$('.pd-grid', main).dataset.show = b.dataset.tabGo;
+        OR.$$('[data-tab-go]', main).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        window.dispatchEvent(new Event('resize'));   // editor and whiteboard re-measure once visible
+      });
       OR.setPlace({ title: lc + '. ' + p.title, section: 'Problem' });
       var onHide = function () { commit(); };
       addEventListener('pagehide', onHide);
-      return function () { commit(); removeEventListener('pagehide', onHide); };
+      return function () { if (stopTalking) stopTalking(); commit(); removeEventListener('pagehide', onHide); };
     }
   };
 })();

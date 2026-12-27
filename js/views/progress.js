@@ -94,18 +94,20 @@
       var st = OR.store.get();
       main.innerHTML = '<div class="page">' +
         '<div class="page-head"><div><h1 class="page-title display">Progress</h1><p class="page-lede">Your training log: every session, solve, card and lesson, and a link back to wherever you left off.</p></div>' +
-        '<button class="btn" data-act="log-time">' + OR.icon('plus', 'icon-sm') + 'Log time manually</button></div>' +
+        '<button class="btn" data-act="log-time">' + OR.icon('plus', 'icon-sm') + 'Log time manually</button><button class="btn" type="button" data-year>Year in review</button></div>' +
         '<div class="grid-2">' +
           '<section aria-labelledby="pg-hist"><h2 class="section-title" id="pg-hist">Where you’ve been</h2>' + historyHTML(st) + '</section>' +
           '<section aria-labelledby="pg-cal"><h2 class="section-title" id="pg-cal">Study calendar</h2>' + calendarHTML(st) + '</section>' +
         '</div>' +
         '<section class="section" aria-labelledby="pg-hours"><h2 class="section-title" id="pg-hours">Hours by week</h2><div id="pg-season"></div></section>' +
         '<section class="section" aria-labelledby="pg-prob"><h2 class="section-title" id="pg-prob">Problems</h2>' + problemsHTML(st) + '</section>' +
+        (OR.skillMapHTML ? '<section class="section" aria-labelledby="pg-map"><h2 class="section-title" id="pg-map">Skill map</h2>' + OR.skillMapHTML() + '</section>' : '') +
         '<section class="section" aria-labelledby="pg-topics"><h2 class="section-title" id="pg-topics">Topic mastery</h2><p class="muted section-note">Mastery blends practice solved (40%), best quiz score (30%) and flashcard recall (30%).</p>' + topicsHTML() + '</section>' +
         '<section class="section" aria-labelledby="pg-cards"><h2 class="section-title" id="pg-cards">Flashcards</h2>' + cardsHTML(st) + '</section>' +
         '</div>';
       var chart = OR.seasonChart(OR.$('#pg-season'), { compact: true, onPick: function (n) { OR.go('#/plan?week=' + n); } });
-      return function () { chart.destroy(); };
+      var offMap = OR.skillMapDraw ? OR.skillMapDraw() : function () {};
+      return function () { offMap(); chart.destroy(); };
     }
   };
 

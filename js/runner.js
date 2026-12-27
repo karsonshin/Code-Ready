@@ -243,6 +243,11 @@
     res.cases.forEach(function (c, i) {
       var tc = tests.cases[i];
       if (c.error) { c.pass = false; return; }
+      // An empty list or tree comes back as null; the examples write it as [].
+      if (tests.outType || tests.argTypes) {
+        if (c.got === null && Array.isArray(tc.out) && !tc.out.length) c.got = [];
+        else if (Array.isArray(c.got) && Array.isArray(tc.out)) c.got = c.got.map(function (g, k) { return g === null && Array.isArray(tc.out[k]) && !tc.out[k].length ? [] : g; });
+      }
       c.pass = tc.any ? tc.out.some(function (o) { return same(c.got, o, tests.compare); }) : same(c.got, tc.out, tests.compare);
     });
     return res;

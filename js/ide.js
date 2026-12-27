@@ -338,6 +338,11 @@
         cur = null; ed.setModel(models[lang]); cur = lang;
       },
       getValue: function () { return ed.getValue(); },
+      insert: function (text) {
+        var pair = /^(\(\)|\[\]|\{\}|"")$/.test(text);
+        ed.trigger('keyrow', 'type', { text: pair ? text[0] : text });   // typing the opener lets the editor add its own closer
+      },
+      move: function (d) { ed.trigger('keyrow', d < 0 ? 'cursorLeft' : 'cursorRight'); },
       reset: function (lang, value) { if (models[lang]) models[lang].setValue(value); },
       focus: function () { ed.focus(); },
       dispose: function () { if (typeof off === 'function') off(); ed.dispose(); Object.keys(models).forEach(function (k) { models[k].dispose(); }); }
