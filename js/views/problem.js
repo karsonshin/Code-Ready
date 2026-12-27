@@ -51,6 +51,7 @@
           (p.lists.indexOf('blind75') >= 0 ? '<span class="chip">Blind 75</span>' : '') + (p.lists.indexOf('nc150') >= 0 ? '<span class="chip">NeetCode 150</span>' : '') +
           (p.premium ? '<span class="chip">' + OR.icon('lock', 'icon-sm') + 'LeetCode Premium</span>' : '') + '</p></div>' +
           '<a class="btn btn-primary" href="' + OR.lcUrl(p) + '" target="_blank" rel="noopener noreferrer">Open on LeetCode' + OR.icon('external', 'icon-sm') + '</a></header>' +
+        (OR.dailyCodingBanner ? OR.dailyCodingBanner(lc) : '') +
         '<div class="pd-bar">' +
           '<div class="seg pd-status" role="radiogroup" aria-label="Status">' + OR.STATUS.map(function (s) {
             return '<button type="button" role="radio" data-status="' + s[0] + '">' + s[1] + '</button>';
