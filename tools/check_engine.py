@@ -94,7 +94,7 @@ def functional(pg):
     pg.click("[data-hint]"); pg.click("[data-hint]")
     ok(pg.locator(".rung[data-open]").count() == 2 and pg.evaluate("OR.store.problem(3).hints") == 2, "problem: hints open one at a time and are logged")
     pg.click("[data-solution]"); ok(pg.locator("#pd-solution .code").count() == 1, "problem: solution shows on request")
-    pg.fill("#pd-note-text", "remember the left pointer"); pg.wait_for_timeout(700)
+    pg.click("#pd-wb [data-tab=notes]"); pg.fill("#pd-wb .wb-notes", "remember the left pointer"); pg.wait_for_timeout(700)
     ok(pg.evaluate("OR.store.problem(3).notes") == "remember the left pointer", "problem: notes autosave")
     pg.click('[data-t="toggle"]'); pg.wait_for_timeout(1200); pg.click('[data-t="toggle"]')
     ok(pg.evaluate("OR.store.problem(3).minutes") > 0, "problem: timer logs time")
@@ -447,7 +447,7 @@ def detective(pg):
     pg.keyboard.press("n"); pg.wait_for_timeout(150)
     ok(pg.locator(".dt-verdict").count() == 0 and pg.inner_text(".dt-statement") != first, "detective: N moves to a new case")
 
-SHOTS = [("problems", "#/problems", "#pb-rows tr"), ("problem", "#/problem/3", ".ladder"), ("topic", "#/topic/sliding-window", ".tp-body"),
+SHOTS = [("problems", "#/problems", "#pb-rows tr"), ("problem", "#/problem/3", ".pd-tabs ~ .pd-grid"), ("topic", "#/topic/sliding-window", ".tp-body"),
          ("topic-empty", "#/topic/two-pointers", ".tp"), ("cards", "#/flashcards/sliding-window", "#fc-stage > *"), ("review", "#/review", ".page"),
          ("playground", "#/playground", ".pgx"), ("tech", "#/tech", "#tn-feed"), ("concept-map", "#/concept-map", "[data-map-svg]"),
          ("system-design", "#/system-design", "[data-flow-svg]"), ("brainrot", "#/brainrot", ".br-card"),
@@ -477,7 +477,7 @@ with sync_playwright() as p:
                     ok(pg.evaluate("() => document.querySelector('.br-card').offsetHeight >= document.querySelector('[data-br-feed]').clientHeight - 2"), f"{theme}/mobile/brainrot: card at least fills the feed")
                     ok(pg.evaluate("() => { const c=document.querySelector('.br-card-content'); return getComputedStyle(c).overflowY === 'visible'; }"), f"{theme}/mobile/brainrot: post text has no scroll box of its own")
                     ok(pg.evaluate("() => { const f=document.querySelector('[data-br-feed]'), h=document.querySelector('.br-head'), a=document.querySelector('.br-actions'); return f.getBoundingClientRect().right <= innerWidth + 1 && h.getBoundingClientRect().right <= innerWidth + 1 && a.getBoundingClientRect().right <= f.getBoundingClientRect().right + 1; }"), f"{theme}/mobile/brainrot: header and card actions fit viewport")
-                pg.screenshot(path=os.path.join(OUT, theme, f"{label}-{name}.png"), full_page=True)
+                pg.screenshot(path=os.path.join(OUT, theme, f"{label}-{name}.png"), full_page=False)
             ctx.close()
     for theme in ("light", "dark"):
         for label, vp, mobile in [("desktop", {"width": 1440, "height": 900}, False), ("mobile", {"width": 390, "height": 844}, True)]:
@@ -488,11 +488,11 @@ with sync_playwright() as p:
             onboard(pg)
             lesson(pg)
             if mobile: no_overflow(pg, f"{theme}/lesson")
-            pg.screenshot(path=os.path.join(OUT, theme, f"{label}-lesson.png"), full_page=True)
+            pg.screenshot(path=os.path.join(OUT, theme, f"{label}-lesson.png"), full_page=False)
             pg.locator("#tp-visual").screenshot(path=os.path.join(OUT, theme, f"{label}-lesson-viz.png"))
             detective(pg); pg.keyboard.press("2"); pg.wait_for_selector(".dt-verdict")
             if mobile: no_overflow(pg, f"{theme}/detective")
-            pg.screenshot(path=os.path.join(OUT, theme, f"{label}-detective.png"), full_page=True)
+            pg.screenshot(path=os.path.join(OUT, theme, f"{label}-detective.png"), full_page=False)
             ctx.close()
     b.close()
 
