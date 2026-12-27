@@ -129,7 +129,7 @@
         else if (!x.solution) sol.innerHTML = '<p class="muted">No written solution here yet. LeetCode’s Editorial and Solutions tabs have several; read one only after a real attempt.</p>';
         else if (!r.sawSolution) sol.innerHTML = (OR.complexityOf && OR.complexityOf(x.solution) ? OR.guessHTML(lc) : '') + '<p class="muted">Hidden until you ask. Opening it counts as a hint.</p><button class="btn" type="button" data-solution>' + OR.icon('lock', 'icon-sm') + 'Show the solution</button>';
         else sol.innerHTML = (x.solution.explain ? '<div class="prose">' + OR.md(x.solution.explain) + '</div>' : '') + OR.codeBlock(x.solution.code, { title: p.title }) +
-          (OR.complexityHTML ? OR.complexityHTML(x.solution, lc) : '') + howHTML(x);
+          (OR.complexityHTML ? OR.complexityHTML(x.solution, lc) : '') + (OR.bruteHTML ? OR.bruteHTML(lc, x.solution) : '') + howHTML(x);
       }
       main.firstChild.addEventListener('click', function (e) { // the page root, not #main, which outlives this view
         if (e.target.closest('[data-hint]')) {

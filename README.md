@@ -25,6 +25,7 @@ Double-click `index.html` to open it. It works offline from `file://`, with no s
 - **Daily coding problem** (on the Daily Signal page): one problem a day picked from the whole bank (Premium ones skipped), with a streak and a month calendar. Past days can be done late; they fill the calendar but not the streak.
 - **Daily extras**: streak freezes (earn one every 7 on-time days, keep up to 3), a weekly Hard challenge, monthly badges and a calendar reminder (`.ics`). Passing every test on the day’s problem marks it done.
 - **Problem page**: Question/Code/Notes/Hints tabs and a code key row on phones, run history with side-by-side compare, a complexity guess before the solution, and “Teach it back” (explain aloud or typed, against a checklist).
+- **Study aids**: a 30-second / 2-minute / full switch on topic lessons and CS Master; on CS Master a concept map, a check question and a plain-words version for each hard part; brute force beside the optimal solution on 154 worked problems.
 - **Surprise me** (Problems page) picks by topic, difficulty and time. Progress has a **skill map** and a shareable **year in review** card.
 - **Daily Signal** is an offline five-question check-in drawn only from questions and flashcards you have already encountered. An in-progress round survives refresh, and a shareable result code lets two people compare the same day's score without an account or leaderboard server.
 - **Reading view** works offline and saves text-size, line-spacing, and distraction-free preferences on this device.

@@ -234,3 +234,32 @@ a.dc-day:hover { border-color: var(--accent); }
   .sh-cmp { grid-template-columns: minmax(0, 1fr); }
   .sm-node { min-width: 0; flex: 1 1 7rem; min-height: 44px; }
 }
+
+/* Depth switch */
+.depth { margin-block: var(--s-3); }
+.depth button { min-height: 40px; }
+.m-short { display: none; max-width: 70ch; font-size: var(--text-lg); }
+.master[data-depth="short"] .m-short { display: block; }
+.master[data-depth="short"] :is(.m-body-text, .m-hards, .m-deeper) { display: none; }
+.tp[data-depth="short"] :is(.tp-layout, .tp-reader) { display: none; }
+.tp[data-depth="mid"] .tp-sec:not([data-sec="cues"], [data-sec="intuition"], [data-sec="template"], [data-sec="complexity"], [data-sec="next"]) { display: none; }
+
+/* CS Master: concept map, plain words, check question */
+.m-map { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; margin-bottom: var(--s-3); font-size: var(--text-sm); }
+.m-map > div { display: flex; flex-wrap: wrap; gap: var(--s-1); align-items: center; min-width: 0; }
+.m-map button { cursor: pointer; min-height: 32px; }
+@media (max-width: 700px) { .m-map { flex-direction: column; align-items: flex-start; } .m-map > b { transform: rotate(90deg); margin-left: var(--s-3); } .m-map button { min-height: 40px; } }
+.m-hard-in { padding: var(--s-3); min-width: 0; }
+.m-plain { font-size: var(--text-lg); }
+.m-check { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px dashed var(--line); }
+.m-check p { margin: 0 0 var(--s-2); }
+
+/* Brute force beside optimal */
+.bx { margin-top: var(--s-3); max-width: 100%; }
+.pd-main, .pd-sec, #pd-solution, .bx .sh-cmp { min-width: 0; }
+.bx .sh-cmp pre { max-width: 100%; }
+.bx > .sh-cmp, .bx > .faint { padding-inline: var(--s-3); }
+.bx .sh-cmp figure { min-width: 0; margin: 0; }
+.bx .sh-cmp pre { overflow-x: auto; }
+.bx-line { display: block; white-space: pre; }
+.bx-new { background: var(--accent-wash); box-shadow: inset 3px 0 0 var(--accent); }

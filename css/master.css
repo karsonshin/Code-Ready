@@ -26,7 +26,6 @@
 .m-hard { border: 1px solid var(--line); border-radius: var(--r-2); background: var(--surface); margin-bottom: var(--s-2); min-width: 0; }
 .m-hard summary { cursor: pointer; padding: var(--s-3); min-height: 44px; font-weight: 650; }
 .m-hard[open] summary { border-bottom: 1px solid var(--line); }
-.m-hard > .m-prose { padding: var(--s-3); }
 @media print { .m-toc, .page-head .btn, #m-roles { display: none; } .m-sec { break-inside: avoid-page; } }
 
 /* Phones: the column must not grow past the screen (wide tables scroll inside themselves), the contents bar scrolls sideways. */
