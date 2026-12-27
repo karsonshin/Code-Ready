@@ -140,7 +140,9 @@
         '<h2 class="section-title">Review</h2>' + r.ids.map(function (qi, k) {
           var q = qs[qi], ok = r.picks[qi] === q.answer;
           return '<details class="tp-card ce-rev"' + (ok ? '' : ' open') + '><summary>' + OR.icon(ok ? 'check' : 'x', 'icon-sm') + ' ' + (k + 1) + '. ' + OR.inline(String(q.q).split('\n')[0].slice(0, 160)) + '</summary><div class="prose">' + OR.md(q.q) +
-            '<p><strong>Right answer:</strong> ' + OR.inline(q.choices[q.answer]) + '</p>' + (r.picks[qi] != null && !ok ? '<p><strong>You picked:</strong> ' + OR.inline(q.choices[r.picks[qi]]) + '</p>' : r.picks[qi] == null ? '<p class="faint">Not answered.</p>' : '') + OR.md(q.explain) + '</div></details>';
+            '<ul class="ce-marks">' + r.order[qi].map(function (ci) {
+              return '<li class="' + (ci === q.answer ? 'is-right' : 'is-wrong') + (r.picks[qi] === ci ? ' is-picked' : '') + '"><span class="sr-only">' + (ci === q.answer ? 'Right: ' : 'Wrong: ') + '</span>' + OR.inline(q.choices[ci]) + '</li>';
+            }).join('') + '</ul>' + (r.picks[qi] == null ? '<p class="faint">Not answered.</p>' : '') + OR.md(q.explain) + (ok ? '' : OR.askWhyButton(q.q, q.choices[q.answer])) + '</div></details>';
         }).join('') + '</section>';
       host.scrollIntoView({ block: 'start' });
     }

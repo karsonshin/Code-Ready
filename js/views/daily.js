@@ -70,12 +70,17 @@
     rows.forEach(function (q) { if (!unique[q.id]) { unique[q.id] = true; out.push(q); } });
     return out;
   }
+  // Authors mostly list the right answer first. Order by a day-seeded hash so friends still get the same round.
+  function mixChoices(q, day) {
+    var order = q.choices.map(function (c, n) { return n; }).sort(function (a, b) { return hash(day + q.id + ':' + a) - hash(day + q.id + ':' + b) || a - b; });
+    return Object.assign({}, q, { choices: order.map(function (n) { return q.choices[n]; }), answer: order.indexOf(q.answer) });
+  }
   function round(day) {
     var eligible = pool();
     if (eligible.length < ROUND_SIZE) throw new Error('Only ' + eligible.length + ' previously seen questions are ready. Study or review at least ' + ROUND_SIZE + ' questions first.');
     return eligible.sort(function (a, b) {
       return hash(day + ':' + a.id) - hash(day + ':' + b.id) || compareText(a.id, b.id);
-    }).slice(0, ROUND_SIZE);
+    }).slice(0, ROUND_SIZE).map(function (q) { return mixChoices(q, day); });
   }
   function formatTime(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function questionSignature(questions) {
@@ -199,10 +204,10 @@
       '<div class="daily-progress" role="progressbar" aria-label="Daily check-in progress" aria-valuemin="0" aria-valuemax="' + questions.length + '" aria-valuenow="' + (i + 1) + '"><span style="width:' + Math.round((i + 1) / questions.length * 100) + '%"></span></div>' +
       '<article class="daily-question"><p class="eyebrow">' + esc(q.owner) + '</p><h1 class="display">' + OR.md(q.q) + '</h1>' + (q.code ? OR.codeBlock(q.code, { lang: q.lang || 'py' }) : '') +
       '<div class="daily-choices">' + q.choices.map(function (c, n) {
-        var cls = picked == null ? '' : n === q.answer ? ' is-right' : n === picked ? ' is-wrong' : '';
+        var cls = picked == null ? '' : (n === q.answer ? ' is-right' : ' is-wrong') + (n === picked ? ' is-picked' : '');
         return '<button class="daily-choice' + cls + '" type="button" data-daily-choice="' + n + '"' + (picked != null ? ' disabled' : '') + '>' + OR.md(c) + '</button>';
       }).join('') + '</div>' +
-      (picked != null ? '<div class="daily-feedback" role="status"><strong>' + (picked === q.answer ? 'Correct.' : 'Not quite.') + '</strong><p>' + OR.md(q.explain || q.choices[q.answer]) + '</p><button class="btn btn-primary" type="button" data-daily-next>' + (i === questions.length - 1 ? 'See my score' : 'Next prompt') + '</button></div>' : '') +
+      (picked != null ? '<div class="daily-feedback" role="status"><strong>' + (picked === q.answer ? 'Correct.' : 'Not quite.') + '</strong><p>' + OR.md(q.explain || q.choices[q.answer]) + '</p>' + (picked === q.answer ? '' : OR.askWhyButton(q.q, q.choices[q.answer])) + '<button class="btn btn-primary" type="button" data-daily-next>' + (i === questions.length - 1 ? 'See my score' : 'Next prompt') + '</button></div>' : '') +
       '</article></div>';
     var root = main.firstChild;
     root.addEventListener('click', function (e) {
@@ -210,6 +215,7 @@
       if (choice && picked == null) {
         var answer = +choice.dataset.dailyChoice;
         save(function (d) { d.current.picks[i] = answer; });
+        if (answer === q.answer && q.id.indexOf('unk:') === 0) OR.store.update(function (s) { delete ((s.drafts.dailyEndless || {}).unknown || {})[q.id.slice(4)]; });
         if (!OR.store.flush()) OR.toast('Your answer could not be saved to browser storage. Your progress may be lost if you close this page.', { tone: 'error' });
         renderGame(main, day, questions);
       } else if (next) {

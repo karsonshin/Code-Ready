@@ -21,6 +21,7 @@ Double-click `index.html` to open it. It works offline from `file://`, with no s
 - **Concept map** is an interactive, zoomable graph connecting curriculum topics, CS tracks, certifications, resume skills, projects, and General Education; completed lessons are highlighted.
 - **Brainrot** is a separate, local-first discovery feed with 74 sourced posts, interactive post-specific diagrams, worked examples, curiosity challenges, varied formats, topic filters, saved ideas, quizzes, share links, narration where supported, and optional XP/streak goals. Its likes, follows, interests, learned posts, and reading position persist in the existing backup-friendly state. Quick Learn remains a separate structured study flow.
 - **Explain it back** saves a short learner-written explanation next to a model answer.
+- **Unlimited practice** saves wrong answers, "I don't know" and lucky guesses to a review bank, lets you mark a typo as right, lists weak spots by topic with a Drill button, and marks 5, 10 and 25 in a row. **Ask Tutor why** appears after a miss.
 - **Daily Signal** is an offline five-question check-in drawn only from questions and flashcards you have already encountered. An in-progress round survives refresh, and a shareable result code lets two people compare the same day's score without an account or leaderboard server.
 - **Reading view** works offline and saves text-size, line-spacing, and distraction-free preferences on this device.
 

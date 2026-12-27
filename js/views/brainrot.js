@@ -93,7 +93,7 @@
     var answer = (state().quizAnswers || {})[post.id], answered = answer !== undefined && answer !== null;
     return '<section class="br-quiz" aria-label="Quick knowledge check"><p class="br-quiz-label">' + (answered ? 'Your answer' : 'Pause and predict') + '</p><p class="br-quiz-question">' + OR.esc(post.quiz.question) + '</p><div class="br-quiz-options">' +
       post.quiz.choices.map(function (choice, i) {
-        var klass = answered ? (i === post.quiz.answer ? ' is-correct' : (i === answer ? ' is-incorrect' : '')) : '';
+        var klass = answered ? (i === post.quiz.answer ? ' is-correct' : ' is-incorrect') + (i === answer ? ' is-picked' : '') : '';
         return '<button type="button" class="br-quiz-option' + klass + '" data-br-action="quiz" data-post="' + escapeAttr(post.id) + '" data-choice="' + i + '"' + (answered ? ' disabled' : '') + '>' + OR.esc(choice) + '</button>';
       }).join('') + '</div>' + (answered ? '<p class="br-quiz-feedback" role="status">' + OR.esc(post.quiz.explain) + '</p>' : '') + '</section>';
   }
