@@ -18,7 +18,7 @@
 
 **Space** counts extra memory, including the recursion stack. **Amortized** cost averages over many operations (appending to a dynamic array is O(1) amortized).
 
-**Rule of thumb:** a computer does roughly 10⁸ simple operations per second, so n up to ~10⁵ allows O(n log n), up to ~10³ allows O(n²), and up to ~20 allows O(2ⁿ).
+**Rule of thumb:** a computer does roughly 10⁸ simple operations per second, so n up to about 10⁵ allows O(n log n), up to about 10³ allows O(n²), and up to about 20 allows O(2ⁿ).
 
 **Trade-off:** time versus space. A hash set spends O(n) memory to turn an O(n) search into O(1).
 

@@ -39,6 +39,8 @@ Brainrot cards live in `data/brainrot.js` as `OR.brainrotPosts`; each post pairs
 
 `data/index/*.js` hold `OR.glossary` rows `[id, term, category, definition, analogy, example, { aka, vs, see }]` and `OR.compare` rows `[id, title, [term ids], [[dimension, one value per term]], [pick-it-when per term], rule of thumb]`. `data/master/*.js` hold `OR.master` sections `{ id, order, title, roles, body, deeper }`. Validate with `node tools/check_index.js` and `node tools/check_master.js`; a compare row with the wrong number of cells, an unknown id or a dead link fails the check.
 
+CS Master sections live in `data/master/*.js`; the collapsible “hard parts, explained” blocks under each are in `hard-1.js` and `hard-2.js`.
+
 ### Problems: `data/problems.js` (generated)
 
 Don't edit `data/problems.js` by hand. To add practice problems for a topic, list them in `tools/extra-problems/<topic-id>.json` as `[[lc, "pattern note"], ...]` (or edit `NC150`/`EXTRA` in `tools/build-problems.py`), then run `python tools/build-problems.py`. A number already in the bank fails the build, so check `data/problems.js` first. Title, slug, difficulty and premium come from `tools/lc-index.json`, LeetCode's own list, so links can't drift. Practice sets and worked problems refer to problems by number and must use numbers that are in the bank.
