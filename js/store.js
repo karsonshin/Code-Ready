@@ -191,7 +191,17 @@
       return false;
     }
   }
-  function schedule() { if (!saveTimer) saveTimer = setTimeout(persist, 250); }
+  var leaving = false;   // once the page is closing, a delayed write would never happen
+  function schedule() { if (leaving) persist(); else if (!saveTimer) saveTimer = setTimeout(persist, 250); }
+  addEventListener('pagehide', function () { leaving = true; });
+  addEventListener('pageshow', function () { leaving = false; });
+  // Another tab saved: take its copy, so this tab's next write does not wipe it.
+  // ponytail: a change made here in the last 250 ms is written first and wins; merge per record if that ever matters.
+  addEventListener('storage', function (e) {
+    if (e.key !== KEY || !e.newValue || !mem || saveTimer) return;
+    try { mem = sanitize(JSON.parse(e.newValue)); } catch (err) { return; }
+    OR.emit('state'); OR.emit('external');
+  });
 
   var store = (OR.store = {
     KEY: KEY,
@@ -259,7 +269,7 @@
       schedule(); OR.emit('state');
       return ok;
     },
-    logActivity: function (field, n, date) { var d = store.day(date); d[field] = (d[field] || 0) + (n || 1); schedule(); },
+    logActivity: function (field, n, date) { var d = store.day(date); d[field] = (d[field] || 0) + (n || 1); schedule(); OR.emit('state'); },
     setLessonDone: function (key, done) {
       var r = mem.lessons[key] = mem.lessons[key] || {};
       if (done) { r.done = true; r.doneAt = Date.now(); }
@@ -277,17 +287,27 @@
       Object.keys(patch).forEach(function (k) { p[k] = patch[k]; });
       p.updated = Date.now();
       var nowSolved = p.status === 'solved' || p.status === 'clean';
-      if (nowSolved && !wasSolved) {
-        p.solvedAt = p.solvedAt || OR.today();
+      if (nowSolved && !wasSolved && !p.solvedAt) {
+        p.solvedAt = OR.today();
         // A clean solve (no hints, no solution) skips the 1-day step; anything that needed help starts there.
         var first = p.status === 'clean' && !p.hints && !p.sawSolution ? 1 : 0;
         if (!p.review) p.review = { stage: first, due: OR.addDays(OR.today(), REVIEW_STEPS[first]), log: [] };
         store.logActivity('solved', 1);
+      } else if (wasSolved && (p.status === 'todo' || p.status === 'attempted') && p.solvedAt) {
+        // Marked solved by mistake: take the solve back out of that day, so re-marking does not count twice.
+        var day = mem.activity[p.solvedAt]; if (day && day.solved > 0) day.solved -= 1;
+        delete p.solvedAt;
+        if (p.review && !(p.review.log || []).length) delete p.review;
       }
       if (p.status === 'review' && !p.review) p.review = { stage: 0, due: OR.today(), log: [] };
       mem.problems[num] = p;
       schedule(); OR.emit('state');
       return p;
+    },
+    // Every test run is kept on the problem: how many runs, and how the last one went.
+    recordRun: function (num, pass, total) {
+      var p = mem.problems[num], status = p && p.status !== 'todo' ? p.status : 'attempted';
+      return store.setProblem(num, { status: status, runs: ((p && p.runs) || 0) + 1, lastRun: { date: OR.today(), pass: pass, total: total } });
     },
     // Record a cold re-solve from the review queue. ok=false when hints or the solution were needed.
     reviewProblem: function (num, ok) {

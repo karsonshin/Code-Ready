@@ -24,7 +24,13 @@
   OR.icon = function (name, cls) { return '<svg class="icon ' + (cls || '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>'; };
   OR.$ = function (sel, root) { return (root || document).querySelector(sel); };
   OR.$$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
-  OR.debounce = function (fn, ms) { var t; return function () { var a = arguments, self = this; clearTimeout(t); t = setTimeout(function () { fn.apply(self, a); }, ms); }; };
+  var waiting = [];
+  OR.debounce = function (fn, ms) {
+    var t, a, self;
+    function run() { clearTimeout(t); waiting = waiting.filter(function (w) { return w !== run; }); fn.apply(self, a); }
+    return function () { a = arguments; self = this; clearTimeout(t); if (waiting.indexOf(run) < 0) waiting.push(run); t = setTimeout(run, ms); };
+  };
+  OR.flushPending = function () { waiting.slice().forEach(function (run) { try { run(); } catch (e) { console.error(e); } }); };
   OR.throttle = function (fn, ms) {
     var last = 0, t;
     return function () {
@@ -624,10 +630,10 @@
     OR.$('#more-sheet').addEventListener('click', function (e) { if (e.target.id === 'more-sheet') e.target.close(); });
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { OR.emit('theme'); });
     history.scrollRestoration = 'manual';
-    addEventListener('hashchange', render);
+    addEventListener('hashchange', function () { OR.flushPending(); render(); });
     addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('pagehide', function () { saveScroll(); OR.trackPlace(); OR.store.flush(); });
-    document.addEventListener('visibilitychange', function () { if (document.hidden) { saveScroll(); OR.store.flush(); } });
+    addEventListener('pagehide', function () { OR.flushPending(); saveScroll(); OR.trackPlace(); OR.store.flush(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { OR.flushPending(); saveScroll(); OR.store.flush(); } });
     OR.on('state', OR.debounce(function () { OR.updateCounts(); }, 200));
     // Today, Plan, Progress, the study calendar, Roadmap and Topics repaint by themselves when the data under them changes
     // (a session logged, a card graded, a backup imported, another device's progress arriving) and when the date rolls over.

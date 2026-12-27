@@ -266,6 +266,8 @@
         r.lang = lang;
         out.innerHTML = OR.resultsHTML(r, o.tests);
         if (hist && !r.unavailable) { OR.solutionHistory.add(o.key, r.lang, text(), r); hist.refresh(); }
+        var num = /^(?:problem|mock:code):(\d+)$/.exec(o.key);
+        if (num && !r.unavailable) { var cases = r.cases || []; OR.store.recordRun(+num[1], cases.filter(function (c) { return c.pass; }).length, cases.length); }
         if (o.onResult) o.onResult(r);
       });
     }

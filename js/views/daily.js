@@ -101,7 +101,6 @@
     main.innerHTML = '<div class="page daily"><header class="page-head"><div><p class="eyebrow">One small check-in, every day</p><h1 class="page-title display">Daily Signal</h1>' +
       '<p class="page-lede">A five-question daily check-in drawn only from questions you have already encountered. Follow the clue, choose the strongest answer, and see what you want to review.</p></div></header>' +
       (error ? '<p class="banner" role="alert">' + OR.icon('warning') + '<span>' + esc(error) + '</span></p>' : '') +
-      (OR.dailyCodingHTML ? OR.dailyCodingHTML() : '') +
       '<section class="daily-start"><p class="daily-date">' + esc(OR.fmtDate(day, { weekday: 'long', month: 'long', day: 'numeric' })) + '</p><p><strong>Today’s streak: ' + streak() + '</strong> · ' + available + ' previously seen questions available.</p>' +
       '<p class="muted">Questions count after you check a lesson quiz, reach a Quick Learn check, or flip a flashcard. New material never appears here before you have seen it.</p>' +
       '<p class="muted">No account or server is involved. Finish the round and share its result code to compare scores with a classmate.</p>' +
@@ -109,6 +108,7 @@
       (!canStart ? '<p class="muted">Review at least ' + ROUND_SIZE + ' questions in Quick Learn, a lesson quiz, or flashcards to unlock today’s round.</p>' : '') +
       (old ? '<p class="muted">Your best today: ' + old.score + '/5 in ' + formatTime(old.seconds) + '.</p>' : '') + '</section>' +
       '<section class="daily-more"><p><strong>Want more than five?</strong> Unlimited practice mixes multiple choice, syntax, code output, fill-in-the-code and typed answers, and keeps your totals.</p><a class="btn btn-lg" href="#/daily/practice">' + OR.icon('zap', 'icon-sm') + 'Practice unlimited questions</a></section>' +
+      (OR.dailyCodingHTML ? OR.dailyCodingHTML() : '') +
       '<section class="daily-how"><h2 class="section-title">How scoring works</h2><p>One point for each correct answer. Your score comes first; time breaks ties. A wrong answer is a cue for review, not a judgment about your ability.</p></section></div>';
     var root = main.firstChild;
     if (OR.dailyCodingBind) OR.dailyCodingBind(root);
@@ -165,7 +165,8 @@
   }
   function showResult(main, day, result) {
     main.innerHTML = '<div class="page daily"><div class="page-head"><div><p class="eyebrow">Daily Signal · ' + esc(OR.fmtDate(day, { month: 'short', day: 'numeric' })) + '</p><h1 class="page-title display">Check-in complete</h1></div><a class="btn" href="#/learn">Review a Quick Learn lesson</a></div>' +
-      resultHTML(day, result, false) + '<button class="btn btn-ghost" type="button" data-daily-again>Try again</button>' + (OR.dailyCodingHTML ? OR.dailyCodingHTML() : '') + '</div>';
+      resultHTML(day, result, false) + '<button class="btn btn-ghost" type="button" data-daily-again>Try again</button>' +
+      '<section class="daily-more"><p><strong>Want more than five?</strong> Unlimited practice keeps your totals.</p><a class="btn btn-lg" href="#/daily/practice">' + OR.icon('zap', 'icon-sm') + 'Practice unlimited questions</a></section>' + (OR.dailyCodingHTML ? OR.dailyCodingHTML() : '') + '</div>';
     var root = main.firstChild;
     if (OR.dailyCodingBind) OR.dailyCodingBind(root);
     root.addEventListener('click', function (e) {

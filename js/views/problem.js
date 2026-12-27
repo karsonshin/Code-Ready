@@ -29,6 +29,9 @@
     bits.push(['Time logged', r.minutes ? OR.fmtMin(r.minutes) : 'none yet']);
     bits.push(['Hints opened', String(r.hints || 0) + (r.sawSolution ? ', plus the solution' : '')]);
     if (r.solvedAt) bits.push(['First solved', OR.fmtDate(r.solvedAt)]);
+    if (r.runs) bits.push(['Code runs', r.runs + (r.lastRun && r.lastRun.total ? ', last ' + r.lastRun.pass + ' of ' + r.lastRun.total + ' passed' : '')]);
+    var daily = OR.dailyCodingDates ? OR.dailyCodingDates(lc) : [];
+    if (daily.length) bits.push(['Daily problem', 'Done ' + daily.map(function (d) { return OR.fmtDate(d, { month: 'short', day: 'numeric' }); }).join(', ')]);
     var rv = r.review;
     if (rv) bits.push(['Review', rv.done ? 'Graduated after 5 cold re-solves' : 'Step ' + (rv.stage + 1) + ' of ' + OR.store.REVIEW_STEPS.length + ', due ' + (rv.due <= OR.today() ? 'now' : OR.fmtDate(rv.due, { month: 'short', day: 'numeric' }))]);
     return '<dl class="pd-record">' + bits.map(function (b) { return '<div><dt>' + b[0] + '</dt><dd>' + esc(b[1]) + '</dd></div>'; }).join('') + '</dl>';
@@ -104,9 +107,11 @@
         OR.store.setProblem(lc, { minutes: Math.round(((r.minutes || 0) + add) * 100) / 100, status: r.status === 'todo' ? 'attempted' : r.status });
         paintStatus();
       }
+      // Saved every 30 s while running: a phone can kill a background tab without telling it.
+      function start() { startedAt = Date.now(); clearInterval(tick); tick = setInterval(function () { if (Date.now() - startedAt >= 30000) { commit(); start(); } paintTimer(); }, 1000); }
       tBtn.addEventListener('click', function () {
         if (startedAt) commit();
-        else { startedAt = Date.now(); tick = setInterval(paintTimer, 1000); }
+        else start();
         paintTimer();
       });
 
@@ -158,6 +163,8 @@
       } });
 
       paintStatus(); paintTimer(); paintLadder();
+      // Anything that changes this problem (a run, the timer, another window or tab) shows here at once.
+      var offState = OR.on('state', function () { if (main.querySelector('#pd-record')) { paintStatus(); if (OR.dailyCodingRefresh) OR.dailyCodingRefresh(lc); } });
       var stopTalking = OR.teachBack ? OR.teachBack(OR.$('#pd-teachback'), lc) : null;
       OR.$('.pd-tabs', main).addEventListener('click', function (e) {
         var b = e.target.closest('[data-tab-go]'); if (!b) return;
@@ -168,7 +175,7 @@
       OR.setPlace({ title: lc + '. ' + p.title, section: 'Problem' });
       var onHide = function () { commit(); };
       addEventListener('pagehide', onHide);
-      return function () { if (stopTalking) stopTalking(); commit(); removeEventListener('pagehide', onHide); };
+      return function () { offState(); if (stopTalking) stopTalking(); commit(); removeEventListener('pagehide', onHide); };
     }
   };
 })();

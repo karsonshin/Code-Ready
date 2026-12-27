@@ -8,6 +8,8 @@
   // Lowest hash of date + number wins, so adding problems to the bank leaves almost every past day unchanged. Premium ones are skipped.
   var cache = {};
   function pick(date) {
+    var rec = done()[date];
+    if (rec && OR.problem(rec.lc)) return OR.problem(rec.lc);   // a finished day keeps its problem even after the bank grows
     if (!cache[date]) {
       var best = null, low = Infinity;
       OR.problems.forEach(function (p) { if (p.premium) return; var h = hash(date + ':' + p.lc); if (h < low) { low = h; best = p; } });
@@ -58,11 +60,11 @@
     });
   }
   function viewedDate() { var m = location.hash.match(/[?&]daily=(\d{4}-\d{2}-\d{2})/); return m && m[1] <= OR.today() ? m[1] : ''; }
-  // Any way of marking a problem solved counts. The timer saves status too, with minutes; that is not a solve.
+  // Any way of marking a problem solved counts. Timer, hint and run saves carry other fields too; those are not a solve.
   var setProblem = OR.store.setProblem;
   OR.store.setProblem = function (num, patch) {
     var out = setProblem.apply(this, arguments);
-    if (patch.status && patch.minutes === undefined) {
+    if (patch.status && Object.keys(patch).length === 1) {
       var solved = patch.status === 'solved' || patch.status === 'clean', past = viewedDate();
       [OR.today(), past].forEach(function (date) {
         if (date && pick(date).lc === +num && (solved || date === OR.today())) mark(date, +num, solved);
@@ -120,13 +122,21 @@
       '<div><h3 class="sub-title">Badges</h3>' + (shelf ? '<p class="dc-shelf">' + shelf + '</p>' : '<p class="faint">Finish every daily problem in a month, or a weekly challenge, to earn one.</p>') + '</div>' +
       '<div><h3 class="sub-title">Reminder</h3><p class="dc-remind"><label class="sr-only" for="dc-time">Reminder time</label><input class="input" type="time" id="dc-time" value="09:00"><button class="btn" type="button" data-dc-ics>Add to calendar</button></p><p class="faint">Downloads a daily repeating event.</p></div></div>';
   }
+  // Where you stand on today's problem, from the same record the problem page shows.
+  function recordLine(lc) {
+    var r = OR.store.problem(lc), bits = [];
+    if (r.status && r.status !== 'todo') bits.push(OR.statusLabel(r.status));
+    if (r.runs && r.lastRun && r.lastRun.total) bits.push('last run ' + r.lastRun.pass + '/' + r.lastRun.total);
+    if (r.minutes) bits.push(OR.fmtMin(r.minutes));
+    return bits.length ? '<p class="faint dc-record">Your record: ' + esc(bits.join(' · ')) + '</p>' : '';
+  }
   OR.dailyCodingHTML = function () {
     var today = OR.today(), p = pick(today), s = streaks(), rec = done()[today], meta = OR.topicMeta(p.topic) || {};
     month = today.slice(0, 7);
     return '<section class="dc" aria-labelledby="dc-h"><div class="dc-main"><h2 class="section-title" id="dc-h">Daily coding problem</h2>' +
       '<p class="dc-title"><span class="bib-tag">' + p.lc + '</span> <strong>' + esc(p.title) + '</strong></p>' +
       '<p class="pd-meta"><span class="diff diff-' + p.difficulty + '">' + p.difficulty + '</span><span>' + esc(meta.title || p.topic) + '</span></p>' +
-      '<p><a class="btn btn-primary btn-lg" href="#/problem/' + p.lc + '">' + (rec ? 'Solved today. Open it again' : 'Solve today’s problem') + '</a></p>' +
+      recordLine(p.lc) + '<p><a class="btn btn-primary btn-lg" href="#/problem/' + p.lc + '">' + (rec ? 'Solved today. Open it again' : 'Solve today’s problem') + '</a></p>' +
       '<dl class="dc-stats"><div><dt>Streak</dt><dd class="num">' + s.now + '</dd></div><div><dt>Best</dt><dd class="num">' + s.best + '</dd></div><div><dt>Days solved</dt><dd class="num">' + s.total + '</dd></div><div><dt>Freezes</dt><dd class="num">' + s.freezes + '</dd></div></dl>' +
       '<p class="faint">A new problem each day. Mark it Solved on its page that day to build the streak. Tap a past date to catch up. Every 7 days in a row earns a freeze that covers one missed day.</p></div>' +
       '<div class="dc-cal">' + calendarHTML() + '</div>' + extrasHTML() + '</section>';
@@ -143,6 +153,8 @@
       var again = cal.querySelector('[data-dc-month="' + b.dataset.dcMonth + '"]:not([disabled])'); if (again) again.focus();
     });
   };
+  OR.dailyCodingDates = function (lc) { var d = done(); return Object.keys(d).filter(function (k) { return d[k].lc === lc; }).sort(); };
+  OR.dailyCodingRefresh = paintBanner;
   OR.dailyCodingStats = streaks;
   OR.dailyCodingFor = function (lc) { return pick(OR.today()).lc === lc || (viewedDate() && pick(viewedDate()).lc === lc); };
   OR.dailyCodingBanner = function (lc) { return '<div id="dc-slot" data-lc="' + lc + '">' + bannerHTML(lc) + '</div>'; };
