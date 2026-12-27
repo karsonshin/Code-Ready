@@ -38,7 +38,8 @@
 .ql-choice:active:not(:disabled), .ql-m:active:not(:disabled), .ql-chip:active { transform: scale(0.98); }
 .ql-choice .prose p { margin: 0; }
 .is-right { border-color: var(--ok) !important; background: var(--ok-soft) !important; }
-.is-wrong { border-color: var(--danger) !important; background: var(--danger-soft) !important; animation: ql-shake 0.3s; }
+.is-wrong { border-color: var(--danger) !important; background: var(--danger-soft) !important; }
+.ql-m.is-wrong, .ql-got .is-wrong, .is-wrong.is-picked { animation: ql-shake 0.3s; }
 .is-sel { border-color: var(--accent) !important; background: var(--accent-soft) !important; }
 @keyframes ql-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 .ql-choice:disabled { cursor: default; opacity: 1; }
@@ -75,7 +76,7 @@
   .ql-match { grid-template-columns: minmax(0, 1fr); }
   .ql-match .ql-col + .ql-col { border-top: 1px dashed var(--line-strong); padding-top: var(--s-2); }
 }
-@media (prefers-reduced-motion: reduce) { .ql-card, .is-wrong { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ql-card, .is-wrong, .is-wrong.is-picked, .ql-m.is-wrong, .ql-got .is-wrong { animation: none !important; } }
 
 /* ---------- Certification practice ---------- */
 .ce-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-bottom: var(--s-3); }

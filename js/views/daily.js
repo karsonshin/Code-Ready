@@ -70,12 +70,17 @@
     rows.forEach(function (q) { if (!unique[q.id]) { unique[q.id] = true; out.push(q); } });
     return out;
   }
+  // Authors mostly list the right answer first. Order by a day-seeded hash so friends still get the same round.
+  function mixChoices(q, day) {
+    var order = q.choices.map(function (c, n) { return n; }).sort(function (a, b) { return hash(day + q.id + ':' + a) - hash(day + q.id + ':' + b) || a - b; });
+    return Object.assign({}, q, { choices: order.map(function (n) { return q.choices[n]; }), answer: order.indexOf(q.answer) });
+  }
   function round(day) {
     var eligible = pool();
     if (eligible.length < ROUND_SIZE) throw new Error('Only ' + eligible.length + ' previously seen questions are ready. Study or review at least ' + ROUND_SIZE + ' questions first.');
     return eligible.sort(function (a, b) {
       return hash(day + ':' + a.id) - hash(day + ':' + b.id) || compareText(a.id, b.id);
-    }).slice(0, ROUND_SIZE);
+    }).slice(0, ROUND_SIZE).map(function (q) { return mixChoices(q, day); });
   }
   function formatTime(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function questionSignature(questions) {
@@ -103,8 +108,10 @@
       (!canStart ? '<p class="muted">Review at least ' + ROUND_SIZE + ' questions in Quick Learn, a lesson quiz, or flashcards to unlock today’s round.</p>' : '') +
       (old ? '<p class="muted">Your best today: ' + old.score + '/5 in ' + formatTime(old.seconds) + '.</p>' : '') + '</section>' +
       '<section class="daily-more"><p><strong>Want more than five?</strong> Unlimited practice mixes multiple choice, syntax, code output, fill-in-the-code and typed answers, and keeps your totals.</p><a class="btn btn-lg" href="#/daily/practice">' + OR.icon('zap', 'icon-sm') + 'Practice unlimited questions</a></section>' +
+      (OR.dailyCodingHTML ? OR.dailyCodingHTML() : '') +
       '<section class="daily-how"><h2 class="section-title">How scoring works</h2><p>One point for each correct answer. Your score comes first; time breaks ties. A wrong answer is a cue for review, not a judgment about your ability.</p></section></div>';
     var root = main.firstChild;
+    if (OR.dailyCodingBind) OR.dailyCodingBind(root);
     root.addEventListener('click', function (e) {
       if (!e.target.closest('[data-daily-start]')) return;
       var questions;
@@ -158,8 +165,10 @@
   }
   function showResult(main, day, result) {
     main.innerHTML = '<div class="page daily"><div class="page-head"><div><p class="eyebrow">Daily Signal · ' + esc(OR.fmtDate(day, { month: 'short', day: 'numeric' })) + '</p><h1 class="page-title display">Check-in complete</h1></div><a class="btn" href="#/learn">Review a Quick Learn lesson</a></div>' +
-      resultHTML(day, result, false) + '<button class="btn btn-ghost" type="button" data-daily-again>Try again</button></div>';
+      resultHTML(day, result, false) + '<button class="btn btn-ghost" type="button" data-daily-again>Try again</button>' +
+      '<section class="daily-more"><p><strong>Want more than five?</strong> Unlimited practice keeps your totals.</p><a class="btn btn-lg" href="#/daily/practice">' + OR.icon('zap', 'icon-sm') + 'Practice unlimited questions</a></section>' + (OR.dailyCodingHTML ? OR.dailyCodingHTML() : '') + '</div>';
     var root = main.firstChild;
+    if (OR.dailyCodingBind) OR.dailyCodingBind(root);
     root.addEventListener('click', function (e) {
       var b = e.target.closest('[data-copy-code],[data-daily-again]'); if (!b) return;
       if (b.dataset.copyCode != null) {
@@ -199,10 +208,10 @@
       '<div class="daily-progress" role="progressbar" aria-label="Daily check-in progress" aria-valuemin="0" aria-valuemax="' + questions.length + '" aria-valuenow="' + (i + 1) + '"><span style="width:' + Math.round((i + 1) / questions.length * 100) + '%"></span></div>' +
       '<article class="daily-question"><p class="eyebrow">' + esc(q.owner) + '</p><h1 class="display">' + OR.md(q.q) + '</h1>' + (q.code ? OR.codeBlock(q.code, { lang: q.lang || 'py' }) : '') +
       '<div class="daily-choices">' + q.choices.map(function (c, n) {
-        var cls = picked == null ? '' : n === q.answer ? ' is-right' : n === picked ? ' is-wrong' : '';
+        var cls = picked == null ? '' : (n === q.answer ? ' is-right' : ' is-wrong') + (n === picked ? ' is-picked' : '');
         return '<button class="daily-choice' + cls + '" type="button" data-daily-choice="' + n + '"' + (picked != null ? ' disabled' : '') + '>' + OR.md(c) + '</button>';
       }).join('') + '</div>' +
-      (picked != null ? '<div class="daily-feedback" role="status"><strong>' + (picked === q.answer ? 'Correct.' : 'Not quite.') + '</strong><p>' + OR.md(q.explain || q.choices[q.answer]) + '</p><button class="btn btn-primary" type="button" data-daily-next>' + (i === questions.length - 1 ? 'See my score' : 'Next prompt') + '</button></div>' : '') +
+      (picked != null ? '<div class="daily-feedback" role="status"><strong>' + (picked === q.answer ? 'Correct.' : 'Not quite.') + '</strong><p>' + OR.md(q.explain || q.choices[q.answer]) + '</p>' + (picked === q.answer ? '' : OR.askWhyButton(q.q, q.choices[q.answer], q.explain, q.choices[picked])) + '<button class="btn btn-primary" type="button" data-daily-next>' + (i === questions.length - 1 ? 'See my score' : 'Next prompt') + '</button></div>' : '') +
       '</article></div>';
     var root = main.firstChild;
     root.addEventListener('click', function (e) {
@@ -210,6 +219,7 @@
       if (choice && picked == null) {
         var answer = +choice.dataset.dailyChoice;
         save(function (d) { d.current.picks[i] = answer; });
+        if (answer === q.answer && q.id.indexOf('unk:') === 0) OR.store.update(function (s) { delete ((s.drafts.dailyEndless || {}).unknown || {})[q.id.slice(4)]; });
         if (!OR.store.flush()) OR.toast('Your answer could not be saved to browser storage. Your progress may be lost if you close this page.', { tone: 'error' });
         renderGame(main, day, questions);
       } else if (next) {

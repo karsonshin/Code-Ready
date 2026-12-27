@@ -63,7 +63,7 @@
       '<div class="dt-statement prose">' + OR.md(c.statement) + '</div>' +
       '<h2 id="dt-q" class="sub-title">Which pattern cracks it?</h2>' +
       '<div class="dt-choices" role="group" aria-labelledby="dt-q">' + cur.choices.map(function (id, i) {
-        var cls = done ? (id === c.topic ? ' is-right' : id === cur.pick ? ' is-wrong' : '') : '';
+        var cls = done ? (id === c.topic ? ' is-right' : ' is-wrong') : '';
         return '<button class="dt-choice' + cls + '" type="button" data-pick="' + id + '"' + (done ? ' disabled' : '') + '><kbd>' + (i + 1) + '</kbd><span>' + esc(OR.topicMeta(id).title) + '</span>' +
           (done && id === c.topic ? OR.icon('check', 'icon-sm') : done && id === cur.pick ? OR.icon('x', 'icon-sm') : '') + '</button>';
       }).join('') + '</div>' +

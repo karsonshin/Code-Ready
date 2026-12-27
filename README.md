@@ -14,13 +14,19 @@ Double-click `index.html` to open it. It works offline from `file://`, with no s
 - **CS Fundamentals** now includes student-focused lessons on software engineering, languages and compilers, the web platform, cybersecurity, cryptography, blockchain, and distributed systems, alongside operating systems, networking, databases, infrastructure, and AI.
 - **More content** lives in `data/more/*.js`, written with the `OR.mk(ns, {...})` helper in `data/more/helper.js` (`~` is a backtick, `{~}` a literal tilde): REST APIs, application architecture, SDLC/Git/CI-CD, UX, data visualisation, cloud, application security, IT, Linux, DevOps, algorithm analysis and data representation. They show under **Topics** (CS fundamentals / Theory & design shelves).
 - **Learning paths** are job-oriented (front end, back end, cloud/DevOps, security, IT, design, plus CS, SWE, data and ML) with an "on the job" summary and steps linking to tracks, theory, comparisons and tools.
-- **Daily Signal** also has unlimited practice (`#/daily/practice`) with 1,300+ mixed questions. The **mock interview** has a whiteboard, kinds, lengths, pause and a 3-hour cap. The problem bank has 1,000 problems; company tags in `tools/company-tags.json` are approximate community reports, not official, and `python tools/build-problems.py` regenerates `data/problems.js` (extra lists in `tools/more_problems.py`).
+- **Daily Signal** also has unlimited practice (`#/daily/practice`) with 1,300+ mixed questions. The **mock interview** has a whiteboard, kinds, lengths, pause and a 3-hour cap. The problem bank has 1,500 problems, each with hints, a Python and a JavaScript solution, time and space complexity and starter code (1,381 also run example tests in the browser); company tags in `tools/company-tags.json` are approximate community reports, not official, and `python tools/build-problems.py` regenerates `data/problems.js` (extra lists in `tools/more_problems.py`).
 - **Concept index** (`#/index`) is a quick-lookup glossary: every term has a plain definition, an analogy and a tiny example. **Compare** (`#/compare/a~b~c`) puts related terms side by side with trade-offs and a "pick it when" row, for example GROUP BY vs HAVING vs WHERE or data lake vs warehouse. The Tutor answers "X vs Y" and "what is X" questions from these hand-written entries only.
 - **Split view** (900px and wider) shows two pages side by side. Drag a sidebar item onto the page (right half opens it beside, left half opens it there and moves the current page right), Alt/Option-click any link, use the top-bar Split button, or press Ctrl/Cmd + \. The second window has Swap, To main, Full screen and Close, a page picker, and a draggable divider; its layout is remembered on this device.
 - **CS Master** (`#/cs-master`, button at the top of Quick Learn) is one page of minimum-viable notes by topic, filterable by role (CS, software, data, AI/ML).
 - **Concept map** is an interactive, zoomable graph connecting curriculum topics, CS tracks, certifications, resume skills, projects, and General Education; completed lessons are highlighted.
 - **Brainrot** is a separate, local-first discovery feed with 74 sourced posts, interactive post-specific diagrams, worked examples, curiosity challenges, varied formats, topic filters, saved ideas, quizzes, share links, narration where supported, and optional XP/streak goals. Its likes, follows, interests, learned posts, and reading position persist in the existing backup-friendly state. Quick Learn remains a separate structured study flow.
 - **Explain it back** saves a short learner-written explanation next to a model answer.
+- **Unlimited practice** saves wrong answers and "I don't know" to a review bank, lets you mark a typo as right, lists weak spots by topic with a Drill button, and marks 5, 10 and 25 in a row. **Ask Tutor why** appears after a miss.
+- **Daily coding problem** (on the Daily Signal page): one problem a day picked from the whole bank (Premium ones skipped), with a streak and a month calendar. Past days can be done late; they fill the calendar but not the streak.
+- **Daily extras**: streak freezes (earn one every 7 on-time days, keep up to 3), a weekly Hard challenge, monthly badges and a calendar reminder (`.ics`). Passing every test on the day’s problem marks it done.
+- **Problem page**: Question/Code/Notes/Hints tabs and a code key row on phones, run history with side-by-side compare, a complexity guess before the solution, and “Teach it back” (explain aloud or typed, against a checklist).
+- **Study aids**: a 30-second / 2-minute / full switch on topic lessons and CS Master; on CS Master a concept map, a check question and a plain-words version for each hard part; brute force beside the optimal solution on 154 worked problems.
+- **Surprise me** (Problems page) picks by topic, difficulty and time. Progress has a **skill map** and a shareable **year in review** card.
 - **Daily Signal** is an offline five-question check-in drawn only from questions and flashcards you have already encountered. An in-progress round survives refresh, and a shareable result code lets two people compare the same day's score without an account or leaderboard server.
 - **Reading view** works offline and saves text-size, line-spacing, and distraction-free preferences on this device.
 
@@ -34,9 +40,13 @@ Brainrot cards live in `data/brainrot.js` as `OR.brainrotPosts`; each post pairs
 
 `data/index/*.js` hold `OR.glossary` rows `[id, term, category, definition, analogy, example, { aka, vs, see }]` and `OR.compare` rows `[id, title, [term ids], [[dimension, one value per term]], [pick-it-when per term], rule of thumb]`. `data/master/*.js` hold `OR.master` sections `{ id, order, title, roles, body, deeper }`. Validate with `node tools/check_index.js` and `node tools/check_master.js`; a compare row with the wrong number of cells, an unknown id or a dead link fails the check.
 
+CS Master sections live in `data/master/*.js`; the collapsible “hard parts, explained” blocks under each are in `hard-1.js` and `hard-2.js`.
+
 ### Problems: `data/problems.js` (generated)
 
 Don't edit `data/problems.js` by hand. To add practice problems for a topic, list them in `tools/extra-problems/<topic-id>.json` as `[[lc, "pattern note"], ...]` (or edit `NC150`/`EXTRA` in `tools/build-problems.py`), then run `python tools/build-problems.py`. A number already in the bank fails the build, so check `data/problems.js` first. Title, slug, difficulty and premium come from `tools/lc-index.json`, LeetCode's own list, so links can't drift. Practice sets and worked problems refer to problems by number and must use numbers that are in the bank.
+
+Hints, solutions, tests and starters for problems a topic file does not cover are in `data/bank/` (`OR.bank[lc]`), with statements and constraints for the newest 425 beside them.
 
 ### A topic lesson: `data/topics/<id>.js`
 

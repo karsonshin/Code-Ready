@@ -43,7 +43,8 @@
   }
   function badge(m) {
     if (m.role !== 'assistant') return '';
-    return m.mode === 'direct' ? '<p class="ai-badge">' + OR.icon('check', 'icon-sm') + 'Direct answer: written, and its code tested by running it</p>'
+    return m.mode === 'why' ? '<p class="ai-badge">' + OR.icon('check', 'icon-sm') + 'From the question’s explanation and your lessons</p>'
+      : m.mode === 'direct' ? '<p class="ai-badge">' + OR.icon('check', 'icon-sm') + 'Direct answer: written, and its code tested by running it</p>'
       : m.mode === 'local' ? '<p class="ai-badge">' + OR.icon('check', 'icon-sm') + 'Straight from your lessons</p>'
       : m.mode === 'general' ? '<p class="ai-badge" data-tone="warn">' + OR.icon('info', 'icon-sm') + 'General answer from the small on-device model, not from your lessons. It can be wrong, so double-check it.</p>'
       : m.mode === 'none' ? '<p class="ai-badge" data-tone="warn">' + OR.icon('info', 'icon-sm') + 'Not in your lessons</p>' : '';
@@ -74,7 +75,7 @@
     var model = m.model !== undefined
       ? '<details class="ai-lessons ai-model"' + (m.writing ? ' open' : '') + '><summary>Simpler wording from the small on-device model (experimental: it can be wrong, so check it against the lesson text above)</summary><div class="prose ai-body">' +
         (m.model ? renderBody(m.model) : '<p class="faint">' + esc(m.wait || 'Writing…') + '</p>') + '</div>' + (m.dropped ? '<p class="faint">' + m.dropped + ' sentence' + (m.dropped > 1 ? 's' : '') + ' it wrote were removed because the lessons do not support them.</p>' : '') + '</details>' : '';
-    return '<div class="ai-msg ai-bot">' + badge(m) + '<div class="prose ai-body">' + renderBody(m.text) + '</div>' + (m.mode === 'none' || m.related ? chips(m.related, m.mode === 'none' ? 'Questions I can answer that are close to yours' : 'Did you mean one of these?') : '') + sourcesHTML(m) + model + '</div>';
+    return '<div class="ai-msg ai-bot">' + badge(m) + '<div class="prose ai-body">' + renderBody(m.text) + '</div>' + (m.related ? chips(m.related, m.mode === 'none' ? 'Questions I can answer that are close to yours' : m.mode === 'why' ? 'Go further' : 'Did you mean one of these?') : '') + sourcesHTML(m) + model + '</div>';
   }
   function paintMode() {
     var s = OR.localai ? OR.localai.state() : { status: 'idle' }, on = OR.localai && OR.localai.enabled();
@@ -141,22 +142,30 @@
     return { text: kept.join(' ').trim(), dropped: dropped };
   }
 
+  // Only answer-bank entries that really share the question's subject; anything looser is noise.
+  function closeTo(qa) { return (qa.all || []).filter(function (x) { return x.rareHit && x.coverage >= 0.5; }).slice(0, 3).map(function (x) { return x.entry.id; }); }
+
   // opts: { display, selection, quote, kind: 'explain' | 'define' | 'code' }
   async function ask(text, opts) {
     opts = opts || {}; text = String(text || '').trim(); if (!text || busy) return;
     OR.assistant.open();
     msgs.push({ role: 'user', text: opts.display || text, ts: Date.now() });
+    if (opts.why) {   // from a quiz: answer from the question's own explanation plus the index and lessons, not a text search
+      var w = OR.kb.why(opts.why);
+      msgs.push({ role: 'assistant', text: w.md, mode: 'why', sources: w.sources, related: closeTo(OR.qaEngine.answer(opts.why.q + ' ' + opts.why.right, {})), ts: Date.now() });
+      paintLog(true); saveSoon(); return;
+    }
     var cmpIds = !opts.selection && OR.idx && OR.idx.parseCompare(text);   // "X vs Y", "difference between X and Y": answered only from the hand-written comparisons
     if (cmpIds) { msgs.push({ role: 'assistant', text: 'Comparison: ' + cmpIds.map(function (e) { return e.term; }).join(' vs '), mode: 'compare', cmp: cmpIds.map(function (e) { return e.id; }), ts: Date.now(), sources: [] }); paintLog(true); saveSoon(); return; }
     var page = pageContext(), query = opts.selection ? opts.selection + (opts.kind === 'code' ? ' code example' : '') : text;
     var qa = OR.qaEngine.answer(opts.selection || text, { min: opts.selection ? 6 : 0 });
-    if (qa.confident && !(opts.selection && opts.kind === 'define' && qa.sim < 0.6)) {
+    var dq = !opts.selection && OR.idx && OR.idx.parseDefine(text);   // "what is a mutex": the index's own definition, not a fuzzy match
+    if (qa.confident && !(dq && qa.sim < 0.6) && !(opts.selection && opts.kind === 'define' && qa.sim < 0.6)) {
       var topicSee = (qa.entry.see || []).map(function (h) { return h.match(/^#\/topic\/([^/]+)/); }).filter(Boolean)[0];
       var tw = topicSee ? OR.kb.teach(topicSee[1], { text: text }) : null;
       msgs.push({ role: 'assistant', text: qa.entry.title, mode: 'direct', qa: qa.entry.id, related: qa.related.map(function (e) { return e.id; }), lesson: tw ? tw.md : '', ts: Date.now(), sources: [] });
       paintLog(true); saveSoon(); return;
     }
-    var dq = !opts.selection && OR.idx && OR.idx.parseDefine(text);   // "what is a mutex": the index's own definition, not a fuzzy match
     if (dq) { msgs.push({ role: 'assistant', text: dq.term, mode: 'term', term: dq.id, ts: Date.now(), sources: [] }); paintLog(true); saveSoon(); return; }
     var defs = opts.selection && opts.kind !== 'code' ? OR.kb.define(opts.selection, 4) : [];
     var local = OR.kb.answer(query, { page: page, teach: !!opts.selection && opts.kind !== 'code' });
@@ -179,8 +188,10 @@
         bot.related = qa.all ? qa.all.slice(0, 4).map(function (x) { return x.entry.id; }) : []; bot.suggest = true;
       } else {
         bot.text = (opts.selection && local.found && !local.teach ? lead + 'Here is what your lessons say about “' + opts.selection.slice(0, 80) + '”:\n\n' : lead) + (local.found ? local.md : '');
-        bot.related = qa.all ? qa.all.slice(0, 4).map(function (x) { return x.entry.id; }) : [];
-        bot.sources = (local.found ? local.sources : []).concat(defs.map(function (g) { return { title: 'Meaning of "' + g.term + '"', href: g.href }; }));
+        bot.related = closeTo(qa);
+        var ideas = local.found && !local.teach && !opts.selection ? OR.kb.concepts(text, text + ' ' + local.md, 2) : [];
+        if (ideas.length) bot.text = '### In plain words\n\n' + OR.kb.conceptMd(ideas) + '\n\n' + bot.text;
+        bot.sources = (local.found ? local.sources : []).concat(defs.map(function (g) { return { title: 'Meaning of "' + g.term + '"', href: g.href }; }), ideas.map(function (e) { return { title: 'Concept index: ' + e.term, href: '#/index/' + e.id }; }));
         if (aiOn() && local.found) {
           bot.model = ''; bot.writing = true; bot.wait = OR.localai.state().status === 'ready' ? 'Writing…' : 'Loading the on-device AI (first time only)…'; paintLast();
           var ps = passages(query + ' ' + (page.topic ? OR.topicMeta(page.topic).title : ''), page);

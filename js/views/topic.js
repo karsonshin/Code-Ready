@@ -124,7 +124,11 @@
   OR.views.topic = {
     title: function (ctx) { var m = OR.topicMeta(ctx.params.id); return m ? m.title : 'Topic'; },
     same: function (ctx, prev) { return ctx.params.id === prev.params.id; },
-    update: function (ctx) { scrollToSection(ctx.params.section); },
+    update: function (ctx) {
+      var el = ctx.params.section && OR.$('#tp-' + ctx.params.section);
+      if (el && !el.offsetParent) OR.depthSet(el.closest('.tp'), 'full');   // the link wins over the saved depth
+      scrollToSection(ctx.params.section);
+    },
     scrollsItself: function (ctx) { return !!ctx.params.section; },
     render: function (main, ctx) {
       var id = ctx.params.id, meta = OR.topicMeta(id);
@@ -137,11 +141,15 @@
       var secs = t ? sectionsFor(t, id, meta) : [['practice', practiceRows(id, null)], ['next', nextHTML(id, meta)]].filter(function (s) { return s[1]; });
       var label = function (k) { for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i][0] === k) return SECTIONS[i][1]; return k; };
 
-      main.innerHTML = '<div class="page tp">' +
+      var depth = OR.depth('full');
+      // A link straight to a section must show it, whatever depth is saved.
+      if (ctx.params.section && ['cues', 'intuition', 'template', 'complexity', 'next'].indexOf(ctx.params.section) < 0) depth = 'full';
+      main.innerHTML = '<div class="page tp" data-depth="' + depth + '">' +
         '<header class="tp-head"><span class="bib-tag tp-bib">' + String(n).padStart(2, '0') + '</span><div class="tp-headline"><h1 class="page-title display">' + esc(meta.title) + '</h1>' +
           '<p class="tp-hook">' + OR.inline(t && t.hook ? t.hook : meta.blurb) + '</p>' + OR.tldrHTML(id) + '</div>' +
           '<dl class="tp-meta"><div><dt>Phase</dt><dd><a href="#/topics">' + esc(phase.name) + '</a></dd></div><div><dt>Study time</dt><dd class="num">about ' + meta.hours + ' h</dd></div>' +
           '<div><dt>Interview frequency</dt><dd>' + roiHTML(meta.roi) + '</dd></div><div><dt>Mastery</dt><dd><span class="mbar" data-level="' + lv.id + '"><span style="width:' + Math.round(m.score * 100) + '%"></span></span> ' + lv.label + '</dd></div></dl></header>' +
+        (t ? OR.depthHTML(depth) : '') +
         '<div class="tp-reader">' + OR.learningTools.readingHTML() + '</div>' +
         glanceHTML(t) +
         (t ? '' : '<p class="banner">' + OR.icon('info') + '<span>The lesson for this topic isn’t written yet. Its practice problems and where it sits in the order are below.</span></p>') +
@@ -163,6 +171,10 @@
         catch (e) { console.error(e); vizHost.innerHTML = '<p class="muted">The visualizer hit an error: ' + esc(e.message) + '</p>'; }
       }
       root.addEventListener('click', function (e) {
+        var d = e.target.closest('[data-depth-go]');
+        if (d) { OR.depthSet(root, d.dataset.depthGo, true); return; }
+        var sec = e.target.closest('.tp-toc [data-sec]');
+        if (sec && root.dataset.depth !== 'full' && ['cues', 'intuition', 'template', 'complexity', 'next'].indexOf(sec.dataset.sec) < 0) OR.depthSet(root, 'full');
         var b = e.target.closest('[data-tp]'); if (!b) return;
         OR.plan.markTopicDone(id, b.dataset.tp === 'done');
         if (!OR.store.flush()) OR.toast('Your completion is saved for this session, but browser storage could not save it. Export a backup before closing.', { tone: 'error' });
