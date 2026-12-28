@@ -15,7 +15,7 @@
       var depth = OR.depth('mid');
       main.innerHTML = '<div class="page master" data-depth="' + depth + '"><div class="page-head"><div><p class="eyebrow">Quick Learn, all in one place</p><h1 class="page-title display">CS Master</h1>' +
         '<p class="page-lede">The least you need to know about each core idea, with definitions, analogies, tables, algorithms and trade-offs, on one page. Pick your role to hide what you do not need. Unsure of a word? Open the <a href="#/index">concept index</a>.</p></div>' +
-        '<a class="btn" href="#/learn">' + OR.icon('zap', 'icon-sm') + 'Back to Quick Learn</a></div>' +
+        '<a class="btn" href="#/learn" data-intent="restore">' + OR.icon('zap', 'icon-sm') + 'Back to Quick Learn</a></div>' +
         '<div class="al-cats" id="m-roles" role="group" aria-label="Show topics for">' + ROLES.map(function (r) { return '<button class="chip" type="button" data-role="' + r[0] + '" aria-pressed="' + (r[0] === role) + '">' + esc(r[1]) + '</button>'; }).join('') + '</div>' +
         OR.depthHTML(depth) +
         '<div class="m-layout"><nav class="m-toc" aria-label="Topics"><ol id="m-toc">' + all.map(function (s, i) { return '<li data-roles="' + s.roles + '"><button type="button" data-go="' + s.id + '"><span class="num">' + (i + 1) + '</span> ' + esc(s.title) + '</button></li>'; }).join('') + '</ol></nav>' +
@@ -33,7 +33,7 @@
       }
       apply();
       if (depth === 'full') OR.depthSet(main.firstChild, depth);
-      if (ctx.params && ctx.params.id) setTimeout(function () { var el = document.getElementById('m-' + ctx.params.id); if (el) { el.scrollIntoView({ block: 'start' }); el.classList.add('m-flash'); } }, 400);
+      if (ctx.params && ctx.params.id && !ctx.returning) setTimeout(function () { var el = document.getElementById('m-' + ctx.params.id); if (el) { el.scrollIntoView({ block: 'start' }); el.classList.add('m-flash'); } }, 400);
       main.firstChild.addEventListener('click', function (e) {
         var r = e.target.closest('[data-role]'), g = e.target.closest('[data-go]'), a = e.target.closest('[data-depth-go]');
         if (a) { OR.depthSet(main.firstChild, a.dataset.depthGo, true); return; }

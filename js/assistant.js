@@ -83,20 +83,58 @@
     ui.mode.dataset.ai = on && s.status === 'ready' ? 'on' : 'off';
   }
   function paintLog(stick) {
-    var near = ui.log.scrollHeight - ui.log.scrollTop - ui.log.clientHeight < 80;
+    var top = ui.log.scrollTop;
     if (!msgs.length) {
       ui.log.innerHTML = '<div class="ai-empty"><h3>Ask me anything you’re learning</h3><p>Data structures, algorithms, Python, system design. Every answer comes from your own lessons, so what I say matches what you study, and I tell you when something is not in them.</p>' +
         (aiOn() ? '' : '<p class="ai-tip">Want it explained in simpler words, like a teacher? Open the gear above and switch on the on-device AI.</p>') +
         '<p class="ai-tip">Tip: select any word or sentence on a page and right-click it (or press and hold on a phone), then choose <strong>Explain</strong>.</p>' +
         '<div class="ai-chips">' + SUGGEST.map(function (s) { return '<button class="chip" type="button" data-ai="suggest">' + esc(s) + '</button>'; }).join('') + '</div></div>';
     } else ui.log.innerHTML = msgs.map(msgHTML).join('');
-    if (stick || near) ui.log.scrollTop = ui.log.scrollHeight;
+    ui.log.scrollTop = stick ? ui.log.scrollHeight : top;
   }
   function paintLast() { // streaming: only the last message changes
     var els = ui.log.querySelectorAll('.ai-msg'), el = els[els.length - 1], m = msgs[msgs.length - 1];
     if (!el || !m) return paintLog(true);
-    el.outerHTML = msgHTML(m); ui.log.scrollTop = ui.log.scrollHeight;
+    var min = el.style.minHeight; el.outerHTML = msgHTML(m);
+    els = ui.log.querySelectorAll('.ai-msg'); els[els.length - 1].style.minHeight = min;
   }
+  // Put the question at the top of the chat, with room under it for the answer to grow into. Nothing scrolls after this.
+  function pinQuestion() {
+    var q = ui.log.querySelectorAll('.ai-user'), els = ui.log.querySelectorAll('.ai-msg'), last = els[els.length - 1];
+    q = q[q.length - 1]; if (!q || !last) return;
+    if (last !== q) last.style.minHeight = Math.max(0, ui.log.clientHeight - q.offsetHeight - 48) + 'px';
+    ui.log.scrollTop += q.getBoundingClientRect().top - ui.log.getBoundingClientRect().top - 12;
+  }
+  // Type the newest answer out, top to bottom, instead of dropping it in all at once.
+  var finishReveal = null;
+  function reveal() {
+    var els = ui.log.querySelectorAll('.ai-msg'), msg = els[els.length - 1];
+    if (!msg || OR.reducedMotion()) return Promise.resolve();
+    var units = [], total = 0;
+    Array.prototype.forEach.call(msg.children, function (c) {
+      (c.classList.contains('ai-body') ? Array.prototype.slice.call(c.children) : [c]).forEach(function (el) {
+        var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n, texts = [];
+        while ((n = w.nextNode())) { texts.push([n, n.data]); total += n.data.length; n.data = ''; }
+        el.style.display = 'none'; units.push({ el: el, texts: texts });
+      });
+    });
+    var step = Math.max(4, Math.ceil(total / 200)), u = 0, t = 0, at = 0, timer;   // about 6 seconds at most
+    return new Promise(function (done) {
+      function tick(budget) {
+        while (u < units.length && budget > 0) {
+          var unit = units[u]; unit.el.style.display = '';
+          if (t >= unit.texts.length) { u++; t = 0; continue; }
+          var node = unit.texts[t][0], full = unit.texts[t][1], take = Math.min(budget, full.length - at);
+          at += take; budget -= take; node.data = full.slice(0, at);
+          if (at >= full.length) { t++; at = 0; }
+        }
+        if (u >= units.length) finishReveal();
+      }
+      finishReveal = function () { finishReveal = null; clearTimeout(timer); units.slice(u).forEach(function (x) { x.el.style.display = ''; x.texts.forEach(function (p) { p[0].data = p[1]; }); }); done(); };
+      (function next(wait) { timer = setTimeout(function () { tick(step); if (finishReveal) next(30); }, wait); })(400);   // a beat to read the question first
+    });
+  }
+  function answered() { paintLog(false); pinQuestion(); reveal(); saveSoon(); }
   function paintBusy() { ui.send.textContent = busy ? 'Stop' : 'Ask'; ui.send.classList.toggle('btn-primary', !busy); }
 
   /* ---------- Questions the tutor could not answer, kept so the answer bank can grow ---------- */
@@ -148,15 +186,16 @@
   // opts: { display, selection, quote, kind: 'explain' | 'define' | 'code' }
   async function ask(text, opts) {
     opts = opts || {}; text = String(text || '').trim(); if (!text || busy) return;
+    if (finishReveal) finishReveal();
     OR.assistant.open();
     msgs.push({ role: 'user', text: opts.display || text, ts: Date.now() });
     if (opts.why) {   // from a quiz: answer from the question's own explanation plus the index and lessons, not a text search
       var w = OR.kb.why(opts.why);
       msgs.push({ role: 'assistant', text: w.md, mode: 'why', sources: w.sources, related: closeTo(OR.qaEngine.answer(opts.why.q + ' ' + opts.why.right, {})), ts: Date.now() });
-      paintLog(true); saveSoon(); return;
+      answered(); return;
     }
     var cmpIds = !opts.selection && OR.idx && OR.idx.parseCompare(text);   // "X vs Y", "difference between X and Y": answered only from the hand-written comparisons
-    if (cmpIds) { msgs.push({ role: 'assistant', text: 'Comparison: ' + cmpIds.map(function (e) { return e.term; }).join(' vs '), mode: 'compare', cmp: cmpIds.map(function (e) { return e.id; }), ts: Date.now(), sources: [] }); paintLog(true); saveSoon(); return; }
+    if (cmpIds) { msgs.push({ role: 'assistant', text: 'Comparison: ' + cmpIds.map(function (e) { return e.term; }).join(' vs '), mode: 'compare', cmp: cmpIds.map(function (e) { return e.id; }), ts: Date.now(), sources: [] }); answered(); return; }
     var page = pageContext(), query = opts.selection ? opts.selection + (opts.kind === 'code' ? ' code example' : '') : text;
     var qa = OR.qaEngine.answer(opts.selection || text, { min: opts.selection ? 6 : 0 });
     var dq = !opts.selection && OR.idx && OR.idx.parseDefine(text);   // "what is a mutex": the index's own definition, not a fuzzy match
@@ -164,17 +203,17 @@
       var topicSee = (qa.entry.see || []).map(function (h) { return h.match(/^#\/topic\/([^/]+)/); }).filter(Boolean)[0];
       var tw = topicSee ? OR.kb.teach(topicSee[1], { text: text }) : null;
       msgs.push({ role: 'assistant', text: qa.entry.title, mode: 'direct', qa: qa.entry.id, related: qa.related.map(function (e) { return e.id; }), lesson: tw ? tw.md : '', ts: Date.now(), sources: [] });
-      paintLog(true); saveSoon(); return;
+      answered(); return;
     }
-    if (dq) { msgs.push({ role: 'assistant', text: dq.term, mode: 'term', term: dq.id, ts: Date.now(), sources: [] }); paintLog(true); saveSoon(); return; }
+    if (dq) { msgs.push({ role: 'assistant', text: dq.term, mode: 'term', term: dq.id, ts: Date.now(), sources: [] }); answered(); return; }
     var defs = opts.selection && opts.kind !== 'code' ? OR.kb.define(opts.selection, 4) : [];
     var local = OR.kb.answer(query, { page: page, teach: !!opts.selection && opts.kind !== 'code' });
     var bot = { role: 'assistant', text: '', mode: 'local', ts: Date.now(), sources: [] };
-    msgs.push(bot); busy = true; paintLog(true); paintBusy();
+    msgs.push(bot); busy = true; paintLog(false); paintBusy();
     try {
       var lead = defs.length ? '### In plain words\n\n' + defs.map(function (g) { return '- **' + g.term + '**: ' + g.def; }).join('\n') + '\n\n' : '';
       if (!local.found && !defs.length && aiOn()) {   // not in the lessons: let the small model answer from general knowledge, clearly labelled
-        bot.mode = 'general'; bot.wait = OR.localai.state().status === 'ready' ? 'Thinking…' : 'Loading the on-device AI (first time only)…'; paintLast();
+        bot.mode = 'general'; bot.wait = OR.localai.state().status === 'ready' ? 'Thinking…' : 'Loading the on-device AI (first time only)…'; paintLast(); pinQuestion();
         abort = new AbortController(); var pend = false;
         try {
           await OR.localai.generate({ system: GENERAL + recent(query), user: query, signal: abort.signal, max: 450, onDelta: function (d) { bot.text += d; if (!pend) { pend = true; requestAnimationFrame(function () { pend = false; paintLast(); }); } } });
@@ -192,11 +231,12 @@
         var ideas = local.found && !local.teach && !opts.selection ? OR.kb.concepts(text, text + ' ' + local.md, 2) : [];
         if (ideas.length) bot.text = '### In plain words\n\n' + OR.kb.conceptMd(ideas) + '\n\n' + bot.text;
         bot.sources = (local.found ? local.sources : []).concat(defs.map(function (g) { return { title: 'Meaning of "' + g.term + '"', href: g.href }; }), ideas.map(function (e) { return { title: 'Concept index: ' + e.term, href: '#/index/' + e.id }; }));
-        if (aiOn() && local.found) {
+        abort = new AbortController();   // made before the typing starts, so Stop also cancels the model that follows
+        paintLog(false); pinQuestion(); await reveal();
+        if (aiOn() && local.found && !abort.signal.aborted) {
           bot.model = ''; bot.writing = true; bot.wait = OR.localai.state().status === 'ready' ? 'Writing…' : 'Loading the on-device AI (first time only)…'; paintLast();
           var ps = passages(query + ' ' + (page.topic ? OR.topicMeta(page.topic).title : ''), page);
           var q = opts.selection ? (opts.kind === 'define' ? 'Define this in plain words for someone new to it: “' + opts.selection + '”.' : 'Explain this to a beginner: “' + opts.selection + '”.') : text;
-          abort = new AbortController();
           try {
             var pending = false;
             await OR.localai.generate({ system: SYSTEM, user: 'PASSAGE:\n' + ps.text + '\n\nRewrite the passage so it answers: ' + q, signal: abort.signal, max: 260, onDelta: function (d) { bot.model += d; if (!pending) { pending = true; requestAnimationFrame(function () { pending = false; paintLast(); }); } } });
@@ -209,7 +249,11 @@
         }
       }
     } catch (e) { bot.mode = 'none'; bot.text = '**' + (e.message || 'Something went wrong.') + '**'; }
-    busy = false; abort = null; paintLog(false); paintBusy(); paintMode(); saveSoon();
+    var fresh = bot.mode === 'none' || (bot.mode === 'general' && !bot.text);   // not typed out above and not streamed
+    var min = ui.log.lastElementChild && ui.log.lastElementChild.style.minHeight;
+    busy = false; abort = null; paintLog(false); paintBusy();
+    if (ui.log.lastElementChild) ui.log.lastElementChild.style.minHeight = min;
+    if (fresh) { pinQuestion(); reveal(); } paintMode(); saveSoon();
   }
 
   /* ---------- Chat DOM, drawer, page ---------- */
@@ -223,7 +267,7 @@
       '<div class="ai-settings" hidden></div><div class="ai-log" role="log" aria-live="polite" aria-label="Conversation"></div>' +
       '<form class="ai-form"><textarea class="input" rows="2" placeholder="Ask a coding question…" aria-label="Your question"></textarea><button class="btn btn-primary" type="submit">Ask</button></form>';
     ui = { mode: OR.$('#ai-mode', root), log: OR.$('.ai-log', root), form: OR.$('.ai-form', root), input: OR.$('textarea', root), send: OR.$('.ai-form .btn', root), settings: OR.$('.ai-settings', root) };
-    ui.form.addEventListener('submit', function (e) { e.preventDefault(); if (busy) { if (abort) abort.abort(); return; } var t = ui.input.value; ui.input.value = ''; ask(t); });
+    ui.form.addEventListener('submit', function (e) { e.preventDefault(); if (busy) { if (abort) abort.abort(); if (finishReveal) finishReveal(); return; } var t = ui.input.value; ui.input.value = ''; ask(t); });
     ui.input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ui.form.requestSubmit(); } });
     root.addEventListener('click', onClick);
     OR.on('localai', function () { paintMode(); if (!ui.settings.hidden) ui.settings.innerHTML = settingsHTML(); });
@@ -247,7 +291,7 @@
     if (a === 'suggest') ask(b.textContent);
     else if (a === 'qa') { var qe2 = OR.qaEngine.get(b.dataset.id); if (qe2) ask(qe2.q[0]); }
     else if (a === 'close') OR.assistant.close();
-    else if (a === 'clear') { if (abort) abort.abort(); msgs = []; saveSoon(); paintLog(true); }
+    else if (a === 'clear') { if (abort) abort.abort(); if (finishReveal) finishReveal(); msgs = []; saveSoon(); paintLog(true); }
     else if (a === 'settings') { ui.settings.hidden = !ui.settings.hidden; if (!ui.settings.hidden) ui.settings.innerHTML = settingsHTML(); }
     else if (a === 'copy-missed') { OR.copyText(missed().join(String.fromCharCode(10))); OR.toast('Copied ' + missed().length + ' questions.', { tone: 'ok' }); }
     else if (a === 'clear-missed') { OR.store.update(function (s2) { s2.drafts['ai:missed'] = []; }); ui.settings.innerHTML = settingsHTML(); }
@@ -272,17 +316,25 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !drawer.hidden && !OR.$('dialog[open]')) OR.assistant.close(); });
   }
 
+  // Opening or closing the drawer re-wraps the page on wide screens; keep the same line in view.
+  function keepPlace(change) {
+    var main = OR.$('#main'), r = main.getBoundingClientRect(), el = scrollY > 0 && document.elementFromPoint(r.left + Math.min(200, r.width / 2), 160);
+    var top = el && main.contains(el) && el !== main ? el.getBoundingClientRect().top : null;
+    change();
+    if (top !== null) scrollBy(0, el.getBoundingClientRect().top - top);
+  }
+
   OR.assistant = {
     open: function (focus) {
       build(); if (!ui.log) return;
       if (location.hash.indexOf('#/assistant') === 0) { ui.input.focus(); return; }
       ensureDrawer(); if (root.parentNode !== drawer) drawer.appendChild(root);
-      drawer.hidden = false; scrim.hidden = false; document.body.classList.add('ai-open'); OR.$('#ai-btn') && OR.$('#ai-btn').setAttribute('aria-pressed', 'true');
+      drawer.hidden = false; scrim.hidden = false; keepPlace(function () { document.body.classList.add('ai-open'); }); OR.$('#ai-btn') && OR.$('#ai-btn').setAttribute('aria-pressed', 'true');
       if (focus) ui.input.focus();
       // The model downloads only after you have switched it on once; later visits warm it up in the background.
       if (OR.localai && OR.localai.enabled() && OR.localai.supported() && OR.localai.state().status === 'idle') OR.localai.load().catch(function () { /* shown in the settings */ });
     },
-    close: function () { if (!drawer) return; drawer.hidden = true; scrim.hidden = true; document.body.classList.remove('ai-open'); OR.$('#ai-btn') && OR.$('#ai-btn').setAttribute('aria-pressed', 'false'); },
+    close: function () { if (!drawer) return; drawer.hidden = true; scrim.hidden = true; keepPlace(function () { document.body.classList.remove('ai-open'); }); OR.$('#ai-btn') && OR.$('#ai-btn').setAttribute('aria-pressed', 'false'); },
     toggle: function () { build(); if (drawer && !drawer.hidden) this.close(); else this.open(true); },
     ask: ask, passages: passages, isOpen: function () { return !!drawer && !drawer.hidden; }
   };

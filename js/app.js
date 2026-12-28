@@ -309,7 +309,7 @@
     var qs = new URLSearchParams();
     Object.keys(q).forEach(function (k) { if (q[k] !== '' && q[k] != null && q[k] !== false) qs.set(k, q[k]); });
     var h = ctx.path + (qs.toString() ? '?' + qs.toString() : '');
-    history.replaceState(null, '', '#' + h);
+    history.replaceState(history.state, '', '#' + h);
     current = OR.parseHash('#' + h);
   };
 
@@ -317,6 +317,21 @@
     if (!current || !OR.store) return;
     var max = document.documentElement.scrollHeight - innerHeight;
     OR.store.setScroll(current.hash, scrollY, max > 0 ? scrollY / max : 0);
+    openAt[current.hash] = OR.$$('#main details').map(function (d) { return d.open; });
+  }
+  // What was unfolded on each page, so going back finds the same height and the same spot (this visit only).
+  var openAt = {};
+  function restoreOpen(ctx) {
+    var open = openAt[ctx.hash];
+    if (open) OR.$$('#main details').forEach(function (d, i) { if (open[i]) d.open = true; });
+  }
+  // How many in-app pages are behind this one, kept in the history entry so it survives a reload.
+  var depth = 0;
+  function trackDepth() {
+    var n = history.state && history.state.n;
+    if (n == null) { n = current ? depth + 1 : 0; history.replaceState({ n: n }, ''); }
+    depth = n;
+    OR.$('#back-btn').hidden = !n;
   }
   function restoreScroll(ctx) {
     var saved = OR.store && OR.store.getScroll(ctx.hash);
@@ -339,7 +354,8 @@
       return;
     }
     var view = OR.views[ctx.view] || OR.views.notFound;
-    if (!keep) saveScroll();
+    ctx.returning = !keep && (navIntent === 'back' || navIntent === 'restore') && !!(OR.store && OR.store.getScroll(ctx.hash));
+    if (!keep) { saveScroll(); trackDepth(); }
     if (!keep && current && current.view === ctx.view && view.same && view.same(ctx, current)) {
       var prev = current; current = ctx;
       view.update(ctx, prev);
@@ -370,7 +386,7 @@
       return;
     }
     if (OR.$('#more-sheet').open) OR.$('#more-sheet').close();
-    if (navIntent === 'restore' || navIntent === 'back') restoreScroll(ctx);
+    if (navIntent === 'restore' || navIntent === 'back') { restoreOpen(ctx); restoreScroll(ctx); }
     else if (!(view.scrollsItself && view.scrollsItself(ctx))) scrollTo(0, 0);
     navIntent = 'back'; // the next hashchange without a click is browser back/forward
     var h1 = OR.$('#main h1');
@@ -591,6 +607,7 @@
   A['session-start'] = function () { OR.sessionStart(); };
   A['session-pause'] = function () { OR.sessionPause(); };
   A['session-stop'] = function () { OR.sessionStop(); };
+  A.back = function () { history.back(); };
   A['resume-place'] = function (el) { OR.go(el.dataset.hash, 'restore'); };
 
   document.addEventListener('click', function (e) {

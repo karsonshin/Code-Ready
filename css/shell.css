@@ -38,6 +38,8 @@ html[data-rail="compact"] .rail-toggle { justify-content: center; margin: 0 var(
   .search-trigger { flex: 0 0 44px; width: 44px; height: 44px; padding: 0; justify-content: center; }
   .search-trigger span, .search-trigger kbd { display: none; }
   .icon-btn { width: 44px; height: 44px; }
+  /* Back sits by the thumb: the top bar has no room for it next to the page name */
+  #back-btn { position: fixed; left: var(--s-3); bottom: calc(var(--s-3) + env(safe-area-inset-bottom)); z-index: 40; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 50%; box-shadow: var(--shadow-2); }
 
   /* The menu: a dropdown under the top bar listing every section, closed until asked for */
   .sheet {

@@ -67,7 +67,7 @@
       }
       OR.$('[data-topic-search]', root).addEventListener('input', OR.debounce(function (e) { filter.query = e.target.value.trim(); paint(); }, 120));
       OR.$('[data-topic-status]', root).addEventListener('change', function (e) { filter.status = e.target.value; paint(); });
-      root.addEventListener('click', function (e) { var j = e.target.closest('[data-jump]'); if (j) { var h = document.getElementById(j.dataset.jump); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } var b = e.target.closest('[data-src]'); if (b) { filter.src = b.dataset.src; history.replaceState(null, '', '#/topics' + (filter.src === 'dsa' ? '' : '?src=' + filter.src)); paint(); } });
+      root.addEventListener('click', function (e) { var j = e.target.closest('[data-jump]'); if (j) { var h = document.getElementById(j.dataset.jump); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } var b = e.target.closest('[data-src]'); if (b) { filter.src = b.dataset.src; history.replaceState(history.state, '', '#/topics' + (filter.src === 'dsa' ? '' : '?src=' + filter.src)); paint(); } });
       paint();
     }
   };
