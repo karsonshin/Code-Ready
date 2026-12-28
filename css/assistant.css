@@ -17,7 +17,7 @@
 .ai-chips .chip { cursor: pointer; text-align: left; min-height: 36px; }
 .ai-msg { min-width: 0; }
 .ai-user { justify-self: end; max-width: 92%; background: var(--accent-soft); color: var(--accent-soft-ink); padding: var(--s-2) var(--s-3); border-radius: var(--r-3) var(--r-3) 4px var(--r-3); overflow-wrap: anywhere; }
-.ai-bot { display: grid; gap: var(--s-2); }
+.ai-bot { display: grid; gap: var(--s-2); align-content: start; }
 .ai-body { font-size: var(--text-md); line-height: 1.55; font-family: var(--font-ui); max-width: none; }
 .ai-body h2, .ai-body h3, .ai-body h4 { font-size: var(--text-md); margin: var(--s-3) 0 var(--s-1); }
 .ai-body p, .ai-body ul, .ai-body ol { margin: 0 0 var(--s-2); }
@@ -44,7 +44,7 @@
 .ai-scrim { display: none; }
 @media (min-width: 1181px) {
   /* leave room for the page when the drawer is open */
-  body.ai-open .app > main { margin-right: min(460px, 100vw); transition: margin-right var(--dur-3) var(--ease-out); }
+  body.ai-open .app > main { margin-right: min(460px, 100vw); }
   body.ai-open .topbar { padding-right: calc(460px + var(--s-4)); }
 }
 @media (max-width: 1180px) { .ai-scrim:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 55; background: var(--scrim); } }

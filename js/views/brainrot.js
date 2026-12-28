@@ -88,11 +88,20 @@
       '<div class="br-graphic-foot"><p data-br-graphic-detail aria-live="polite">' + OR.esc(graphic.nodes[0].note) + '</p><div class="br-graphic-controls"><span data-br-graphic-progress>Step 1 / ' + graphic.nodes.length + '</span><button type="button" class="br-graphic-next" data-br-action="graphic-next" data-post="' + escapeAttr(post.id) + '" aria-label="Advance the diagram">Next: ' + OR.esc(graphic.nodes[1] ? graphic.nodes[1].label : 'Start again') + ' →</button></div></div>' +
       '</figure>';
   }
+  var quizOrder = {};   // per visit: the answers show in a random order; picks are saved as indices into the authored list
+  function orderFor(post) {
+    var o = quizOrder[post.id];
+    if (o) return o;
+    o = post.quiz.choices.map(function (c, i) { return i; });
+    for (var i = o.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = o[i]; o[i] = o[j]; o[j] = t; }
+    return (quizOrder[post.id] = o);
+  }
   function quizHTML(post) {
     if (!post.quiz) return '';
     var answer = (state().quizAnswers || {})[post.id], answered = answer !== undefined && answer !== null;
     return '<section class="br-quiz" aria-label="Quick knowledge check"><p class="br-quiz-label">' + (answered ? 'Your answer' : 'Pause and predict') + '</p><p class="br-quiz-question">' + OR.esc(post.quiz.question) + '</p><div class="br-quiz-options">' +
-      post.quiz.choices.map(function (choice, i) {
+      orderFor(post).map(function (i) {
+        var choice = post.quiz.choices[i];
         var klass = answered ? (i === post.quiz.answer ? ' is-correct' : ' is-incorrect') + (i === answer ? ' is-picked' : '') : '';
         return '<button type="button" class="br-quiz-option' + klass + '" data-br-action="quiz" data-post="' + escapeAttr(post.id) + '" data-choice="' + i + '"' + (answered ? ' disabled' : '') + '>' + OR.esc(choice) + '</button>';
       }).join('') + '</div>' + (answered ? '<p class="br-quiz-feedback" role="status">' + OR.esc(post.quiz.explain) + '</p>' : '') + '</section>';
@@ -629,7 +638,7 @@
       cleanupFns.forEach(function (fn) { fn(); });
     };
   }
-  OR.views.brainrot = { title: function () { return 'Brainrot'; }, scrollsItself: true, render: render };
+  OR.views.brainrot = { title: function () { return 'Brainrot'; }, scrollsItself: function () { return true; }, render: render };
   OR.addSearch(function () {
     return [{ group: 'Learn', title: 'Brainrot', sub: 'Casual short-form learning feed', icon: 'zap', href: '#/brainrot', keywords: 'infinite learn feed short videos discover brainrot' }];
   });
