@@ -24,6 +24,7 @@
   OR.actions['import-pick'] = function () { OR.$('#import-file').click(); };
   OR.actions['reset-all'] = async function () {
     var html = '<p>This deletes every solved problem, note, card review, story, application and logged hour on this computer. It can’t be undone.</p>' +
+      (OR.sync.connected() ? '<p>This device will also disconnect from cloud sync. Your repository keeps its copy.</p>' : '') +
       '<p><label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="reset-docs"> Also delete stored resumes and cover letters</label></p>' +
       '<p class="field-hint" style="margin-top:12px">Export a backup first if there’s any chance you’ll want it back.</p>';
     var v = await OR.dialog({ title: 'Reset all progress?', html: html, buttons: [{ label: 'Export first', value: 'export' }, { label: 'Cancel', value: 'cancel' }, { label: 'Reset everything', value: 'reset', danger: true }] });
@@ -31,6 +32,7 @@
     if (v !== 'reset') return;
     var docs = false; // the checkbox lives inside the closed dialog; read it before it is replaced
     try { docs = OR.$('#reset-docs').checked; } catch (e) { /* dialog already cleared */ }
+    OR.sync.disconnect();   // otherwise the empty state would be merged into every device
     await OR.store.reset(docs);
     OR.toast('Progress reset. Set up your season again to start over.', { tone: 'ok' });
   };
@@ -94,7 +96,7 @@
           ? '<p class="field-hint">Connected to <strong>' + esc(x.repo) + '</strong>. ' + (x.busy ? 'Syncing…' : x.at ? 'Last synced ' + esc(new Date(x.at).toLocaleString()) + '.' : 'Not synced yet.') + '</p>' +
             (x.error ? '<p class="banner" data-tone="warn">' + OR.icon('warning') + '<span>' + esc(x.error) + '</span></p>' : '') +
             '<div class="btn-row"><button class="btn btn-primary" type="button" data-sy="now">Sync now</button><button class="btn" type="button" data-sy="off">Disconnect this device</button></div>' +
-            '<p class="field-hint">Changes upload a few seconds after you make them, and this device checks for others’ changes when you open the app and about once a minute. Documents you delete on one device are not removed from the others.</p>'
+            '<p class="field-hint">Changes upload a few seconds after you make them, and this device checks for others’ changes when you open the app and every 15 seconds while it is open. Deleting something on one device deletes it on the others.</p>'
           : '<form id="sync-form" class="stack-4"><div class="field"><label class="field-label" for="sy-repo">Private repository</label><input class="input" id="sy-repo" placeholder="your-username/offer-ready-data" autocomplete="off" autocapitalize="off" spellcheck="false"></div>' +
             '<div class="field"><label class="field-label" for="sy-token">Access token</label><input class="input" id="sy-token" type="password" autocomplete="off" placeholder="github_pat_…"></div>' +
             '<div class="btn-row"><button class="btn btn-primary" type="submit">Connect and sync</button></div></form>' +
@@ -102,7 +104,7 @@
             '<li>On github.com, create a <strong>private</strong> repository named <code>offer-ready-data</code>, with a README so it is not empty.</li>' +
             '<li>Open Settings → Developer settings → Personal access tokens → <strong>Fine-grained tokens</strong> → Generate new token.</li>' +
             '<li>Repository access: <strong>Only select repositories</strong>, and pick just that one. Permissions → Repository permissions → <strong>Contents: Read and write</strong>.</li>' +
-            '<li>Copy the token, paste it above with the repository name, and press Connect. Repeat on each device with the same repository.</li></ol>' +
+            '<li>Copy the token, paste it above with the repository name, and press Connect. Repeat on each device with the same repository and token.</li></ol>' +
             '<p>The token stays in this browser only; it is never part of a backup. Anyone holding it can read and write that repository, so keep it limited to that one.</p></details>';
       }
       paintSync();

@@ -414,6 +414,7 @@
 
   OR.actions = OR.actions || {};
   OR.actions.ai = function () { OR.assistant.toggle(); };
+  OR.on('synced', function () { if (!busy && !finishReveal) { load(); if (ui.log) paintLog(false); } });
   OR.on('restored', function () { load(); if (ui.log) paintLog(true); });
   OR.on('lang', function () { if (ui.log) paintLog(false); });
   document.addEventListener('DOMContentLoaded', function () { load(); bindSelection(); });

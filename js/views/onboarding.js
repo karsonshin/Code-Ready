@@ -60,6 +60,7 @@
           '<span class="brand"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="5" width="28" height="22" rx="3" fill="var(--accent)"/><circle cx="7" cy="10" r="1.6" fill="var(--bg)"/><circle cx="25" cy="10" r="1.6" fill="var(--bg)"/><rect x="8" y="15" width="16" height="3" rx="1" fill="var(--accent-ink)"/><rect x="8" y="20" width="10" height="2.5" rx="1" fill="var(--accent-ink)" opacity=".7"/></svg></span>' +
           '<h1 class="onboard-title display">Let’s plan your season.</h1>' +
           '<p class="page-lede">Four answers, about a minute. Everything stays on this computer, and you can change any of it later in Settings.</p>' +
+          '<p class="page-lede">Already using Code Ready on another device? <a href="#/settings">Connect it with your sync repository</a> instead.</p>' +
           '<form class="onboard-form" id="ob-form" novalidate>' +
             '<fieldset class="q"><legend><span class="q-n">1</span>Which language will you interview in?</legend><div class="choice-grid">' +
               OR.LANGS.map(function (l) { return choice('lang', l[0], l[2], LANG_NOTES[l[0]], s.lang === l[0]); }).join('') + '</div></fieldset>' +

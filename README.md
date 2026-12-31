@@ -114,7 +114,7 @@ An optional on-device model (`js/localai.js`, off by default) runs in the browse
 
 ### Cloud sync and hosting
 
-`js/sync.js` (Settings > Cloud sync) mirrors progress to a private GitHub repo with a fine-grained token. The site is published with GitHub Pages; after changing any app file run `python tools/build-sw.py` so installed copies refresh, then commit and push.
+`js/sync.js` (Settings > Cloud sync) keeps every device that uses the same private GitHub repo and fine-grained token in step: uploads a few seconds after a change, checks every 15 seconds, and merges three ways so edits and deletions from both sides survive (`node tools/check_sync.js`). The site is published with GitHub Pages; after changing any app file run `python tools/build-sw.py` so installed copies refresh, then commit and push.
 
 ### A visualizer: `js/viz/<id>.js`
 
