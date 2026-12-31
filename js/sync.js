@@ -30,7 +30,13 @@
     try { res = await fetch(API + '/repos/' + c.repo + path, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' }); }
     catch (e) { throw new Error('Offline, or GitHub could not be reached.'); }
     if (res.status === 401) throw new Error('GitHub rejected the token. Make a new one and reconnect.');
-    if (res.status === 403 && res.headers.get('x-ratelimit-remaining') === '0') throw new Error('GitHub rate limit reached. It will retry later.');
+    if (res.status === 403 || res.status === 429) {
+      var why = '';
+      try { why = (await res.json()).message || ''; } catch (e) { /* no body */ }
+      if (res.status === 429 || res.headers.get('x-ratelimit-remaining') === '0' || /rate limit/i.test(why)) throw new Error('GitHub rate limit reached. It will retry later.');
+      if (/not accessible by/i.test(why)) throw new Error('The token cannot open files in ' + c.repo + '. On GitHub, edit the token: select that repository and set Contents to Read and write.');
+      throw new Error('GitHub refused (' + res.status + '): ' + (why || 'no reason given'));
+    }
     return res;
   }
   // Resolves { sha, text, etag } or null when the file does not exist yet, or { unchanged: true } on a 304.

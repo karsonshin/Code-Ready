@@ -399,7 +399,7 @@ def functional(pg):
     ok(pg.locator(".br-card").count() > 0, "Brainrot: followed-topic feed filters to followed categories")
     quiz_id = pg.evaluate("OR.brainrotPosts.find(p => p.quiz).id")
     go(pg, "#/brainrot?post=" + quiz_id, ".br-quiz-option")
-    pg.click(".br-quiz-option")
+    pg.click('.br-quiz-option[data-choice="0"]')
     ok(pg.evaluate("id => OR.store.get().brainrot.quizAnswers[id] === 0", quiz_id) and pg.locator(".br-quiz-feedback").count() == 1, "Brainrot: quiz reveals an explanation and saves the answer")
     pg.reload(); pg.wait_for_selector(".br-quiz-feedback")
     ok(pg.evaluate("id => OR.store.get().brainrot.quizAnswers[id] === 0", quiz_id), "Brainrot: quiz answer survives refresh")
