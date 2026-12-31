@@ -654,7 +654,7 @@
     OR.on('state', OR.debounce(function () { OR.updateCounts(); }, 200));
     // Today, Plan, Progress, the study calendar, Roadmap and Topics repaint by themselves when the data under them changes
     // (a session logged, a card graded, a backup imported, another device's progress arriving) and when the date rolls over.
-    var LIVE = { today: 1, plan: 1, progress: 1, roadmap: 1, topics: 1 }, lastDay = OR.today();
+    var LIVE = { today: 1, plan: 1, progress: 1, roadmap: 1, topics: 1, problems: 1, review: 1, pipeline: 1 }, lastDay = OR.today();
     function liveRefresh() {
       var a = document.activeElement;
       if (!current || !LIVE[current.view] || document.hidden || OR.$('dialog[open]') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
@@ -664,6 +664,11 @@
     setInterval(function () { var d = OR.today(); if (d !== lastDay) { lastDay = d; liveRefresh(); } }, 60000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { lastDay = OR.today(); liveRefresh(); } });
     OR.on('lang', renderLang);
+    // Another device's changes arrived: apply what the chrome shows, and move a brand-new device past setup.
+    OR.on('synced', function () {
+      applyTheme(); OR.applyMotion(); renderLang(); renderStopwatch(); OR.refreshNav();
+      if (current && current.view === 'onboarding' && OR.store.get().settings.onboarded) OR.go('#/', 'top');
+    });
     addEventListener('or-update-ready', function () { OR.toast('A new version of Code Ready is ready.', { tone: 'ok', timeout: 60000, action: { label: 'Reload', run: function () { OR.store.flush(); location.reload(); } } }); });
     OR.on('restored', function () { applyTheme(); OR.applyMotion(); renderLang(); renderStopwatch(); OR.refreshNav(); OR.go('#/', 'top'); });
     render();

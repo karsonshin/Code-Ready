@@ -2,12 +2,12 @@
    Progress is one JSON file (offer-ready/state.json) and stored documents are another (offer-ready/docs.json), written with the
    GitHub Contents API using a fine-grained token that you paste on each device. The token lives only in that browser
    (localStorage, never in a backup). Every device that connects to the same repo sees the same history: each change is
-   pushed a few seconds later, and each device pulls on open, on return to the tab, and once a minute. If two devices changed
-   things at once, the states are merged (see merge()) instead of one overwriting the other. */
+   pushed a few seconds later, and each device pulls on open, on return to the tab, and every 15 seconds. Changes from two devices
+   are merged (see merge3()) instead of one overwriting the other. */
 (function () {
   'use strict';
-  var OR = window.OR, KEY = 'offer-ready:sync', API = 'https://api.github.com', STATE = 'offer-ready/state.json', DOCS = 'offer-ready/docs.json';
-  var busy = false, queued = false, pushTimer = null, applying = false, status = { text: '', error: '', at: 0 };
+  var OR = window.OR, KEY = 'offer-ready:sync', BASE = 'offer-ready:sync-base', API = 'https://api.github.com', STATE = 'offer-ready/state.json', DOCS = 'offer-ready/docs.json';
+  var busy = false, queued = false, pushTimer = null, waitingSince = 0, applying = false, status = { text: '', error: '', at: 0 };
 
   /* ---------- Local settings (this browser only) ---------- */
   function cfg() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
@@ -53,54 +53,87 @@
     return (await res.json()).content.sha;
   }
 
-  /* ---------- Merge two states (a, b); `pa` says a is the side that changed more recently ---------- */
-  function newer(x, y, field) { return (x && x[field] || 0) >= (y && y[field] || 0); }
-  function union(la, lb, keyOf) { var seen = {}, out = []; la.concat(lb).forEach(function (it) { var k = keyOf(it); if (!seen[k]) { seen[k] = 1; out.push(it); } }); return out; }
-  function sig(it) { return it && it.id != null ? 'id:' + it.id : JSON.stringify(it); }
-  function deepMerge(a, b, pa) {
-    if (isObj(a) && isObj(b)) { var o = {}; Object.keys(a).concat(Object.keys(b)).forEach(function (k) { o[k] = k in a ? (k in b ? deepMerge(a[k], b[k], pa) : a[k]) : b[k]; }); return o; }
-    if (typeof a === 'number' && typeof b === 'number') return Math.max(a, b);
+  /* ---------- Three-way merge ----------
+     base = what this device and the repo last agreed on, a = this device, b = the repo, pa = a changed more recently.
+     Whatever only one side changed is taken from that side, deletions included. Only when both changed the same thing does a rule decide.
+     With no base (first connect) nothing counts as deleted: the two are combined. */
+  function eq(a, b) {
+    if (a === b) return true;
+    if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+    var ka = Object.keys(a).filter(function (k) { return a[k] !== undefined; }), kb = Object.keys(b).filter(function (k) { return b[k] !== undefined; });
+    return ka.length === kb.length && ka.every(function (k) { return eq(a[k], b[k]); });
+  }
+  function by(field) { return function (x) { return (x && x[field]) || 0; }; }
+  // Records whose fields belong together: when both sides changed one, the further-along copy is kept whole.
+  var WHOLE = [
+    [/^problems\.[^.]+$/, by('updated')], [/^(scroll\..+|place|brainrot\.position)$/, by('at')],
+    [/^cards\.[^.]+$/, function (x) { return (x.seen || 0) + ' ' + (x.last || ''); }],
+    [/^quizzes\.[^.]+$/, function (x) { return Object.keys(x.checked || {}).length; }],
+    [/^detective\.cases\..+$/, by('last')], [/^detective\.byPattern\..+$/, by('total')], [/^(plan|session)$/, function () { return 0; }]
+  ];
+  var COUNTER = /^(activity\.[^.]+\.[^.]+|brainrot\.xp)$/;   // both devices did work: add both, do not pick one
+  function idOf(it) { return it && (it.id != null ? 'id:' + it.id : it.hash ? 'hash:' + it.hash : JSON.stringify(it)); }
+  function merge3(base, a, b, pa, path, synced) {
+    if (eq(a, b)) return a;
+    if (base !== undefined && eq(a, base)) return b;
+    if (base !== undefined && eq(b, base)) return a;
+    if (a === undefined || a === null) return b;
+    if (b === undefined || b === null) return a;
+    for (var i = 0; i < WHOLE.length; i++) if (WHOLE[i][0].test(path)) {
+      var x = WHOLE[i][1](a), y = WHOLE[i][1](b);
+      return x > y ? a : y > x ? b : pa ? a : b;
+    }
+    if (Array.isArray(a) && Array.isArray(b)) return mergeList(Array.isArray(base) ? base : [], a, b, pa, path, synced);
+    if (isObj(a) && isObj(b)) return mergeKeys(isObj(base) ? base : {}, a, b, pa, path, synced);
+    if (typeof a === 'number' && typeof b === 'number') {
+      if (synced && COUNTER.test(path)) return Math.max(0, a + b - (base || 0));
+      return /^settings\./.test(path) ? (pa ? a : b) : Math.max(a, b);
+    }
     if (typeof a === 'boolean' && typeof b === 'boolean') return a || b;
-    if (Array.isArray(a) && Array.isArray(b)) return union(pa ? a : b, pa ? b : a, sig);
     return pa ? a : b;
   }
-  function pickBy(a, b, better) { // per-key record choice for dictionaries of records
-    var out = {}; Object.keys(a).concat(Object.keys(b)).forEach(function (k) { out[k] = !(k in b) ? a[k] : !(k in a) ? b[k] : better(a[k], b[k]) ? a[k] : b[k]; }); return out;
+  function mergeKeys(base, a, b, pa, path, synced) {
+    var out = {};
+    Object.keys(Object.assign({}, a, b)).forEach(function (k) {
+      var x = a[k], y = b[k], z = base[k];
+      if (z !== undefined && ((x === undefined && eq(y, z)) || (y === undefined && eq(x, z)))) return;   // deleted on one side, untouched on the other
+      var v = merge3(z, x, y, pa, path ? path + '.' + k : k, synced);
+      if (v !== undefined) out[k] = v;
+    });
+    return out;
   }
-  function merge(a, b, pa) {
-    var o = {};
-    Object.keys(a).forEach(function (k) { o[k] = a[k]; });
-    Object.keys(b).forEach(function (k) { if (!(k in o)) o[k] = b[k]; });
-    o.settings = Object.assign({}, pa ? b.settings : a.settings, pa ? a.settings : b.settings, { onboarded: !!(a.settings.onboarded || b.settings.onboarded) });
-    o.plan = (pa ? a.plan : b.plan) || a.plan || b.plan;
-    o.activity = {}; Object.keys(a.activity).concat(Object.keys(b.activity)).forEach(function (d) { o.activity[d] = deepMerge(a.activity[d] || {}, b.activity[d] || {}, pa); });
-    o.problems = pickBy(a.problems, b.problems, function (x, y) { return newer(x, y, 'updated'); });
-    o.topics = deepMerge(a.topics, b.topics, pa);
-    o.cards = pickBy(a.cards, b.cards, function (x, y) { return (x.seen || 0) > (y.seen || 0) || ((x.seen || 0) === (y.seen || 0) && String(x.last || '') >= String(y.last || '')); });
-    o.detective = {
-      byPattern: pickBy(a.detective.byPattern, b.detective.byPattern, function (x, y) { return (x.total || 0) >= (y.total || 0); }),
-      cases: pickBy(a.detective.cases || {}, b.detective.cases || {}, function (x, y) { return String(x.last || '') >= String(y.last || ''); }),
-      log: union(a.detective.log, b.detective.log, function (e) { return e.key + '|' + e.date + '|' + e.pick; }).sort(function (x, y) { return String(x.date) < String(y.date) ? -1 : 1; }).slice(-300)
-    };
-    o.quizzes = pickBy(a.quizzes, b.quizzes, function (x, y) { return Object.keys(x.checked || {}).length >= Object.keys(y.checked || {}).length; });
-    ['mocks', 'stories', 'pipeline', 'companies', 'coverLetters'].forEach(function (k) { o[k] = union(pa ? a[k] : b[k], pa ? b[k] : a[k], sig); });
-    o.storyLinks = deepMerge(a.storyLinks, b.storyLinks, pa);
-    o.resume = deepMerge(a.resume, b.resume, pa);
-    o.resources = deepMerge(a.resources, b.resources, pa);
-    o.drafts = deepMerge(a.drafts, b.drafts, pa);
-    o.place = newer(a.place, b.place, 'at') ? a.place : b.place;
-    o.scroll = pickBy(a.scroll, b.scroll, function (x, y) { return newer(x, y, 'at'); });
-    o.history = union(a.history.concat(b.history).sort(function (x, y) { return (y.at || 0) - (x.at || 0); }), [], function (h) { return h.hash; }).slice(0, 15);
+  function mergeList(base, a, b, pa, path, synced) {
+    function index(list) { var m = new Map(); list.forEach(function (it) { m.set(idOf(it), it); }); return m; }
+    var mz = index(base), ma = index(a), mb = index(b), out = [];
+    new Set(Array.from((pa ? ma : mb).keys()).concat(Array.from((pa ? mb : ma).keys()))).forEach(function (k) {
+      var x = ma.get(k), y = mb.get(k), z = mz.get(k);
+      if (z !== undefined && ((x === undefined && eq(y, z)) || (y === undefined && eq(x, z)))) return;
+      out.push(merge3(z, x, y, pa, path + '[]', synced));
+    });
+    return out;
+  }
+  function merge(base, a, b, pa) {
+    var o = mergeKeys(base || {}, a, b, pa, '', !!base);
+    o.history = (o.history || []).sort(function (x, y) { return (y.at || 0) - (x.at || 0); }).slice(0, 15);
+    if (o.detective && o.detective.log) o.detective.log = o.detective.log.sort(function (x, y) { return String(x.date).localeCompare(String(y.date)); }).slice(-300);
+    var chat = o.drafts && o.drafts['ai:chat'];
+    if (chat) chat.sort(function (x, y) { return (x.ts || 0) - (y.ts || 0); });
     return o;
   }
   function isBlank(s) { return !s.settings.onboarded && !Object.keys(s.activity).length && !Object.keys(s.problems).length; }
-  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  // Where you are reading is not worth an upload on its own; it travels with the next real change.
+  function work(s) { var o = Object.assign({}, s); delete o.scroll; delete o.place; delete o.history; delete o.createdAt; return o; }
+
+  function loadBase() { try { return JSON.parse(localStorage.getItem(BASE)); } catch (e) { return null; } }
+  // A stale base would invent deletions, so it is removed first: if the write fails (storage full) the next merge just combines.
+  function saveBase(state) { try { localStorage.removeItem(BASE); if (state) localStorage.setItem(BASE, JSON.stringify(state)); } catch (e) { /* no base */ } }
+  function clean(state) { return OR.store.parseBackup(JSON.stringify({ app: 'offer-ready', data: state })).state; }
 
   /* ---------- Documents (IndexedDB) ---------- */
   function wrapDocs() {
     ['put', 'remove', 'clear'].forEach(function (name) {
       var orig = OR.docs[name]; if (!orig) return;
-      OR.docs[name] = function () { var r = orig.apply(OR.docs, arguments); if (!applying) { setCfg({ docsDirty: true }); schedule(); } return r; };
+      OR.docs[name] = function () { var r = orig.apply(OR.docs, arguments); if (!applying) { setCfg({ docsDirty: true, docsRev: (cfg().docsRev || 0) + 1 }); schedule(); } return r; };
     });
   }
   async function docsToPayload() {
@@ -108,70 +141,88 @@
     for (var i = 0; i < recs.length; i++) { var r = recs[i], meta = {}; Object.keys(r).forEach(function (k) { if (k !== 'blob') meta[k] = r[k]; }); meta.data = r.blob ? await OR.dataURL.fromBlob(r.blob) : null; out.push(meta); }
     return out;
   }
+  // cfg.docsIds lists the documents the repo had last time, which is how a deletion is told apart from a new file.
+  // ponytail: if this device and another both edit documents between two passes, this device's copy wins; merge per document if that matters.
   async function syncDocs(c) {
-    var remote = await getFile(DOCS, c.docsEtag), local = await OR.docs.list(), have = {};
-    local.forEach(function (d) { have[d.id] = 1; });
-    var changedRemote = remote && !remote.unchanged && remote.sha !== c.docsSha, missingRemote = [];
-    if (changedRemote) {
-      var rd = (JSON.parse(remote.text).docs || []);
+    var remote = await getFile(DOCS, c.docsEtag), rev = c.docsRev || 0, base = {}, there = {}, here = {};
+    var unchanged = !!(remote && remote.unchanged);
+    if (unchanged && !c.docsDirty) return;
+    (c.docsIds || []).forEach(function (id) { base[id] = 1; });
+    var rd = remote && !unchanged ? JSON.parse(remote.text).docs || [] : [];
+    (await OR.docs.list()).forEach(function (d) { here[d.id] = 1; });
+    if (remote && !unchanged) {
+      rd.forEach(function (d) { there[d.id] = 1; });
       applying = true;
-      try { for (var i = 0; i < rd.length; i++) { var d = Object.assign({}, rd[i]); if (have[d.id]) continue; d.blob = d.data ? OR.dataURL.toBlob(d.data) : null; delete d.data; await OR.docs.put(d); have[d.id] = 1; } }
-      finally { applying = false; }
-      setCfg({ docsSha: remote.sha, docsEtag: remote.etag });
-      c = cfg();
+      try {
+        for (var id in here) if (base[id] && !there[id]) await OR.docs.remove(id);
+        for (var i = 0; i < rd.length; i++) {
+          var d = Object.assign({}, rd[i]);
+          if (here[d.id] ? c.docsDirty || remote.sha === c.docsSha : base[d.id]) continue;   // ours is newer, or we deleted it
+          d.blob = d.data ? OR.dataURL.toBlob(d.data) : null; delete d.data; await OR.docs.put(d);
+        }
+      } finally { applying = false; }
     }
-    var remoteIds = {}; if (remote && !remote.unchanged) (JSON.parse(remote.text).docs || []).forEach(function (d) { remoteIds[d.id] = 1; });
-    var all = await OR.docs.list();
-    var needPush = c.docsDirty || (!remote && all.length) || (remote && !remote.unchanged && all.some(function (d) { return !remoteIds[d.id]; }));
-    if (needPush) {
-      var sha = remote && !remote.unchanged ? remote.sha : c.docsSha;
-      var newSha = await putFile(DOCS, JSON.stringify({ v: 1, docs: await docsToPayload() }), sha);
-      setCfg({ docsSha: newSha, docsEtag: null, docsDirty: false });
-    } else if (c.docsDirty) setCfg({ docsDirty: false });
+    var all = await OR.docs.list(), ids = all.map(function (d) { return d.id; });
+    var differs = !unchanged && (remote ? ids.length !== rd.length || ids.some(function (id) { return !there[id]; }) : ids.length > 0);
+    var sha = remote && !unchanged ? remote.sha : c.docsSha, etag = remote && !unchanged ? remote.etag : c.docsEtag;
+    if (c.docsDirty || differs) { sha = await putFile(DOCS, JSON.stringify({ v: 1, docs: await docsToPayload() }), sha); etag = null; }
+    setCfg({ docsSha: sha, docsEtag: etag, docsIds: ids, docsDirty: (cfg().docsRev || 0) !== rev });
   }
 
   /* ---------- The sync pass ---------- */
   async function pass() {
-    var c = cfg(), local = OR.store.get(), remote = await getFile(STATE, c.etag), pushState = false, sha = c.sha;
+    var c = cfg(), blank = isBlank(OR.store.get());   // a wiped browser takes the repo's copy, it never overwrites it
+    var remote = await getFile(STATE, blank ? null : c.etag), push = false, sha = c.sha;
     if (remote && !remote.unchanged) {
-      var parsed = OR.store.parseBackup(remote.text), rstate = parsed.state, rsaved = JSON.parse(remote.text).savedAt || 0;
-      if (remote.sha !== c.sha) {
-        if (isBlank(local)) { applying = true; OR.store.replaceState(rstate); applying = false; setCfg({ dirty: false }); }
-        else {
-          var merged = merge(local, rstate, (c.changedAt || 0) >= rsaved);
-          if (!same(merged, local)) { applying = true; OR.store.replaceState(OR.store.parseBackup(JSON.stringify({ app: 'offer-ready', data: merged })).state); applying = false; }
-          pushState = !same(merged, rstate);
-        }
-      } else pushState = !!c.dirty;
-      sha = remote.sha; setCfg({ etag: remote.etag });
-    } else if (remote && remote.unchanged) pushState = !!c.dirty;
-    else pushState = true; // nothing in the repo yet: this device seeds it
-    if (pushState) {
-      var body = JSON.stringify({ app: 'offer-ready', version: OR.store.get().version, v: 1, savedAt: Date.now(), device: device(), data: OR.store.get() });
+      sha = remote.sha;
+      if (blank || sha !== c.sha) {
+        var rstate = OR.store.parseBackup(remote.text).state, rsaved = JSON.parse(remote.text).savedAt || 0, local = OR.store.get();
+        var merged = blank ? rstate : clean(merge(loadBase(), local, rstate, (cfg().changedAt || 0) >= rsaved));
+        var news = !eq(work(merged), work(local));
+        saveBase(rstate);   // this device now includes the repo's copy, so only its own changes differ from it
+        if (!eq(merged, local)) { applying = true; OR.store.replaceState(merged); applying = false; }
+        if (news) OR.emit('synced');
+        push = !eq(work(merged), work(rstate));
+        setCfg({ dirty: push });
+      } else push = !!cfg().dirty;
+      setCfg({ sha: sha, etag: remote.etag });
+    } else if (remote && remote.unchanged) push = !!c.dirty || !!cfg().dirty;
+    else push = true; // nothing in the repo yet: this device seeds it
+    if (push) {
+      var rev = cfg().rev || 0, data = OR.store.get();
+      var sent = JSON.stringify(data), body = JSON.stringify({ app: 'offer-ready', version: data.version, v: 1, savedAt: Date.now(), device: device(), data: data });
       sha = await putFile(STATE, body, sha);
-      setCfg({ etag: null, dirty: false });
+      saveBase(JSON.parse(sent));
+      setCfg({ sha: sha, etag: null, dirty: (cfg().rev || 0) !== rev });   // changes made during the upload go next time
     }
-    setCfg({ sha: sha });
     await syncDocs(cfg());
   }
 
   async function sync(reason) {
     if (!connected()) return;
     if (busy) { queued = true; return; }
-    busy = true; clearTimeout(pushTimer);
+    busy = true; clearTimeout(pushTimer); waitingSince = 0;
     status.error = '';
     try {
       OR.store.flush();
-      for (var tries = 0; tries < 3; tries++) {
-        try { await pass(); break; }
-        catch (e) { if (e.conflict && tries < 2) { setCfg({ etag: null, sha: null }); continue; } throw e; }
-      }
+      var run = async function () {
+        for (var tries = 0; tries < 3; tries++) {
+          try { await pass(); break; }
+          catch (e) { applying = false; if (e.conflict && tries < 2) { setCfg({ etag: null, sha: null, docsEtag: null }); continue; } throw e; }
+        }
+      };
+      // One tab at a time, so two tabs of this browser do not merge against each other.
+      await (navigator.locks ? navigator.locks.request('or-sync', run) : run());
       status.at = Date.now(); setCfg({ lastSync: status.at });
     } catch (e) { status.error = e.message || 'Sync failed.'; }
     busy = false; announce();
-    if (queued) { queued = false; schedule(); }
+    if (queued || (!status.error && (cfg().dirty || cfg().docsDirty))) { queued = false; schedule(); }
   }
-  function schedule() { clearTimeout(pushTimer); pushTimer = setTimeout(function () { sync('change'); }, 12000); }
+  // Upload 4 seconds after you stop, and at least every 20 while you keep going.
+  function schedule() {
+    clearTimeout(pushTimer); waitingSince = waitingSince || Date.now();
+    pushTimer = setTimeout(function () { sync('change'); }, Math.max(0, Math.min(4000, waitingSince + 20000 - Date.now())));
+  }
 
   OR.sync = {
     connected: connected,
@@ -180,7 +231,8 @@
       repo = String(repo || '').trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/$/, '');
       if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error('Write the repository as owner/name, for example karsonshin/offer-ready-data.');
       if (!token) throw new Error('Paste the token.');
-      var prev = cfg(); setCfg({ repo: repo, token: token.trim(), sha: null, etag: null, docsSha: null, docsEtag: null, dirty: true });
+      var prev = cfg(); if (prev.repo !== repo) { saveBase(null); setCfg({ docsIds: null }); }
+      setCfg({ repo: repo, token: token.trim(), sha: null, etag: null, docsSha: null, docsEtag: null, dirty: true });
       var res = await gh('GET', '', null);
       if (res.status === 404) { setCfg({ repo: prev.repo || '', token: prev.token || '' }); throw new Error('That repository was not found, or the token cannot see it. Check the name and that the token is limited to it.'); }
       if (!res.ok) { setCfg({ repo: prev.repo || '', token: prev.token || '' }); throw new Error('GitHub answered ' + res.status + '.'); }
@@ -189,13 +241,19 @@
       await sync('connect'); announce();
       if (status.error) throw new Error(status.error);
     },
-    disconnect: function () { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } status = { text: '', error: '', at: 0 }; announce(); },
-    now: function () { return sync('manual'); }
+    disconnect: function () { try { localStorage.removeItem(KEY); localStorage.removeItem(BASE); } catch (e) { /* ignore */ } status = { text: '', error: '', at: 0 }; announce(); },
+    now: function () { return sync('manual'); },
+    merge: merge   // for tools/check_sync.js
   };
 
   wrapDocs();
-  OR.on('state', function () { if (applying || !connected()) return; setCfg({ dirty: true, changedAt: Date.now() }); schedule(); });
+  OR.on('state', function () { if (applying || !connected()) return; setCfg({ dirty: true, changedAt: Date.now(), rev: (cfg().rev || 0) + 1 }); schedule(); });
+  // An imported backup must not read as "everything missing from it was deleted".
+  OR.on('restored', function () { saveBase(null); setCfg({ docsIds: null }); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) { if (cfg().dirty || cfg().docsDirty) sync('hide'); } else sync('show'); });
-  setInterval(function () { if (!document.hidden) sync('poll'); }, 60000);
+  addEventListener('online', function () { sync('online'); });
+  addEventListener('focus', function () { sync('focus'); });
+  // An unchanged repo answers 304, which does not count against GitHub's rate limit, so checking often is cheap.
+  setInterval(function () { if (!document.hidden) sync('poll'); }, 15000);
   setTimeout(function () { sync('open'); }, 1500);
 })();
